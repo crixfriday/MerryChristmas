@@ -1,0 +1,399 @@
+/* ==========================================
+   CHAPTER 0 — SNOWY FOREST CINEMATIC INTRO
+   ========================================== */
+.intro-scene {
+  background: linear-gradient(180deg, #050d12 0%, #0d2229 45%, #173d31 80%, #234d42 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-scene.chasing {
+  transform: scale(1.22);
+}
+
+/* Optional 3D Forest Photo Layer */
+.forest-photo-layer {
+  position: absolute;
+  inset: 0;
+  background-image: url('../assets/forest.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.9;
+  z-index: 1;
+}
+
+/* Moonlight Rays */
+.moon-rays {
+  position: absolute;
+  top: -15%;
+  right: -10%;
+  width: 90%;
+  height: 70%;
+  background: radial-gradient(ellipse at top right, rgba(189, 227, 250, 0.25), transparent 65%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.distant-village {
+  position: absolute;
+  bottom: 34%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 22px;
+  background: radial-gradient(circle, rgba(244, 201, 122, 0.65) 0%, transparent 70%);
+  filter: blur(6px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Fairy Lights */
+.fairy-lights {
+  position: absolute;
+  top: 26%;
+  left: -5%;
+  right: -5%;
+  height: 55px;
+  border-bottom: 2px solid rgba(255, 248, 235, 0.28);
+  border-radius: 50%;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  padding: 0 12%;
+  z-index: 12;
+  cursor: pointer;
+}
+
+.bulb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--warm-gold);
+  box-shadow: 0 0 12px 3px rgba(244, 201, 122, 0.8);
+  transform: translateY(5px);
+  animation: twinkle 2.4s infinite ease-in-out alternate;
+}
+
+.bulb.b2, .bulb.b5 { background: var(--sky-blue); box-shadow: 0 0 12px 3px rgba(107, 185, 232, 0.8); animation-delay: 0.6s; }
+.bulb.b4 { background: #ff9f89; box-shadow: 0 0 12px 3px rgba(255, 159, 137, 0.8); animation-delay: 1.2s; }
+
+.fairy-lights.flash .bulb {
+  transform: translateY(5px) scale(1.8);
+  filter: brightness(1.6);
+}
+
+@keyframes twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+/* Pine Trees (Foreground Left & Right) */
+.pine-tree {
+  position: absolute;
+  bottom: 12%;
+  width: 125px;
+  height: 310px;
+  z-index: 14;
+  background: none;
+  border: none;
+  pointer-events: none;
+}
+
+.pine-left {
+  left: -34px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pine-right {
+  right: -38px;
+}
+
+.tree-tier {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 55px solid transparent;
+  border-right: 55px solid transparent;
+  border-bottom: 95px solid #0f2b22;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.4));
+}
+
+.tree-tier.t1 { top: 0; border-bottom-color: #163b2f; transform: translateX(-50%) scale(0.75); }
+.tree-tier.t2 { top: 58px; border-bottom-color: #123328; transform: translateX(-50%) scale(0.95); }
+.tree-tier.t3 { top: 125px; border-bottom-color: #0d261e; transform: translateX(-50%) scale(1.15); }
+
+.tree-trunk {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 75px;
+  background: #3d281d;
+  border-radius: 4px;
+}
+
+/* Snowy Ground */
+.snow-ground {
+  position: absolute;
+  bottom: -40px;
+  left: -10%;
+  right: -10%;
+  height: 26%;
+  background: linear-gradient(180deg, #dceef2 0%, #b8d8e3 100%);
+  border-radius: 50% 50% 0 0;
+  box-shadow: 0 -10px 30px rgba(189, 227, 250, 0.25);
+  z-index: 10;
+}
+
+/* STH Peeking from Left Tree */
+.sth-peeker {
+  position: absolute;
+  bottom: 24%;
+  left: -140px;
+  width: 155px;
+  height: 155px;
+  z-index: 13;
+  transition: left 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.35s ease;
+  pointer-events: none;
+}
+
+.sth-peeker.show {
+  left: 28px;
+  transform: rotate(6deg);
+}
+
+.sth-peeker.wave {
+  animation: sthWaveBob 0.5s ease-in-out 2;
+}
+
+@keyframes sthWaveBob {
+  0%, 100% { transform: rotate(6deg) translateY(0); }
+  50% { transform: rotate(12deg) translateY(-6px); }
+}
+
+/* STH Sprinting Across */
+.sth-runner {
+  position: absolute;
+  bottom: 18%;
+  left: -190px;
+  width: 165px;
+  height: 165px;
+  z-index: 16;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.sth-runner.sprint {
+  opacity: 1;
+  animation: sthSprintAcross 1.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes sthSprintAcross {
+  0% { left: -160px; transform: rotate(4deg) translateY(0); }
+  25% { transform: rotate(8deg) translateY(-12px); }
+  50% { transform: rotate(4deg) translateY(0); }
+  75% { transform: rotate(10deg) translateY(-10px); }
+  100% { left: 112%; transform: rotate(14deg) translateY(-4px); }
+}
+
+/* Real 3D Image + Built-in Fallback Layering */
+.sth-real-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
+  transition: opacity 0.25s ease;
+}
+
+.sth-fallback-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.sth-mini-avatar {
+  font-size: 74px;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+}
+
+.sth-wave-hand, .stolen-gift-icon {
+  position: absolute;
+  font-size: 32px;
+  right: 16px;
+  bottom: 34px;
+}
+
+/* Gift Box on Snow */
+.gift-box {
+  position: absolute;
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 46px;
+  z-index: 15;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+  transition: transform 0.3s ease, opacity 0.25s ease;
+}
+
+.gift-box.stolen {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.3) translateY(-20px);
+}
+
+/* Hidden Banana */
+.hidden-banana {
+  position: absolute;
+  bottom: 22px;
+  right: 18px;
+  z-index: 25;
+  background: none;
+  border: none;
+  font-size: 24px;
+  opacity: 0.72;
+  cursor: pointer;
+  transform: rotate(-18deg);
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.hidden-banana:active {
+  transform: scale(1.4) rotate(10deg);
+}
+
+.hidden-banana.collected {
+  opacity: 0;
+  transform: translateY(-40px) scale(1.6);
+  pointer-events: none;
+}
+
+/* Story Copy & Buttons */
+.intro-content {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  padding: 0 22px calc(38px + env(safe-area-inset-bottom));
+}
+
+.sound-whisper {
+  font-size: 12px;
+  color: rgba(234, 244, 244, 0.78);
+  margin-bottom: 14px;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.sound-whisper.show {
+  opacity: 1;
+}
+
+.intro-line-1 {
+  font-family: var(--font-playful);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  color: var(--icy-blue);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  margin-bottom: 8px;
+}
+
+.intro-line-1.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.intro-line-2 {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 7.2vw, 36px);
+  line-height: 1.15;
+  color: var(--soft-cream);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+  margin-bottom: 22px;
+}
+
+.intro-line-2.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.intro-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.intro-actions.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.cta-btn {
+  width: 100%;
+  max-width: 310px;
+  padding: 16px 22px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--sky-blue) 0%, #3d95cf 100%);
+  color: #06141a;
+  font-family: var(--font-playful);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 10px 26px rgba(107, 185, 232, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.cta-btn:active {
+  transform: scale(0.95);
+}
+
+.replay-btn {
+  background: rgba(7, 19, 17, 0.55);
+  color: var(--snow-white);
+  border: 1px solid rgba(234, 244, 244, 0.25);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Dark Opening Curtain */
+.intro-dark {
+  position: absolute;
+  inset: 0;
+  background: #030908;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 1.4s ease;
+}
+
+.intro-dark.clear {
+  opacity: 0;
+}
