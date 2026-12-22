@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>STH — The Christmas Incident 🐵🎄</title>
+
+  <!-- Fonts (includes Noto Sans Myanmar for Burmese text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/intro.css" />
+</head>
+<body>
+
+  <!-- Global Falling Snow Canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Snow-Wipe Scene Transition Overlay -->
+  <div id="snow-wipe" class="snow-wipe" aria-hidden="true"></div>
+
+  <!-- Floating Top HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <button id="menu-btn" class="hud-pill" aria-label="Open chapters">
+        <span>☰</span>
+        <span id="chapter-label">CH 0 · INTRO</span>
+      </button>
+    </div>
+
+    <div class="hud-right">
+      <div class="hud-pill banana-pill" id="banana-pill" title="Hidden Bananas">
+        <span>🍌</span>
+        <span id="banana-count">0/8</span>
+      </div>
+      <button id="motion-btn" class="hud-icon-btn" aria-label="Toggle reduced motion" title="Motion">
+        ✨
+      </button>
+      <button id="audio-btn" class="hud-icon-btn" aria-label="Toggle sound" title="Sound">
+        🔇
+      </button>
+    </div>
+  </header>
+
+  <!-- Slide-Up Chapter Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <nav id="drawer" class="drawer" aria-label="Chapters">
+    <div class="drawer-handle"></div>
+    <h2 class="drawer-title">STH's Christmas Adventure</h2>
+    <div class="drawer-list" id="drawer-list">
+      <button data-target="ch-0">0. The Snowy Forest (Intro)</button>
+      <button data-target="ch-1">1. The Walking Disaster</button>
+      <button data-target="ch-2">2. The Luxury Hair Studio</button>
+      <button data-target="ch-3">3. The Shower Department</button>
+      <button data-target="ch-4">4. The Sleeping Kingdom</button>
+      <button data-target="ch-5">5. The Switzerland Dream</button>
+      <button data-target="ch-6">6. Monkey's Christmas Shopping</button>
+      <button data-target="ch-7">7. The Christmas Memory Room</button>
+      <button data-target="ch-8">8. The Grand Christmas Finale</button>
+    </div>
+  </nav>
+
+  <!-- Main Story Container -->
+  <main id="app-stage">
+
+    <!-- ==========================================
+         CHAPTER 0 — THE CINEMATIC INTRODUCTION
+         ========================================== -->
+    <section id="ch-0" class="scene intro-scene" data-chapter="CH 0 · INTRO">
+      <!-- Optional 3D Forest Photo Layer (auto-shows if assets/forest.jpg is uploaded) -->
+      <div class="forest-photo-layer"></div>
+
+      <!-- Moonlight & Distant Village Glow -->
+      <div class="moon-rays"></div>
+      <div class="distant-village"></div>
+
+      <!-- Interactive Christmas Fairy Lights -->
+      <div id="fairy-lights" class="fairy-lights" role="button" tabindex="0" aria-label="Tap Christmas lights">
+        <span class="bulb b1"></span>
+        <span class="bulb b2"></span>
+        <span class="bulb b3"></span>
+        <span class="bulb b4"></span>
+        <span class="bulb b5"></span>
+        <span class="bulb b6"></span>
+        <span class="bulb b7"></span>
+      </div>
+
+      <!-- Snowy Forest Pine Trees -->
+      <div class="pine-layer-back"></div>
+      <button id="left-tree" class="pine-tree pine-left" aria-label="Tap tree">
+        <div class="tree-tier t1"></div>
+        <div class="tree-tier t2"></div>
+        <div class="tree-tier t3"></div>
+        <div class="tree-trunk"></div>
+      </button>
+      <div class="pine-tree pine-right">
+        <div class="tree-tier t1"></div>
+        <div class="tree-tier t2"></div>
+        <div class="tree-tier t3"></div>
+        <div class="tree-trunk"></div>
+      </div>
+
+      <!-- Snowy Ground Path -->
+      <div class="snow-ground"></div>
+
+      <!-- STH Peeking from Left Tree -->
+      <div id="sth-peeker" class="sth-peeker">
+        <img
+          src="assets/sth-peek.png"
+          alt="STH peeking"
+          class="sth-real-img"
+          onload="this.style.opacity='1'; this.nextElementSibling.style.opacity='0';"
+          onerror="this.style.display='none';"
+        />
+        <!-- Built-in Cute STH Fallback (works before images are uploaded) -->
+        <div class="sth-fallback-card">
+          <div class="sth-mini-avatar">🐵</div>
+          <div class="sth-wave-hand">👋</div>
+        </div>
+      </div>
+
+      <!-- Wrapped Gift Box sitting on the snow -->
+      <div id="gift-box" class="gift-box" aria-hidden="true">🎁</div>
+
+      <!-- STH Sprinting with Stolen Gift -->
+      <div id="sth-runner" class="sth-runner">
+        <img
+          src="assets/sth-run.png"
+          alt="STH running with gift"
+          class="sth-real-img"
+          onload="this.style.opacity='1'; this.nextElementSibling.style.opacity='0';"
+          onerror="this.style.display='none';"
+        />
+        <div class="sth-fallback-card runner-fallback">
+          <div class="sth-mini-avatar">🐵</div>
+          <div class="stolen-gift-icon">🎁</div>
+        </div>
+      </div>
+
+      <!-- Hidden Collectible Banana #1 -->
+      <button id="intro-banana" class="hidden-banana" data-banana="intro" aria-label="Collect hidden banana">
+        🍌
+      </button>
+
+      <!-- Story Text & CTA -->
+      <div class="intro-content">
+        <p id="sound-whisper" class="sound-whisper">Tap 🔇 top-right for sound</p>
+        <p id="intro-title-1" class="intro-line-1">WAIT… IS THAT YOU?</p>
+        <h1 id="intro-title-2" class="intro-line-2">MONKEY HAS ENTERED THE BUILDING.</h1>
+
+        <div id="intro-actions" class="intro-actions">
+          <button id="catch-btn" class="cta-btn">
+            CATCH THAT LITTLE IDIOT 🐵
+          </button>
+          <button id="replay-btn" class="replay-btn">
+            ↻ Replay Intro
+          </button>
+        </div>
+      </div>
+
+      <!-- Initial Dark Curtain -->
+      <div id="intro-dark" class="intro-dark"></div>
+    </section>
+
+    <!-- ==========================================
+         CHAPTERS 1–8 SCAFFOLD (READY TO BUILD)
+         ========================================== -->
+    <section id="ch-1" class="scene placeholder-scene" data-chapter="CH 1 · VILLAGE">
+      <div class="placeholder-card">
+        <span class="chapter-tag">CHAPTER 1</span>
+        <h2>The Walking Disaster</h2>
+        <p>STH vs. Stationary Objects + Parkour Mini-Game — coming next!</p>
+        <p class="myanmar-sample myanmar">စမ်းသပ်စာသား — ချမလား? 🐵</p>
+      </div>
+    </section>
+
+    <section id="ch-2" class="scene placeholder-scene" data-chapter="CH 2 · SALON">
+      <div class="placeholder-card">
+        <span class="chapter-tag">CHAPTER 2</span>
+        <h2>The Luxury Hair Studio</h2>
+        <p>Hairdryer, scissors, hair dye & celebrity poses.</p>
+      </div>
+    </section>
+
+    <section id="ch-3" class="scene placeholder-scene" data-chapter="CH 3 · SHOWER">
+      <div class="placeholder-card">
+        <span class="chapter-tag">CHAPTER 3</span>
+        <h2>The Shower Department</h2>
+        <p>03:47:29 and still not finished...</p>
+      </div>
+    </section>
+
+    <section id="ch-4" class="scene placeholder-scene" data-chapter="CH 4 · SLEEP">
+      <div class="placeholder-card">
+        <span class="chapter-tag">CHAPTER 4</span>
+        <h2>The Sleeping Kingdom</h2>
+        <p>She's not dead. She's just sleeping.</p>
+      </div>
+    </section>
+
+    <section id="ch-5" class="scene placeholder-scene" data-chapter="CH 5 · SWITZERLAND">
+      <div class="placeholder-card">
+        <span class="chapter-tag">CHAPTER 5</span>
+        <h2>The Switzerland Dream</h2>
+        <p>Green hills, snowy Alps, and sleeping in another country.</p>
+      </div>
+    </section>
+
+    <section id="ch-6" class="scene placeholder-scene" data-chapter="CH 6 · SHOPPING">
+      <div class="placeholder-card">
+        <span class="chapter-tag">CHAPTER 6</span>
+        <h2>Monkey's Christmas Shopping</h2>
+        <p>$1,000 → $0.00. Financially irresponsible, emotionally satisfied.</p>
+      </div>
+    </section>
+
+    <section id="ch-7" class="scene placeholder-scene" data-chapter="CH 7 · MEMORIES">
+      <div class="placeholder-card">
+        <span class="chapter-tag">CHAPTER 7</span>
+        <h2>The Christmas Memory Room</h2>
+        <p>Warm lights, floating frames, and personal notes.</p>
+      </div>
+    </section>
+
+    <section id="ch-8" class="scene placeholder-scene" data-chapter="CH 8 · FINALE">
+      <div class="placeholder-card">
+        <span class="chapter-tag">CHAPTER 8</span>
+        <h2>The Grand Christmas Finale</h2>
+        <p>3… 2… 1… BOOOOOOM! 🎆🎄</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Scripts in Exact Load Order -->
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/intro.js"></script>
+</body>
+</html>
