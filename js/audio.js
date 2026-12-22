@@ -1,0 +1,99 @@
+window.STH = window.STH || {};
+
+window.STH.audio = (function () {
+  let ctx = null;
+  let enabled = false;
+
+  function initCtx() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+  }
+
+  function toggle() {
+    enabled = !enabled;
+    if (enabled) {
+      initCtx();
+      play('chime');
+    }
+    return enabled;
+  }
+
+  function unlock() {
+    if (!enabled) {
+      enabled = true;
+    }
+    initCtx();
+    return enabled;
+  }
+
+  function tone(freq, endFreq, duration, type = 'sine', vol = 0.14, delay = 0) {
+    if (!enabled) return;
+    initCtx();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+    }
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function play(name) {
+    if (!enabled) return;
+
+    switch (name) {
+      case 'chime':
+        tone(880, 880, 0.18, 'sine', 0.1, 0);
+        tone(1320, 1320, 0.25, 'sine', 0.09, 0.08);
+        break;
+      case 'peek':
+        tone(340, 620, 0.14, 'triangle', 0.12);
+        break;
+      case 'snatch':
+        tone(520, 180, 0.16, 'sawtooth', 0.08, 0);
+        tone(420, 920, 0.18, 'triangle', 0.12, 0.08);
+        break;
+      case 'steps':
+        for (let i = 0; i < 6; i++) {
+          tone(220 + (i % 2) * 80, 140, 0.06, 'triangle', 0.1, i * 0.09);
+        }
+        break;
+      case 'banana':
+        tone(587, 587, 0.09, 'sine', 0.12, 0);
+        tone(784, 784, 0.09, 'sine', 0.12, 0.08);
+        tone(1174, 1174, 0.22, 'sine', 0.14, 0.16);
+        break;
+      case 'bonk':
+        tone(280, 75, 0.18, 'sawtooth', 0.15);
+        break;
+      case 'light':
+        tone(1046 + Math.random() * 400, 1480, 0.16, 'sine', 0.08);
+        break;
+    }
+  }
+
+  return {
+    toggle,
+    unlock,
+    play,
+    isEnabled: () => enabled
+  };
+})();
