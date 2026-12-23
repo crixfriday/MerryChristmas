@@ -1,6 +1,5 @@
 window.STH = window.STH || {};
 
-// Prevent Safari restoring an old mid-page scroll BEFORE the loader
 if ('scrollRestoration' in history) {
   history.scrollRestoration = 'manual';
 }
@@ -14,7 +13,6 @@ window.STH.app = (function () {
   let introUnlocked = false;
   const startListeners = [];
 
-  // Master Asset List (Ch 2 is now live 3D WebGL — fast load!)
   const PRELOAD_IMAGES = [
     'assets/forest.jpg?v=9',
     'assets/sth-peek.png?v=9',
@@ -112,8 +110,11 @@ window.STH.app = (function () {
     document.body.classList.remove('intro-locked');
   }
 
-  // Only reset to Chapter 0 ONCE when user taps OPEN GIFT on the Loading Screen!
+  // CRITICAL FIX: Runs strictly ONCE and removes the loader completely from the screen!
   loaderEnterBtn.addEventListener('click', () => {
+    if (experienceStarted) return;
+    experienceStarted = true;
+
     window.STH.audio.unlock();
     updateAudioIcon();
     window.STH.audio.play('chime');
@@ -123,9 +124,13 @@ window.STH.app = (function () {
     if (!introUnlocked) {
       document.body.classList.add('intro-locked');
     }
-    loaderScreen.classList.add('done');
 
-    experienceStarted = true;
+    loaderEnterBtn.disabled = true;
+    loaderScreen.classList.add('done');
+    setTimeout(() => {
+      loaderScreen.style.display = 'none';
+    }, 600);
+
     startListeners.forEach((fn) => fn());
   });
 
@@ -298,7 +303,6 @@ window.STH.app = (function () {
     window.STH.audio.play('banana');
   }
 
-  // Safe local shake — shakes ONLY the given stage element, NEVER the whole page!
   function shakeScreen(targetEl) {
     if (!targetEl || reducedMotion) return;
     targetEl.classList.remove('shaking');
