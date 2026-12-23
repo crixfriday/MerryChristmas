@@ -5,21 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>STH — The Christmas Incident 🐵🎄</title>
 
-  <!-- Fonts (includes Noto Sans Myanmar + Press Start 2P for Pixel Arcade) -->
+  <!-- Fonts (includes Noto Sans Myanmar + Press Start 2P) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/theme.css?v=13" />
-  <link rel="stylesheet" href="css/intro.css?v=13" />
-  <link rel="stylesheet" href="css/chapter1.css?v=13" />
-  <link rel="stylesheet" href="css/chapter2.css?v=13" />
-  <link rel="stylesheet" href="css/loader.css?v=13" />
+  <link rel="stylesheet" href="css/theme.css?v=14" />
+  <link rel="stylesheet" href="css/intro.css?v=14" />
+  <link rel="stylesheet" href="css/chapter1.css?v=14" />
+  <link rel="stylesheet" href="css/chapter2.css?v=14" />
+  <link rel="stylesheet" href="css/chapter3.css?v=14" />
+  <link rel="stylesheet" href="css/loader.css?v=14" />
 </head>
 <body class="is-loading">
 
   <!-- ==========================================
-       UPGRADED SNOW-GLOBE PRELOADER SCREEN
+       SNOW-GLOBE PRELOADER SCREEN
        ========================================== -->
   <div id="loader-screen" class="loader-screen" role="dialog" aria-label="Loading STH Christmas Adventure">
     <div class="loader-aurora" aria-hidden="true"></div>
@@ -73,7 +74,7 @@
   <!-- Snow-Wipe Scene Transition Overlay -->
   <div id="snow-wipe" class="snow-wipe" aria-hidden="true"></div>
 
-  <!-- Floating Top HUD (With Back Button + Chapter Drawer) -->
+  <!-- Floating Top HUD -->
   <header class="hud">
     <div class="hud-left">
       <button id="back-btn" class="hud-icon-btn hud-back-btn hidden" aria-label="Previous chapter" title="Back">
@@ -117,7 +118,7 @@
     </div>
   </nav>
 
-  <!-- Full-Screen Single-Scene Stage (Hidden Until Preloader Finishes!) -->
+  <!-- Full-Screen Single-Scene Stage -->
   <main id="app-stage" class="stage-hidden">
 
     <!-- ==========================================
@@ -280,7 +281,6 @@
 
       <div id="salon-dock" class="salon-dock">
 
-        <!-- EDIT MODE -->
         <div class="salon-edit-panel">
           <div class="salon-tabs">
             <button class="salon-tab active" data-tab="style">💇‍♀️ Style</button>
@@ -356,7 +356,6 @@
           </div>
         </div>
 
-        <!-- DONE! CUSTOM 3D POSE SHOWCASE MODE -->
         <div class="salon-pose-panel">
           <div class="pose-banner">✨ CUSTOM STH READY — PICK A 3D POSE ✨</div>
           <div class="opt-grid opt-grid-4">
@@ -376,20 +375,81 @@
     </section>
 
     <!-- ==========================================
-         CHAPTERS 3–8 FULL-SCREEN PAGES (COMING NEXT)
+         CHAPTER 3 — THE SHOWER DEPARTMENT
          ========================================== -->
-    <section id="ch-3" class="scene placeholder-scene" data-chapter="CH 3 · SHOWER">
-      <div class="placeholder-card">
-        <span class="chapter-tag">CHAPTER 3</span>
-        <h2>The Shower Department</h2>
-        <p>03:47:29 and still not finished... Building next!</p>
-        <div class="placeholder-nav">
-          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-2', true)">← Ch 2</button>
-          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-4', true)">Ch 4 →</button>
+    <section id="ch-3" class="scene shower-scene" data-chapter="CH 3 · SHOWER">
+      <img id="bathroom-bg-img" class="bathroom-bg-img" src="assets/bathroom.jpg?v=14" alt="Luxury modern spa bathroom" />
+      <div class="ch3-scrim"></div>
+
+      <!-- Live 60fps Rain, Steam, Poppable Bubbles & Splash Canvas -->
+      <canvas id="ch3-fx-canvas"></canvas>
+
+      <!-- Header + Comedic Ticking Timer -->
+      <div class="ch3-header">
+        <h2 class="ch3-title">The Shower Department</h2>
+        <div class="shower-timer-card">
+          <span class="timer-label">MONKEY’S SHOWER SESSION</span>
+          <span id="ch3-timer-clock" class="timer-clock">03:47:29</span>
+          <span id="ch3-timer-sub" class="timer-sub">“And she’s still not finished…”</span>
+        </div>
+      </div>
+
+      <!-- Interactive Center Spa Stage -->
+      <div id="ch3-stage" class="ch3-stage">
+        <div id="shower-notes" class="shower-notes" aria-hidden="true">♪ ♫ 🎵</div>
+
+        <!-- Hidden Banana #4 -->
+        <button id="ch3-banana" class="ch3-banana" aria-label="Collect hidden banana">🍌</button>
+
+        <!-- Comic SLIIIIIP! Banner -->
+        <div id="slip-banner" class="slip-banner">SLIIIIIP! 💦</div>
+
+        <!-- Scoreboard Popup -->
+        <div id="floor-scoreboard" class="floor-scoreboard">
+          <div class="score-vs-title">STH VS BATHROOM FLOOR</div>
+          <div class="score-vs-num">STH: 0 — FLOOR: 999</div>
+          <p class="score-vs-quote">“Some people take showers. STH takes vacations in the bathroom.”</p>
+        </div>
+
+        <!-- Slippery Floor Puddle -->
+        <div id="slip-puddle" class="slip-puddle" role="button" aria-label="Slippery puddle">
+          <span class="slip-puddle-tag">⚠️ WET FLOOR</span>
+        </div>
+
+        <!-- STH Character in Plush Bathrobe -->
+        <div id="ch3-sth" class="ch3-sth in-shower" role="button" aria-label="Tap STH">
+          <img id="ch3-robe-img" class="ch3-sth-img" src="assets/sth-robe.png?v=14" alt="STH in sky-blue bathrobe" />
+          <div class="ch3-fallback">🐵</div>
+        </div>
+
+        <!-- Squeaky Flying Rubber Duck -->
+        <div id="flying-duck" class="flying-duck" aria-hidden="true">🦆</div>
+      </div>
+
+      <!-- Bottom Dialogue + 5 Interactive Bathroom Tools -->
+      <div class="ch3-bottom">
+        <div id="ch3-speech" class="ch3-speech-bar">
+          Tap objects or pop bubbles while STH vacations in the shower! 🚿
+        </div>
+
+        <div class="bath-tools">
+          <button class="bath-btn" data-bath="shower"><span>🚿</span><span>Shower</span></button>
+          <button class="bath-btn" data-bath="bubbles"><span>🫧</span><span>Bubbles</span></button>
+          <button class="bath-btn" data-bath="duck"><span>🦆</span><span>Duck</span></button>
+          <button class="bath-btn" data-bath="door"><span>🚪</span><span>Knock</span></button>
+          <button class="bath-btn" data-bath="towel"><span>🧖‍♀️</span><span>Towel</span></button>
+        </div>
+
+        <div class="ch3-action-row">
+          <button id="ch3-step-out-btn" class="step-out-btn">🚪 STEP OUT OF SHOWER</button>
+          <button id="to-ch4-btn" class="ch3-next-btn">Ch 4 →</button>
         </div>
       </div>
     </section>
 
+    <!-- ==========================================
+         CHAPTERS 4–8 FULL-SCREEN PAGES (COMING NEXT)
+         ========================================== -->
     <section id="ch-4" class="scene placeholder-scene" data-chapter="CH 4 · SLEEP">
       <div class="placeholder-card">
         <span class="chapter-tag">CHAPTER 4</span>
@@ -490,11 +550,12 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
   <!-- Scripts in Exact Load Order -->
-  <script src="js/audio.js?v=13"></script>
-  <script src="js/app.js?v=13"></script>
-  <script src="js/intro.js?v=13"></script>
-  <script src="js/chapter1.js?v=13"></script>
-  <script src="js/parkour.js?v=13"></script>
-  <script src="js/chapter2.js?v=13"></script>
+  <script src="js/audio.js?v=14"></script>
+  <script src="js/app.js?v=14"></script>
+  <script src="js/intro.js?v=14"></script>
+  <script src="js/chapter1.js?v=14"></script>
+  <script src="js/parkour.js?v=14"></script>
+  <script src="js/chapter2.js?v=14"></script>
+  <script src="js/chapter3.js?v=14"></script>
 </body>
 </html>
