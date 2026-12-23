@@ -1,6 +1,6 @@
 /* ==========================================
-   STH 16-BIT PIXEL ART PARKOUR ENGINE
-   Crisp 320x180 pixel buffer, zero emojis!
+   STH 16-BIT PIXEL ART PARKOUR ENGINE (v2)
+   Fixed cute pixel eyes, reliable jumps, zero iOS zoom!
    ========================================== */
 (function () {
   const modal = document.getElementById('parkour-modal');
@@ -18,10 +18,9 @@
   const canvas = document.getElementById('parkour-canvas');
   const ctx = canvas.getContext('2d');
 
-  // Crisp 16-bit internal pixel resolution
   const W = 320;
   const H = 180;
-  const GROUND_Y = 146;
+  const GROUND_Y = 148;
   canvas.width = W;
   canvas.height = H;
   ctx.imageSmoothingEnabled = false;
@@ -31,53 +30,51 @@
   if (bestEl) bestEl.textContent = bestScore;
 
   // ==========================================
-  // PIXEL PALETTE & HAND-CRAFTED SPRITES
+  // PIXEL PALETTE & REDESIGNED CUTE STH SPRITES
   // ==========================================
   const PAL = {
-    h: '#161722', // dark black hair
-    H: '#2f3448', // hair shine
-    f: '#784930', // monkey brown fur
-    F: '#9e6645', // lighter fur / ear rim
-    s: '#ebb997', // face skin / inner ear
-    g: '#0c0c12', // black glasses frame
-    w: '#ffffff', // white snow / glint
-    e: '#1d100a', // eye pupil
-    p: '#e87d88', // rosy cheeks
+    h: '#151722', // dark black hair
+    H: '#2e344a', // hair shine
+    f: '#7a4b31', // warm brown monkey fur
+    F: '#a16846', // lighter fur / ear rim
+    s: '#f2c3a2', // warm peach skin
+    g: '#101218', // clean black glasses frame
+    w: '#ffffff', // eye highlight & snow
+    e: '#24140d', // big warm dark eyes
+    p: '#f08694', // cute rosy blush
     b: '#6bb9e8', // STH sky-blue jacket
-    B: '#3e84b8', // jacket shadow
+    B: '#3c83b8', // jacket shading
     c: '#fff4dc', // cream fur trim / scarf
-    d: '#e0a54a', // gold scarf pattern / star
+    d: '#e0a54a', // gold scarf pattern
     l: '#2f3238', // charcoal leggings
-    k: '#d8c3a5', // winter boot
-    K: '#8e7559', // boot sole
-    // Obstacles & items
+    k: '#d8c3a5', // fur winter boots
+    K: '#8e7559', // boot soles
     t: '#19543c', // dark pine
     T: '#2b7a57', // light pine
-    r: '#d94545', // Christmas red
+    r: '#d94545', // red
     R: '#992626', // dark red
-    y: '#ffd94a', // banana yellow / gold
+    y: '#ffd94a', // gold / banana
     Y: '#e0a619', // banana shade
     i: '#b8e1f5', // ice blue
-    I: '#79b8dc', // deep ice blue
-    o: '#f2852c', // carrot orange
-    m: '#39404d', // iron metal
-    M: '#5c6678', // iron highlight
-    u: '#593622'  // tree trunk
+    o: '#f2852c', // carrot nose
+    m: '#39404d', // iron
+    M: '#5c6678', // iron light
+    u: '#593622'  // wood trunk
   };
 
-  // STH Run Frame 1 (16x20)
+  // Clean 16x22 STH with symmetric 2x2 glossy eyes inside black glasses!
   const STH_RUN_1 = [
-    '....hhhhhh......',
-    '...hHHhhhhh.....',
-    '..hhHhhhhhhh....',
-    '..hhffssffhh....',
-    '.FhhgggggghhF...',
-    '.shgwegwgeghs...',
-    '..hhgggggghh....',
-    '..hhfssssfhh....',
-    '..hhfpsspfhh....',
-    '..hhcdcdcdhh....',
-    '.cd.bbbbbbh.....',
+    '...hhhhhhhhh....',
+    '..hHHhhhhhhhh...',
+    '.hhHhhhhhhhhhh..',
+    '.hhhffssssffhh..',
+    '.FhggggggggghF..',
+    '.shgswegsweghs..',
+    '.FhgseegseeghF..',
+    '..hggggsggggh...',
+    '..hhfpssspfhh...',
+    '..hhcdcdcdchh...',
+    '.cd.bbbbbbbh....',
     'c..bbbbbbbb.....',
     '...bbBbbbBcc....',
     '.f.bbbbbbbs.....',
@@ -89,19 +86,18 @@
     '..KK......KK....'
   ];
 
-  // STH Run Frame 2 (mid-stride, scarf floats up)
   const STH_RUN_2 = [
     '................',
-    '....hhhhhh......',
-    '...hHHhhhhh.....',
-    '..hhHhhhhhhh....',
-    '..hhffssffhh....',
-    '.FhhgggggghhF...',
-    '.shgwegwgeghs...',
-    '..hhgggggghh....',
-    '..hhfssssfhh....',
-    '..hhfpsspfhh....',
-    'cdhhcdcdcdhh....',
+    '...hhhhhhhhh....',
+    '..hHHhhhhhhhh...',
+    '.hhHhhhhhhhhhh..',
+    '.hhhffssssffhh..',
+    '.FhggggggggghF..',
+    '.shgswegsweghs..',
+    '.FhgseegseeghF..',
+    '..hggggsggggh...',
+    '..hhfpssspfhh...',
+    'cdhhcdcdcdchh...',
     '...bbbbbbbh.....',
     '..cbbbbbbbb.....',
     '..sbbBbbbBB.....',
@@ -113,19 +109,18 @@
     '....KK..KK......'
   ];
 
-  // STH Run Frame 3 (opposite stride)
   const STH_RUN_3 = [
-    '....hhhhhh......',
-    '...hHHhhhhh.....',
-    '..hhHhhhhhhh....',
-    '..hhffssffhh....',
-    '.FhhgggggghhF...',
-    '.shgwegwgeghs...',
-    '..hhgggggghh....',
-    '..hhfssssfhh....',
-    '..hhfpsspfhh....',
-    '..hhcdcdcdhh....',
-    '.dc.bbbbbbh.....',
+    '...hhhhhhhhh....',
+    '..hHHhhhhhhhh...',
+    '.hhHhhhhhhhhhh..',
+    '.hhhffssssffhh..',
+    '.FhggggggggghF..',
+    '.shgswegsweghs..',
+    '.FhgseegseeghF..',
+    '..hggggsggggh...',
+    '..hhfpssspfhh...',
+    '..hhcdcdcdchh...',
+    '.dc.bbbbbbbh....',
     'd..bbbbbbbb.....',
     '...cbbbbbbB.....',
     '.f.sbbbbbbB.....',
@@ -137,19 +132,18 @@
     '....KK..KK......'
   ];
 
-  // STH Jump Pose (arms up, boots tucked)
   const STH_JUMP = [
-    '....hhhhhh......',
-    '...hHHhhhhh.....',
-    '..hhHhhhhhhh....',
-    '..hhffssffhh....',
-    '.FhhgggggghhF...',
-    '.shgwegwgeghs...',
-    '..hhgggggghh....',
-    '..hhfssssfhh....',
-    '..hhfpsspfhh....',
-    '..hhcdcdcdhh.s..',
-    '.cd.bbbbbbbc....',
+    '...hhhhhhhhh....',
+    '..hHHhhhhhhhh...',
+    '.hhHhhhhhhhhhh..',
+    '.hhhffssssffhh..',
+    '.FhggggggggghF..',
+    '.shgswegsweghs..',
+    '.FhgseegseeghF..',
+    '..hggggsggggh...',
+    '..hhfpssspfhh...',
+    '..hhcdcdcdchhs..',
+    '.cd.bbbbbbbbc...',
     'c..bbbbbbbb.....',
     '..cbbbbbbbB.....',
     '..sBbbbbBB......',
@@ -161,18 +155,17 @@
     '................'
   ];
 
-  // STH Bonk / Crash Pose (crooked glasses, shocked mouth, stars)
   const STH_BONK = [
     '..y...d....y....',
-    '....hhhhhh......',
-    '...hHHhhhhh.....',
-    '..hhHhhhhhhh....',
-    '..hhffssffhh....',
-    '.FhhgggggghhF...',
-    '.shgwegwgwghs...',
-    '..hhgggggghh....',
-    '..hhfsrrsfhh....',
-    '..hhcdcdcdhh....',
+    '...hhhhhhhhh....',
+    '..hHHhhhhhhhh...',
+    '.hhHhhhhhhhhhh..',
+    '.FhggggggggghF..',
+    '.shgwewgwewghs..',
+    '.FhgwwwgwwwghF..',
+    '..hggggsggggh...',
+    '..hhfsrrrsfhh...',
+    '..hhcdcdcdchh...',
     '.s.cbbbbbbbc.s..',
     '...bbbbbbbb.....',
     '...bbBbbbBB.....',
@@ -185,7 +178,6 @@
     '................'
   ];
 
-  // Obstacles (all crisp pixel grids)
   const SPR_TREE_A = [
     '......yy......',
     '.....yyyy.....',
@@ -296,24 +288,22 @@
     '..fY......'
   ];
 
-  function drawSprite(matrix, x, y, scale = 2, flipX = false) {
+  function drawSprite(matrix, x, y, scale = 2) {
     const px = Math.round(x);
     const py = Math.round(y);
-    const cols = matrix[0].length;
     for (let r = 0; r < matrix.length; r++) {
       const row = matrix[r];
       for (let c = 0; c < row.length; c++) {
         const ch = row[c];
         if (ch === '.' || !PAL[ch]) continue;
         ctx.fillStyle = PAL[ch];
-        const drawX = flipX ? px + (cols - 1 - c) * scale : px + c * scale;
-        ctx.fillRect(drawX, py + r * scale, scale, scale);
+        ctx.fillRect(px + c * scale, py + r * scale, scale, scale);
       }
     }
   }
 
   // ==========================================
-  // GAME STATE & PARALLAX WORLD
+  // GAME STATE
   // ==========================================
   const FAIL_LINES = [
     'PARKOUR LEVEL: -999',
@@ -329,15 +319,15 @@
   let elapsed = 0;
   let score = 0;
   let fails = 0;
-  let speed = 115; // pixels per second
-  let baseSpeed = 115;
-  let spawnTimer = 1.1;
-  let bananaTimer = 2.6;
+  let speed = 115;
+  const baseSpeed = 115;
+  let spawnTimer = 1.0;
+  let bananaTimer = 2.4;
   let hitstop = 0;
   let shakeTime = 0;
   let speedMilestone = 1;
+  let lastTouchTime = 0;
 
-  // Player physics (virtual pixel coordinates)
   const player = {
     x: 42,
     y: GROUND_Y - 40,
@@ -361,7 +351,6 @@
   let trails = [];
   let speedLines = [];
 
-  // Background stars & snowflakes
   const stars = Array.from({ length: 28 }, () => ({
     x: Math.random() * W,
     y: Math.random() * 76,
@@ -369,7 +358,7 @@
     size: Math.random() > 0.75 ? 2 : 1
   }));
 
-  const snow = Array.from({ length: 36 }, () => ({
+  const snow = Array.from({ length: 34 }, () => ({
     x: Math.random() * W,
     y: Math.random() * GROUND_Y,
     s: Math.random() > 0.7 ? 2 : 1,
@@ -377,9 +366,6 @@
     vy: 20 + Math.random() * 25
   }));
 
-  // ==========================================
-  // JUICY PIXEL PARTICLES & POPUPS
-  // ==========================================
   function spawnParticles(x, y, count, colors, spreadVx = 70, spreadVy = 90) {
     for (let i = 0; i < count; i++) {
       particles.push({
@@ -389,8 +375,7 @@
         vy: -Math.random() * spreadVy - 15,
         size: Math.random() > 0.5 ? 3 : 2,
         color: colors[Math.floor(Math.random() * colors.length)],
-        life: 0.35 + Math.random() * 0.35,
-        maxLife: 0.7
+        life: 0.35 + Math.random() * 0.35
       });
     }
   }
@@ -399,9 +384,6 @@
     popups.push({ x, y, text, color, life: 0.85 });
   }
 
-  // ==========================================
-  // RESET & JUMP CONTROLS
-  // ==========================================
   function resetGame() {
     score = 0;
     speed = baseSpeed;
@@ -434,31 +416,38 @@
     if (speedEl) speedEl.textContent = '1.0x';
   }
 
-  function requestJump() {
-    if (!running || player.crashed) return;
-    player.jumpBuffer = 0.12;
-  }
-
   function performJump() {
-    const onGround = player.y >= GROUND_Y - player.h - 1 || player.coyote > 0;
-    if (onGround) {
-      player.vy = -275;
+    const onGround = player.y >= GROUND_Y - player.h - 2 || player.coyote > 0;
+    if (onGround && player.jumps === 0) {
+      player.y = Math.min(player.y, GROUND_Y - player.h - 2);
+      player.vy = -300;
       player.jumps = 1;
       player.coyote = 0;
       player.jumpBuffer = 0;
       player.squashX = 0.82;
-      player.squashY = 1.2;
-      spawnParticles(player.x + 14, GROUND_Y - 2, 7, ['#ffffff', '#b8e1f5', '#dceef2'], 50, 55);
+      player.squashY = 1.22;
+      spawnParticles(player.x + 14, GROUND_Y - 2, 7, ['#ffffff', '#b8e1f5', '#dceef2'], 55, 58);
       window.STH.audio.play('pxJump');
+      return true;
     } else if (player.jumps < 2) {
-      player.vy = -235;
+      player.vy = -255;
       player.jumps = 2;
       player.jumpBuffer = 0;
       player.spinAngle = 0.01;
-      player.squashX = 0.85;
-      player.squashY = 1.15;
-      spawnParticles(player.x + 16, player.y + 34, 10, ['#6bb9e8', '#ffffff', '#ffd94a'], 75, 60);
+      player.squashX = 0.84;
+      player.squashY = 1.18;
+      spawnParticles(player.x + 16, player.y + 34, 10, ['#6bb9e8', '#ffffff', '#ffd94a'], 75, 62);
       window.STH.audio.play('pxDoubleJump');
+      return true;
+    }
+    return false;
+  }
+
+  function requestJump() {
+    if (!running || player.crashed) return;
+    // Try immediate jump first so zero frames are wasted; otherwise buffer it
+    if (!performJump()) {
+      player.jumpBuffer = 0.14;
     }
   }
 
@@ -486,8 +475,8 @@
     const high = Math.random() > 0.45;
     bananas.push({
       x: W + 24,
-      y: high ? GROUND_Y - 76 : GROUND_Y - 46,
-      baseY: high ? GROUND_Y - 76 : GROUND_Y - 46,
+      y: high ? GROUND_Y - 78 : GROUND_Y - 46,
+      baseY: high ? GROUND_Y - 78 : GROUND_Y - 46,
       w: 20,
       h: 16,
       phase: Math.random() * Math.PI * 2
@@ -525,7 +514,6 @@
   // PARALLAX PIXEL WORLD RENDERER
   // ==========================================
   function drawBackground() {
-    // 1. Night Sky Banded Pixel Gradient
     const skyBands = ['#091322', '#0d1d33', '#132a46', '#1b3b5c', '#254e6e'];
     const bandH = Math.ceil(GROUND_Y / skyBands.length);
     for (let i = 0; i < skyBands.length; i++) {
@@ -533,7 +521,6 @@
       ctx.fillRect(0, i * bandH, W, bandH);
     }
 
-    // Crescent Pixel Moon
     ctx.fillStyle = '#fff3c4';
     ctx.fillRect(268, 16, 14, 14);
     ctx.fillRect(266, 18, 18, 10);
@@ -541,36 +528,31 @@
     ctx.fillStyle = '#0d1d33';
     ctx.fillRect(274, 15, 11, 12);
 
-    // Twinkling Pixel Stars
     for (const st of stars) {
       const bright = Math.sin(elapsed * 3.5 + st.phase) > 0;
       ctx.fillStyle = bright ? '#fff8eb' : '#6bb9e8';
       ctx.fillRect(Math.round(st.x), Math.round(st.y), st.size, st.size);
     }
 
-    // 2. Distant Snowy Alps (Parallax Layer 1)
     const mtnOffset = (elapsed * speed * 0.12) % 160;
     for (let i = -1; i < 4; i++) {
       const mx = Math.round(i * 160 - mtnOffset);
-      // Mountain base
       ctx.fillStyle = '#1b384e';
       for (let row = 0; row < 48; row += 2) {
         const half = Math.round(row * 1.45);
-        ctx.fillRect(mx + 80 - half, 98 + row, half * 2, 2);
+        ctx.fillRect(mx + 80 - half, 100 + row, half * 2, 2);
       }
-      // Snow cap
       ctx.fillStyle = '#cbe7f5';
       for (let row = 0; row < 16; row += 2) {
         const half = Math.round(row * 1.45);
-        ctx.fillRect(mx + 80 - half, 98 + row, half * 2, 2);
+        ctx.fillRect(mx + 80 - half, 100 + row, half * 2, 2);
       }
     }
 
-    // 3. Pine Forest Silhouette (Parallax Layer 2)
     const pineOffset = (elapsed * speed * 0.28) % 44;
     for (let i = -1; i < 10; i++) {
       const px = Math.round(i * 44 - pineOffset);
-      const h = (i % 2 === 0) ? 28 : 22;
+      const h = i % 2 === 0 ? 28 : 22;
       ctx.fillStyle = '#113029';
       for (let r = 0; r < h; r += 2) {
         const half = Math.round(r * 0.55) + 2;
@@ -580,34 +562,27 @@
       ctx.fillRect(px + 18, GROUND_Y - h, 4, 3);
     }
 
-    // 4. Cozy Glowing Pixel Village Houses (Parallax Layer 3)
     const houseOffset = (elapsed * speed * 0.45) % 140;
     for (let i = -1; i < 4; i++) {
       const hx = Math.round(i * 140 - houseOffset) + 18;
       const hy = GROUND_Y - 26;
-      // Cottage wall
       ctx.fillStyle = '#4c3224';
       ctx.fillRect(hx, hy + 8, 30, 18);
-      // Roof
       ctx.fillStyle = '#eaf4f4';
       ctx.fillRect(hx - 3, hy + 4, 36, 5);
       ctx.fillRect(hx + 2, hy, 26, 4);
-      // Chimney + rising pixel smoke
       ctx.fillStyle = '#343638';
       ctx.fillRect(hx + 21, hy - 5, 5, 8);
       const smokeY = Math.round((elapsed * 14 + i * 7) % 14);
       ctx.fillStyle = 'rgba(234,244,244,0.5)';
       ctx.fillRect(hx + 22 + (smokeY > 7 ? 2 : 0), hy - 8 - smokeY, 3, 3);
-      // Glowing warm windows
       ctx.fillStyle = '#ffd94a';
       ctx.fillRect(hx + 5, hy + 13, 6, 6);
       ctx.fillRect(hx + 18, hy + 13, 6, 6);
-      // Door
       ctx.fillStyle = '#2c1b12';
       ctx.fillRect(hx + 12, hy + 16, 5, 10);
     }
 
-    // 5. Pixel Snow Ground + Scrolling Ice Pattern
     ctx.fillStyle = '#eaf4f4';
     ctx.fillRect(0, GROUND_Y, W, 6);
     ctx.fillStyle = '#c2e3f2';
@@ -615,7 +590,6 @@
     ctx.fillStyle = '#89bdd9';
     ctx.fillRect(0, GROUND_Y + 14, W, H - GROUND_Y - 14);
 
-    // Scrolling snow pebbles & ice chunks
     const gOffset = (elapsed * speed) % 32;
     for (let i = -1; i < 12; i++) {
       const gx = Math.round(i * 32 - gOffset);
@@ -642,13 +616,11 @@
   }
 
   function drawPlayer() {
-    // Ground shadow shrinks when STH jumps higher
     const heightAboveGround = Math.max(0, GROUND_Y - player.h - player.y);
     const shadowW = Math.max(10, Math.round(26 - heightAboveGround * 0.16));
     ctx.fillStyle = 'rgba(15, 38, 56, 0.35)';
     ctx.fillRect(Math.round(player.x + 16 - shadowW / 2), GROUND_Y - 2, shadowW, 3);
 
-    // Afterimage trail when running fast or double jumping
     for (const tr of trails) {
       ctx.save();
       ctx.globalAlpha = tr.alpha * 0.45;
@@ -656,7 +628,6 @@
       ctx.restore();
     }
 
-    // Pick exact animation frame
     let sprite = STH_RUN_1;
     if (player.crashed) {
       sprite = STH_BONK;
@@ -682,7 +653,7 @@
   }
 
   // ==========================================
-  // MAIN 60FPS GAME LOOP
+  // MAIN GAME LOOP
   // ==========================================
   function update(dt) {
     if (hitstop > 0) {
@@ -693,7 +664,6 @@
     elapsed += dt;
     if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
 
-    // Update snow
     for (const f of snow) {
       f.x += (f.vx - speed * 0.25) * dt;
       f.y += f.vy * dt;
@@ -701,7 +671,6 @@
       if (f.x < 0) f.x = W;
     }
 
-    // Update particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.life -= dt;
@@ -711,7 +680,6 @@
       if (p.life <= 0) particles.splice(i, 1);
     }
 
-    // Update floating text popups
     for (let i = popups.length - 1; i >= 0; i--) {
       const pp = popups[i];
       pp.life -= dt;
@@ -719,7 +687,6 @@
       if (pp.life <= 0) popups.splice(i, 1);
     }
 
-    // Fade trails
     for (let i = trails.length - 1; i >= 0; i--) {
       trails[i].x -= speed * 0.6 * dt;
       trails[i].alpha -= dt * 3.5;
@@ -728,12 +695,10 @@
 
     if (player.crashed) return;
 
-    // Smooth speed ramp up the longer you play!
     speed = Math.min(295, baseSpeed + elapsed * 5.2);
-    const mult = (speed / baseSpeed);
+    const mult = speed / baseSpeed;
     if (speedEl) speedEl.textContent = `${mult.toFixed(1)}x`;
 
-    // Celebrate every +0.5x speed milestone!
     const nextMilestone = Math.floor((mult - 1) / 0.5) + 1;
     if (nextMilestone > speedMilestone) {
       speedMilestone = nextMilestone;
@@ -741,7 +706,6 @@
       window.STH.audio.play('pxSpeedUp');
     }
 
-    // Speed lines when moving fast (1.35x+)
     if (mult >= 1.35 && Math.random() < 0.35) {
       speedLines.push({
         x: W + 10,
@@ -755,7 +719,6 @@
       if (speedLines[i].x < -40) speedLines.splice(i, 1);
     }
 
-    // Afterimage trail during high speed or double jump
     if ((mult >= 1.55 || player.jumps === 2) && Math.floor(elapsed * 30) % 2 === 0) {
       trails.push({
         x: player.x,
@@ -765,21 +728,21 @@
       });
     }
 
-    // Squash/stretch spring recovery
     player.squashX += (1 - player.squashX) * Math.min(1, dt * 14);
     player.squashY += (1 - player.squashY) * Math.min(1, dt * 14);
 
-    // Jump buffer & coyote time
     if (player.jumpBuffer > 0) {
       player.jumpBuffer -= dt;
       performJump();
     }
 
     const wasInAir = player.y < GROUND_Y - player.h - 1;
-    player.vy += 820 * dt;
+    player.vy += 840 * dt;
     player.y += player.vy * dt;
 
-    if (player.y >= GROUND_Y - player.h) {
+    // IMPORTANT FIX: Only snap to ground when falling (player.vy >= 0)!
+    // Prevents an upward jump from ever getting cancelled on frame 0!
+    if (player.y >= GROUND_Y - player.h && player.vy >= 0) {
       player.y = GROUND_Y - player.h;
       player.vy = 0;
       player.jumps = 0;
@@ -790,7 +753,6 @@
         player.squashY = 0.82;
         spawnParticles(player.x + 14, GROUND_Y - 2, 5, ['#ffffff', '#c2e3f2'], 45, 35);
       }
-      // Run cycle speeds up with movement speed!
       player.runTimer += dt * (8.5 * mult);
       if (Math.random() < 0.25) {
         spawnParticles(player.x + 6, GROUND_Y - 2, 1, ['#ffffff'], 18, 22);
@@ -803,7 +765,6 @@
       }
     }
 
-    // Spawn obstacles (tighter gaps as speed rises, always fair!)
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
       spawnObstacle();
@@ -811,14 +772,12 @@
       spawnTimer = minGap + Math.random() * 0.55;
     }
 
-    // Spawn bonus pixel bananas
     bananaTimer -= dt;
     if (bananaTimer <= 0) {
       spawnBanana();
       bananaTimer = 2.4 + Math.random() * 2.2;
     }
 
-    // Update obstacles + fair hitbox check
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const ob = obstacles[i];
       ob.x -= speed * dt;
@@ -831,7 +790,6 @@
         window.STH.audio.play('chime');
       }
 
-      // Forgiving hitbox so near-misses feel awesome
       const px1 = player.x + 8;
       const py1 = player.y + 8;
       const px2 = player.x + player.w - 8;
@@ -850,7 +808,6 @@
       if (ob.x < -50) obstacles.splice(i, 1);
     }
 
-    // Update bonus pixel bananas
     for (let i = bananas.length - 1; i >= 0; i--) {
       const bn = bananas[i];
       bn.x -= speed * dt;
@@ -865,7 +822,7 @@
       if (hit) {
         score += 5;
         scoreEl.textContent = score;
-        addPopup(bn.x, bn.y - 6, '+5 🍌', '#ffd94a');
+        addPopup(bn.x, bn.y - 6, '+5', '#ffd94a');
         spawnParticles(bn.x + 8, bn.y + 8, 9, ['#ffd94a', '#ffffff', '#e0a619'], 65, 65);
         window.STH.audio.play('pxBanana');
         bananas.splice(i, 1);
@@ -889,7 +846,6 @@
     drawBackground();
     drawSpeedLines();
 
-    // Draw obstacles
     const blinkA = Math.floor(elapsed * 4) % 2 === 0;
     for (const ob of obstacles) {
       if (ob.kind === 'tree') {
@@ -899,14 +855,12 @@
       } else if (ob.kind === 'gifts') {
         drawSprite(SPR_GIFTS, ob.x, ob.y, 2);
       } else if (ob.kind === 'lamp') {
-        // Warm flickering pixel lantern halo
         ctx.fillStyle = blinkA ? 'rgba(255, 217, 74, 0.24)' : 'rgba(255, 217, 74, 0.14)';
         ctx.fillRect(Math.round(ob.x - 4), Math.round(ob.y - 2), 28, 22);
         drawSprite(SPR_LAMP, ob.x, ob.y, 2);
       }
     }
 
-    // Draw spinning pixel bananas
     for (const bn of bananas) {
       ctx.fillStyle = 'rgba(255, 217, 74, 0.22)';
       ctx.fillRect(Math.round(bn.x + 2), Math.round(bn.y + 2), 14, 14);
@@ -915,7 +869,6 @@
 
     drawPlayer();
 
-    // Draw pixel particles
     for (const p of particles) {
       ctx.fillStyle = p.color;
       ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
@@ -923,7 +876,6 @@
 
     drawSnowflakes();
 
-    // Draw crisp pixel score popups
     ctx.font = 'bold 9px "Press Start 2P", monospace';
     for (const pp of popups) {
       ctx.fillStyle = '#091322';
@@ -937,16 +889,16 @@
 
   function frameLoop(ts) {
     if (!running) return;
-    if (!lastTime) lastTime = ts;
-    const dt = Math.min(0.05, (ts - lastTime) / 1000);
+    if (!lastTime) lastTime = ts - 16;
+    const rawDt = (ts - lastTime) / 1000;
     lastTime = ts;
+    const dt = Math.min(0.05, Math.max(0.004, rawDt));
 
     update(dt);
     render();
     rafId = requestAnimationFrame(frameLoop);
   }
 
-  // Render an attractive static preview when modal opens
   function drawPreview() {
     resetGame();
     obstacles.push({ kind: 'tree', x: 220, y: GROUND_Y - 36, w: 28, h: 36, padX: 7, padY: 8, passed: false });
@@ -956,6 +908,7 @@
 
   openBtn.addEventListener('click', () => {
     modal.classList.add('open');
+    document.body.classList.add('game-open');
     drawPreview();
     overlayTitle.textContent = 'STH PIXEL PARKOUR';
     overlaySub.textContent = 'Jump over obstacles & grab pixel bananas! Speed rises the longer you survive.';
@@ -967,6 +920,7 @@
     running = false;
     if (rafId) cancelAnimationFrame(rafId);
     modal.classList.remove('open');
+    document.body.classList.remove('game-open');
   });
 
   startBtn.addEventListener('click', (e) => {
@@ -980,10 +934,42 @@
     rafId = requestAnimationFrame(frameLoop);
   });
 
-  arena.addEventListener('pointerdown', (e) => {
+  // 100% Block iPhone Safari Double-Tap Zoom inside Game Arena!
+  arena.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.target === startBtn) return;
+      e.preventDefault();
+      lastTouchTime = Date.now();
+      requestJump();
+    },
+    { passive: false }
+  );
+
+  arena.addEventListener(
+    'touchend',
+    (e) => {
+      if (e.target === startBtn) return;
+      e.preventDefault();
+    },
+    { passive: false }
+  );
+
+  // Desktop mouse support (ignores phantom click after mobile touch)
+  arena.addEventListener('mousedown', (e) => {
     if (e.target === startBtn) return;
+    if (Date.now() - lastTouchTime < 500) return;
     requestJump();
   });
+
+  // Block double-tap zoom anywhere on the modal cabinet while playing
+  modal.addEventListener(
+    'dblclick',
+    (e) => {
+      e.preventDefault();
+    },
+    { passive: false }
+  );
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && modal.classList.contains('open') && running) {
