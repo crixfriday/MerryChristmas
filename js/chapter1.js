@@ -1,5 +1,7 @@
 (function () {
   const ch1Scene = document.getElementById('ch-1');
+  const ch1Stage = document.querySelector('.ch1-stage');
+  const fxLayer = document.getElementById('ch1-fx-layer');
   const villageBg = document.getElementById('village-bg-img');
   const sthBox = document.getElementById('ch1-sth');
   const walkImg = document.getElementById('ch1-walk-img');
@@ -22,6 +24,7 @@
   let busy = false;
   let autoPlayed = false;
   let timers = [];
+  let stepDustTimer = null;
 
   function bindImage(imgEl, onReady) {
     if (!imgEl) return;
@@ -41,10 +44,35 @@
   function clearTimers() {
     timers.forEach((t) => clearTimeout(t));
     timers = [];
+    if (stepDustTimer) {
+      clearInterval(stepDustTimer);
+      stepDustTimer = null;
+    }
   }
 
   function later(fn, ms) {
     timers.push(setTimeout(fn, ms));
+  }
+
+  function startWalkDust() {
+    if (stepDustTimer) clearInterval(stepDustTimer);
+    stepDustTimer = setInterval(() => {
+      const sRect = ch1Stage.getBoundingClientRect();
+      const mRect = sthBox.getBoundingClientRect();
+      window.STH.app.spawnDust(
+        fxLayer,
+        mRect.left - sRect.left + 48,
+        mRect.bottom - sRect.top - 16,
+        2
+      );
+    }, 180);
+  }
+
+  function stopWalkDust() {
+    if (stepDustTimer) {
+      clearInterval(stepDustTimer);
+      stepDustTimer = null;
+    }
   }
 
   function showSpeech(text) {
@@ -56,8 +84,7 @@
     speech.classList.remove('show');
   }
 
-  // Full Cartoon Collision Sequence:
-  // Confident Strut -> Anticipation -> BONK! -> Fall -> Pause -> Get Up -> Look Around -> Pretend Nothing Happened
+  // Full Cartoon Collision Sequence with Dust, Anticipation, Stars & Sweat Drop
   function triggerBonk(enemyKey) {
     if (busy) return;
     busy = true;
@@ -66,30 +93,41 @@
     const enemy = ENEMIES[enemyKey] || ENEMIES.tree;
     targetDisplay.textContent = enemy.emoji;
 
-    // Step 1: Confident walk toward object
+    // Step 1: Confident walk toward object + snow dust under boots
     hideSpeech();
-    sthBox.classList.remove('is-bonked', 'looking', 'anticipation');
+    sthBox.classList.remove('is-bonked', 'looking', 'anticipation', 'poked');
     sthBox.style.left = '14px';
     void sthBox.offsetWidth;
 
     sthBox.classList.add('walking');
+    startWalkDust();
     window.STH.audio.play('steps');
     later(() => {
-      sthBox.style.left = 'calc(100% - 215px)';
+      sthBox.style.left = 'calc(100% - 205px)';
     }, 40);
 
-    // Step 2: Slight anticipation before impact
+    // Step 2: Pull-back anticipation right before impact
     later(() => {
+      stopWalkDust();
       sthBox.classList.remove('walking');
       sthBox.classList.add('anticipation');
-    }, 730);
+    }, 710);
 
-    // Step 3: BONK! Impact + Camera Shake + Dizzy Fall
+    // Step 3: BONK! Impact Ring + Flying Stars + Camera Shake + Dizzy Fall
     later(() => {
       sthBox.classList.remove('anticipation');
       sthBox.classList.add('is-bonked');
       targetDisplay.classList.add('hit');
       bonkBurst.classList.add('pop');
+
+      const sRect = ch1Stage.getBoundingClientRect();
+      const tRect = targetDisplay.getBoundingClientRect();
+      window.STH.app.spawnImpactBurst(
+        fxLayer,
+        tRect.left - sRect.left + 20,
+        tRect.top - sRect.top + 38
+      );
+
       window.STH.audio.play('bonk');
       window.STH.audio.play('fall');
       window.STH.app.shakeScreen();
@@ -103,28 +141,30 @@
       targetDisplay.classList.remove('hit');
     }, 1350);
 
-    // Step 4: Comedic pause -> Get back up & look around embarrassed
+    // Step 4: Comedic pause -> Get back up, drop sweat & look around
     later(() => {
       sthBox.classList.remove('is-bonked');
       sthBox.classList.add('looking');
       window.STH.audio.play('look');
       showSpeech(enemy.quote);
-    }, 2050);
+    }, 2150);
 
     // Step 5: Walk back pretending nothing happened
     later(() => {
       sthBox.classList.remove('looking');
       sthBox.classList.add('walking');
+      startWalkDust();
       sthBox.style.left = '16px';
-    }, 3200);
+    }, 3300);
 
     later(() => {
+      stopWalkDust();
       sthBox.classList.remove('walking');
       busy = false;
-    }, 3950);
+    }, 4050);
   }
 
-  // Wire up enemy buttons + tapping target or STH directly
+  // Wire up enemy buttons
   document.querySelectorAll('.enemy-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       triggerBonk(btn.getAttribute('data-enemy'));
@@ -132,25 +172,35 @@
   });
 
   targetDisplay.addEventListener('click', () => triggerBonk('tree'));
+
+  // Tap STH directly for a cute squish poke + random bonk
   sthBox.addEventListener('click', () => {
-    const keys = Object.keys(ENEMIES);
-    const pick = keys[bonkTotal % keys.length];
-    triggerBonk(pick);
+    if (busy) return;
+    sthBox.classList.remove('poked');
+    void sthBox.offsetWidth;
+    sthBox.classList.add('poked');
+    window.STH.audio.play('peek');
+    setTimeout(() => {
+      const keys = Object.keys(ENEMIES);
+      triggerBonk(keys[bonkTotal % keys.length]);
+    }, 260);
   });
 
-  // Auto-trigger first bonk when visitor arrives at Chapter 1
-  const ch1Observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && !autoPlayed) {
-          autoPlayed = true;
-          later(() => triggerBonk('tree'), 650);
-        }
-      });
-    },
-    { threshold: 0.55 }
-  );
-  ch1Observer.observe(ch1Scene);
+  // Auto-trigger first bonk when visitor arrives at Chapter 1 (after loader)
+  window.STH.app.onExperienceStart(() => {
+    const ch1Observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !autoPlayed) {
+            autoPlayed = true;
+            later(() => triggerBonk('tree'), 650);
+          }
+        });
+      },
+      { threshold: 0.55 }
+    );
+    ch1Observer.observe(ch1Scene);
+  });
 
   // Hidden Banana #2
   ch1Banana.addEventListener('click', () => {
@@ -256,11 +306,9 @@
     frame += 1;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Snow line
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
     ctx.fillRect(0, groundY, canvas.width, 2);
 
-    // Player physics
     player.vy += 0.52;
     player.y += player.vy;
     if (player.y >= groundY - player.size) {
@@ -269,13 +317,11 @@
       player.jumps = 0;
     }
 
-    // Spawn obstacles
     if (frame % 76 === 0) {
       spawnObstacle();
       speed = Math.min(6.2, speed + 0.12);
     }
 
-    // Draw STH (uses real 3D sprite if loaded, otherwise monkey emoji)
     if (walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
       ctx.drawImage(walkImg, player.x - 4, player.y - 4, player.size + 10, player.size + 10);
     } else {
@@ -283,7 +329,6 @@
       ctx.fillText('🐵', player.x, player.y + 36);
     }
 
-    // Update & draw obstacles
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const ob = obstacles[i];
       ob.x -= speed;
@@ -291,7 +336,6 @@
       ctx.font = '30px serif';
       ctx.fillText(ob.icon, ob.x, groundY - 4);
 
-      // Score when cleared
       if (!ob.passed && ob.x + ob.w < player.x) {
         ob.passed = true;
         score += 1;
@@ -299,7 +343,6 @@
         window.STH.audio.play('chime');
       }
 
-      // Forgiving hitbox
       const hitX = player.x + 10 < ob.x + ob.w - 4 && player.x + player.size - 12 > ob.x + 4;
       const hitY = player.y + player.size - 8 > groundY - ob.h + 6;
       if (hitX && hitY) {
