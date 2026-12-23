@@ -4,6 +4,161 @@ window.STH.app = (function () {
   const collectedBananas = new Set();
   const TOTAL_BANANAS = 8;
   let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let experienceStarted = false;
+  const startListeners = [];
+
+  // Master Asset List (add new chapter images here later!)
+  const PRELOAD_IMAGES = [
+    'assets/forest.jpg?v=4',
+    'assets/sth-peek.png?v=4',
+    'assets/sth-run.png?v=4',
+    'assets/village.jpg?v=4',
+    'assets/sth-walk.png?v=4',
+    'assets/sth-bonk.png?v=4'
+  ];
+
+  const LOADING_MESSAGES = [
+    'Waking STH up (5 more minutes)...',
+    'Checking if she is still in the shower...',
+    'Hiding stationary objects...',
+    'Packing Christmas snow & bananas...',
+    'Almost ready! 🐵🎄'
+  ];
+
+  // --- Preloader Engine ---
+  const loaderScreen = document.getElementById('loader-screen');
+  const loaderFill = document.getElementById('loader-bar-fill');
+  const loaderPercent = document.getElementById('loader-percent');
+  const loaderStatus = document.getElementById('loader-status');
+  const loaderEnterBtn = document.getElementById('loader-enter-btn');
+  const loaderSoundNote = document.getElementById('loader-sound-note');
+
+  function preloadSingleImage(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+
+      // Safety timeout so loader never gets stuck on slow mobile data
+      setTimeout(done, 7000);
+
+      img.onload = () => {
+        if (img.decode) {
+          img.decode().then(done).catch(done);
+        } else {
+          done();
+        }
+      };
+      img.onerror = done;
+      img.src = url;
+    });
+  }
+
+  function runPreloader() {
+    const totalTasks = PRELOAD_IMAGES.length + 1; // images + web fonts
+    let finished = 0;
+
+    function updateProgress() {
+      finished += 1;
+      const pct = Math.min(100, Math.round((finished / totalTasks) * 100));
+      loaderFill.style.width = `${pct}%`;
+      loaderPercent.textContent = `${pct}%`;
+
+      const msgIndex = Math.min(
+        LOADING_MESSAGES.length - 1,
+        Math.floor((pct / 100) * LOADING_MESSAGES.length)
+      );
+      loaderStatus.textContent = LOADING_MESSAGES[msgIndex];
+
+      if (finished >= totalTasks) {
+        loaderStatus.textContent = 'Everything is loaded & ready! ✨';
+        loaderEnterBtn.classList.add('ready');
+        loaderSoundNote.classList.add('ready');
+      }
+    }
+
+    // Load Fonts
+    if (document.fonts && document.fonts.ready) {
+      Promise.race([
+        document.fonts.ready,
+        new Promise((r) => setTimeout(r, 2500))
+      ]).then(updateProgress);
+    } else {
+      updateProgress();
+    }
+
+    // Preload & Decode Every Image
+    PRELOAD_IMAGES.forEach((url) => {
+      preloadSingleImage(url).then(updateProgress);
+    });
+  }
+
+  loaderEnterBtn.addEventListener('click', () => {
+    window.STH.audio.unlock();
+    updateAudioIcon();
+    window.STH.audio.play('chime');
+
+    document.body.classList.remove('is-loading');
+    loaderScreen.classList.add('done');
+
+    experienceStarted = true;
+    startListeners.forEach((fn) => fn());
+  });
+
+  function onExperienceStart(fn) {
+    if (experienceStarted) {
+      fn();
+    } else {
+      startListeners.push(fn);
+    }
+  }
+
+  // --- Reusable Cartoon FX Spawners ---
+  function spawnDust(container, x, y, count = 3) {
+    if (!container || reducedMotion) return;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      el.className = 'fx-dust';
+      el.style.left = `${x + (Math.random() * 18 - 9)}px`;
+      el.style.top = `${y + (Math.random() * 10 - 5)}px`;
+      el.style.setProperty('--dx', `${-20 - Math.random() * 30}px`);
+      el.style.setProperty('--dy', `${-10 - Math.random() * 24}px`);
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 700);
+    }
+  }
+
+  function spawnImpactBurst(container, x, y) {
+    if (!container || reducedMotion) return;
+
+    // Expanding shockwave ring
+    const ring = document.createElement('span');
+    ring.className = 'fx-ring';
+    ring.style.left = `${x}px`;
+    ring.style.top = `${y}px`;
+    container.appendChild(ring);
+    setTimeout(() => ring.remove(), 500);
+
+    // Bursting stars
+    const icons = ['⭐', '✨', '💫', '⭐', '💥'];
+    icons.forEach((icon, i) => {
+      const angle = (Math.PI * 2 * i) / icons.length + (Math.random() * 0.4 - 0.2);
+      const dist = 48 + Math.random() * 34;
+      const star = document.createElement('span');
+      star.className = 'fx-star';
+      star.textContent = icon;
+      star.style.left = `${x}px`;
+      star.style.top = `${y}px`;
+      star.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+      star.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+      container.appendChild(star);
+      setTimeout(() => star.remove(), 800);
+    });
+  }
 
   // --- Snow Canvas ---
   const canvas = document.getElementById('snow-canvas');
@@ -156,6 +311,7 @@ window.STH.app = (function () {
   }
   resizeSnow();
   startSnow();
+  runPreloader();
   window.addEventListener('resize', resizeSnow);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) startSnow();
@@ -165,6 +321,9 @@ window.STH.app = (function () {
     collectBanana,
     shakeScreen,
     goToScene,
-    updateAudioIcon
+    updateAudioIcon,
+    onExperienceStart,
+    spawnDust,
+    spawnImpactBurst
   };
 })();
