@@ -10,32 +10,60 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/theme.css?v=12" />
-  <link rel="stylesheet" href="css/intro.css?v=12" />
-  <link rel="stylesheet" href="css/chapter1.css?v=12" />
-  <link rel="stylesheet" href="css/chapter2.css?v=12" />
-  <link rel="stylesheet" href="css/loader.css?v=12" />
+  <link rel="stylesheet" href="css/theme.css?v=13" />
+  <link rel="stylesheet" href="css/intro.css?v=13" />
+  <link rel="stylesheet" href="css/chapter1.css?v=13" />
+  <link rel="stylesheet" href="css/chapter2.css?v=13" />
+  <link rel="stylesheet" href="css/loader.css?v=13" />
 </head>
-<body class="is-loading intro-locked">
+<body class="is-loading">
 
   <!-- ==========================================
-       PRELOADER / LOADING SCREEN
+       UPGRADED SNOW-GLOBE PRELOADER SCREEN
        ========================================== -->
   <div id="loader-screen" class="loader-screen" role="dialog" aria-label="Loading STH Christmas Adventure">
-    <div class="loader-box">
-      <div class="loader-emblem">🐵</div>
-      <h1 class="loader-title">STH — The Christmas Incident</h1>
-      <p id="loader-status" class="loader-status">Waking STH up (5 more minutes)...</p>
+    <div class="loader-aurora" aria-hidden="true"></div>
 
-      <div class="loader-bar-track">
-        <div id="loader-bar-fill" class="loader-bar-fill"></div>
+    <div class="loader-card">
+      <span class="loader-badge">SPECIAL CHRISTMAS GIFT</span>
+
+      <div id="loader-globe" class="loader-globe">
+        <svg class="loader-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="loaderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6BB9E8" />
+              <stop offset="100%" stop-color="#F4C97A" />
+            </linearGradient>
+          </defs>
+          <circle class="loader-ring-bg" cx="50" cy="50" r="46"></circle>
+          <circle id="loader-ring-fill" class="loader-ring-fill" cx="50" cy="50" r="46"></circle>
+        </svg>
+        <div class="loader-emblem">🐵</div>
       </div>
-      <div id="loader-percent" class="loader-percent">0%</div>
+
+      <h1 class="loader-title">STH — The Christmas Incident</h1>
+      <p class="loader-subtitle">Made specially for you 🎄</p>
+
+      <div class="loader-progress-wrap">
+        <div class="loader-bar-track">
+          <div id="loader-bar-fill" class="loader-bar-fill"></div>
+        </div>
+        <div class="loader-meta-row">
+          <span id="loader-status" class="loader-status">Preparing snow & lights...</span>
+          <span id="loader-percent" class="loader-percent">0%</span>
+        </div>
+      </div>
+
+      <div class="loader-tasks">
+        <span id="task-art" class="task-chip">🎨 Art</span>
+        <span id="task-fonts" class="task-chip">✨ Fonts</span>
+        <span id="task-3d" class="task-chip">💇‍♀️ 3D Studio</span>
+      </div>
 
       <button id="loader-enter-btn" class="loader-enter-btn">
         OPEN CHRISTMAS GIFT 🎁
       </button>
-      <p id="loader-sound-note" class="loader-sound-note">Sound turns on when you enter 🔊</p>
+      <p id="loader-sound-note" class="loader-sound-note">Sound turns on automatically 🔊</p>
     </div>
   </div>
 
@@ -45,9 +73,12 @@
   <!-- Snow-Wipe Scene Transition Overlay -->
   <div id="snow-wipe" class="snow-wipe" aria-hidden="true"></div>
 
-  <!-- Floating Top HUD -->
+  <!-- Floating Top HUD (With Back Button + Chapter Drawer) -->
   <header class="hud">
     <div class="hud-left">
+      <button id="back-btn" class="hud-icon-btn hud-back-btn hidden" aria-label="Previous chapter" title="Back">
+        ←
+      </button>
       <button id="menu-btn" class="hud-pill" aria-label="Open chapters">
         <span>☰</span>
         <span id="chapter-label">CH 0 · INTRO</span>
@@ -86,13 +117,13 @@
     </div>
   </nav>
 
-  <!-- Main Story Container -->
-  <main id="app-stage">
+  <!-- Full-Screen Single-Scene Stage (Hidden Until Preloader Finishes!) -->
+  <main id="app-stage" class="stage-hidden">
 
     <!-- ==========================================
          CHAPTER 0 — THE CINEMATIC INTRODUCTION
          ========================================== -->
-    <section id="ch-0" class="scene intro-scene" data-chapter="CH 0 · INTRO">
+    <section id="ch-0" class="scene intro-scene active" data-chapter="CH 0 · INTRO">
       <img id="forest-bg-img" class="forest-bg-img" src="assets/forest.jpg?v=9" alt="Snowy Christmas forest" />
       <div class="moon-rays"></div>
       <div class="intro-top-scrim"></div>
@@ -211,7 +242,7 @@
         </div>
         <div class="ch1-action-row">
           <button id="parkour-open-btn" class="parkour-open-btn">👾 PLAY PIXEL PARKOUR</button>
-          <button id="to-ch2-btn" class="next-ch-btn">Ch 2 ↓</button>
+          <button id="to-ch2-btn" class="next-ch-btn">Ch 2 →</button>
         </div>
       </div>
     </section>
@@ -321,7 +352,7 @@
 
           <div class="salon-action-bar">
             <button id="salon-done-btn" class="salon-done-btn">DONE! SHOW CELEBRITY POSES ✨</button>
-            <button id="to-ch3-btn" class="ch2-next-btn">Ch 3 ↓</button>
+            <button id="to-ch3-btn" class="ch2-next-btn">Ch 3 →</button>
           </div>
         </div>
 
@@ -337,7 +368,7 @@
           <div class="pose-actions-row">
             <button id="salon-snap-btn" class="snap-btn">📸 SNAP PHOTO</button>
             <button id="salon-edit-btn" class="edit-again-btn">✏️ Edit Hair</button>
-            <button class="ch2-next-btn" onclick="window.STH.app.goToScene('ch-3', true)">Ch 3 ↓</button>
+            <button class="ch2-next-btn" onclick="window.STH.app.goToScene('ch-3', true)">Ch 3 →</button>
           </div>
         </div>
 
@@ -345,13 +376,17 @@
     </section>
 
     <!-- ==========================================
-         CHAPTERS 3–8 SCAFFOLD (READY TO BUILD)
+         CHAPTERS 3–8 FULL-SCREEN PAGES (COMING NEXT)
          ========================================== -->
     <section id="ch-3" class="scene placeholder-scene" data-chapter="CH 3 · SHOWER">
       <div class="placeholder-card">
         <span class="chapter-tag">CHAPTER 3</span>
         <h2>The Shower Department</h2>
-        <p>03:47:29 and still not finished...</p>
+        <p>03:47:29 and still not finished... Building next!</p>
+        <div class="placeholder-nav">
+          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-2', true)">← Ch 2</button>
+          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-4', true)">Ch 4 →</button>
+        </div>
       </div>
     </section>
 
@@ -360,6 +395,10 @@
         <span class="chapter-tag">CHAPTER 4</span>
         <h2>The Sleeping Kingdom</h2>
         <p>She's not dead. She's just sleeping.</p>
+        <div class="placeholder-nav">
+          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-3', true)">← Ch 3</button>
+          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-5', true)">Ch 5 →</button>
+        </div>
       </div>
     </section>
 
@@ -368,6 +407,10 @@
         <span class="chapter-tag">CHAPTER 5</span>
         <h2>The Switzerland Dream</h2>
         <p>Green hills, snowy Alps, and sleeping in another country.</p>
+        <div class="placeholder-nav">
+          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-4', true)">← Ch 4</button>
+          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-6', true)">Ch 6 →</button>
+        </div>
       </div>
     </section>
 
@@ -376,6 +419,10 @@
         <span class="chapter-tag">CHAPTER 6</span>
         <h2>Monkey's Christmas Shopping</h2>
         <p>$1,000 → $0.00. Financially irresponsible, emotionally satisfied.</p>
+        <div class="placeholder-nav">
+          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-5', true)">← Ch 5</button>
+          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-7', true)">Ch 7 →</button>
+        </div>
       </div>
     </section>
 
@@ -384,6 +431,10 @@
         <span class="chapter-tag">CHAPTER 7</span>
         <h2>The Christmas Memory Room</h2>
         <p>Warm lights, floating frames, and personal notes.</p>
+        <div class="placeholder-nav">
+          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-6', true)">← Ch 6</button>
+          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-8', true)">Ch 8 →</button>
+        </div>
       </div>
     </section>
 
@@ -392,6 +443,10 @@
         <span class="chapter-tag">CHAPTER 8</span>
         <h2>The Grand Christmas Finale</h2>
         <p>3… 2… 1… BOOOOOOM! 🎆🎄</p>
+        <div class="placeholder-nav">
+          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-7', true)">← Ch 7</button>
+          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-0', true)">↻ Back to Start</button>
+        </div>
       </div>
     </section>
 
@@ -435,11 +490,11 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
   <!-- Scripts in Exact Load Order -->
-  <script src="js/audio.js?v=12"></script>
-  <script src="js/app.js?v=12"></script>
-  <script src="js/intro.js?v=12"></script>
-  <script src="js/chapter1.js?v=12"></script>
-  <script src="js/parkour.js?v=12"></script>
-  <script src="js/chapter2.js?v=12"></script>
+  <script src="js/audio.js?v=13"></script>
+  <script src="js/app.js?v=13"></script>
+  <script src="js/intro.js?v=13"></script>
+  <script src="js/chapter1.js?v=13"></script>
+  <script src="js/parkour.js?v=13"></script>
+  <script src="js/chapter2.js?v=13"></script>
 </body>
 </html>
