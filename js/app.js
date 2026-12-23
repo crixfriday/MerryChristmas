@@ -7,21 +7,23 @@ window.STH.app = (function () {
   let experienceStarted = false;
   const startListeners = [];
 
-  // Master Asset List (add new chapter images here later!)
+  // Master Asset List (everything preloads before entering!)
   const PRELOAD_IMAGES = [
-    'assets/forest.jpg?v=4',
-    'assets/sth-peek.png?v=4',
-    'assets/sth-run.png?v=4',
-    'assets/village.jpg?v=4',
-    'assets/sth-walk.png?v=4',
-    'assets/sth-bonk.png?v=4'
+    'assets/forest.jpg?v=5',
+    'assets/sth-peek.png?v=5',
+    'assets/sth-run.png?v=5',
+    'assets/village.jpg?v=5',
+    'assets/sth-walk.png?v=5',
+    'assets/sth-trip.png?v=5',
+    'assets/sth-bonk.png?v=5',
+    'assets/sth-shy.png?v=5'
   ];
 
   const LOADING_MESSAGES = [
     'Waking STH up (5 more minutes)...',
     'Checking if she is still in the shower...',
     'Hiding stationary objects...',
-    'Packing Christmas snow & bananas...',
+    'Building 16-bit Pixel Parkour...',
     'Almost ready! 🐵🎄'
   ];
 
@@ -43,7 +45,6 @@ window.STH.app = (function () {
         resolve();
       };
 
-      // Safety timeout so loader never gets stuck on slow mobile data
       setTimeout(done, 7000);
 
       img.onload = () => {
@@ -59,7 +60,7 @@ window.STH.app = (function () {
   }
 
   function runPreloader() {
-    const totalTasks = PRELOAD_IMAGES.length + 1; // images + web fonts
+    const totalTasks = PRELOAD_IMAGES.length + 1;
     let finished = 0;
 
     function updateProgress() {
@@ -81,7 +82,6 @@ window.STH.app = (function () {
       }
     }
 
-    // Load Fonts
     if (document.fonts && document.fonts.ready) {
       Promise.race([
         document.fonts.ready,
@@ -91,7 +91,6 @@ window.STH.app = (function () {
       updateProgress();
     }
 
-    // Preload & Decode Every Image
     PRELOAD_IMAGES.forEach((url) => {
       preloadSingleImage(url).then(updateProgress);
     });
@@ -135,7 +134,6 @@ window.STH.app = (function () {
   function spawnImpactBurst(container, x, y) {
     if (!container || reducedMotion) return;
 
-    // Expanding shockwave ring
     const ring = document.createElement('span');
     ring.className = 'fx-ring';
     ring.style.left = `${x}px`;
@@ -143,7 +141,6 @@ window.STH.app = (function () {
     container.appendChild(ring);
     setTimeout(() => ring.remove(), 500);
 
-    // Bursting stars
     const icons = ['⭐', '✨', '💫', '⭐', '💥'];
     icons.forEach((icon, i) => {
       const angle = (Math.PI * 2 * i) / icons.length + (Math.random() * 0.4 - 0.2);
@@ -256,7 +253,6 @@ window.STH.app = (function () {
     });
   });
 
-  // --- Track Current Chapter on Scroll ---
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -271,7 +267,6 @@ window.STH.app = (function () {
 
   document.querySelectorAll('.scene').forEach((sec) => observer.observe(sec));
 
-  // --- Shared Helpers ---
   function collectBanana(id, btnEl) {
     if (collectedBananas.has(id)) return;
     collectedBananas.add(id);
@@ -304,7 +299,6 @@ window.STH.app = (function () {
     }, 420);
   }
 
-  // Init
   if (reducedMotion) {
     document.body.classList.add('reduced-motion');
     motionBtn.textContent = '⏸️';
