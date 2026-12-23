@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>STH — The Christmas Incident 🐵🎄</title>
 
   <!-- Fonts (includes Noto Sans Myanmar + Press Start 2P for Pixel Arcade) -->
@@ -10,12 +10,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/theme.css?v=5" />
-  <link rel="stylesheet" href="css/intro.css?v=5" />
-  <link rel="stylesheet" href="css/chapter1.css?v=5" />
-  <link rel="stylesheet" href="css/loader.css?v=5" />
+  <link rel="stylesheet" href="css/theme.css?v=6" />
+  <link rel="stylesheet" href="css/intro.css?v=6" />
+  <link rel="stylesheet" href="css/chapter1.css?v=6" />
+  <link rel="stylesheet" href="css/loader.css?v=6" />
 </head>
-<body class="is-loading">
+<body class="is-loading intro-locked">
 
   <!-- ==========================================
        PRELOADER / LOADING SCREEN
@@ -92,10 +92,18 @@
          CHAPTER 0 — THE CINEMATIC INTRODUCTION
          ========================================== -->
     <section id="ch-0" class="scene intro-scene" data-chapter="CH 0 · INTRO">
-      <img id="forest-bg-img" class="forest-bg-img" src="assets/forest.jpg?v=5" alt="Snowy Christmas forest" />
+      <img id="forest-bg-img" class="forest-bg-img" src="assets/forest.jpg?v=6" alt="Snowy Christmas forest" />
       <div class="moon-rays"></div>
+      <div class="intro-top-scrim"></div>
       <div class="intro-scrim"></div>
       <div id="intro-fx-layer" class="fx-layer"></div>
+
+      <!-- Top Headlines (Clear of Gift & Monkey!) -->
+      <div class="intro-top-copy">
+        <p id="sound-whisper" class="sound-whisper">Tap lights & trees for surprises ✨</p>
+        <p id="intro-title-1" class="intro-line-1">WAIT… IS THAT YOU?</p>
+        <h1 id="intro-title-2" class="intro-line-2">MONKEY HAS ENTERED THE BUILDING.</h1>
+      </div>
 
       <div id="fairy-lights" class="fairy-lights" role="button" tabindex="0" aria-label="Tap Christmas lights">
         <span class="bulb b1"></span>
@@ -122,8 +130,9 @@
 
       <div class="snow-ground"></div>
 
+      <!-- Middle Stage: Completely Unobstructed -->
       <div id="sth-peeker" class="sth-peeker">
-        <img id="sth-peek-img" src="assets/sth-peek.png?v=5" alt="STH peeking" class="sth-real-img" />
+        <img id="sth-peek-img" src="assets/sth-peek.png?v=6" alt="STH peeking" class="sth-real-img" />
         <div class="sth-fallback-card">
           <div class="sth-mini-avatar">🐵</div>
           <div class="sth-wave-hand">👋</div>
@@ -133,7 +142,7 @@
       <div id="gift-box" class="gift-box" aria-hidden="true">🎁</div>
 
       <div id="sth-runner" class="sth-runner">
-        <img id="sth-run-img" src="assets/sth-run.png?v=5" alt="STH running with gift" class="sth-real-img" />
+        <img id="sth-run-img" src="assets/sth-run.png?v=6" alt="STH running with gift" class="sth-real-img" />
         <div class="sth-fallback-card runner-fallback">
           <div class="sth-mini-avatar">🐵</div>
           <div class="stolen-gift-icon">🎁</div>
@@ -144,11 +153,8 @@
         🍌
       </button>
 
+      <!-- Bottom CTA Button (Unlocks Scrolling) -->
       <div class="intro-content">
-        <p id="sound-whisper" class="sound-whisper">Tap lights & trees for surprises ✨</p>
-        <p id="intro-title-1" class="intro-line-1">WAIT… IS THAT YOU?</p>
-        <h1 id="intro-title-2" class="intro-line-2">MONKEY HAS ENTERED THE BUILDING.</h1>
-
         <div id="intro-actions" class="intro-actions">
           <button id="catch-btn" class="cta-btn">
             CATCH THAT LITTLE IDIOT 🐵
@@ -166,7 +172,7 @@
          CHAPTER 1 — THE WALKING DISASTER
          ========================================== -->
     <section id="ch-1" class="scene village-scene" data-chapter="CH 1 · VILLAGE">
-      <img id="village-bg-img" class="village-bg-img" src="assets/village.jpg?v=5" alt="Snowy Christmas village" />
+      <img id="village-bg-img" class="village-bg-img" src="assets/village.jpg?v=6" alt="Snowy Christmas village" />
       <div class="ch1-scrim"></div>
 
       <div class="ch1-header">
@@ -176,34 +182,27 @@
         <div class="ch1-enemy-banner">STH HAS DISCOVERED A NEW ENEMY: STATIONARY OBJECTS.</div>
       </div>
 
-      <!-- Interactive Village Street (4-Pose Character Rig) -->
       <div class="ch1-stage">
         <div id="ch1-fx-layer" class="fx-layer"></div>
         <div class="bonk-score-pill">💥 BONKS TODAY: <span id="bonk-count">0</span></div>
 
-        <!-- Hidden Banana #2 -->
         <button id="ch1-banana" class="ch1-banana" aria-label="Collect hidden banana">🍌</button>
 
-        <!-- STH 4-Pose Rig: Walk -> Mid-Air Trip -> Dizzy Bonk -> Shy Glasses Fix -->
         <div id="ch1-sth" class="ch1-sth" role="button" tabindex="0" aria-label="Tap STH">
           <div id="ch1-speech" class="ch1-speech">Nobody saw that.</div>
           <span class="fx-sweat" aria-hidden="true">💧</span>
           <div class="sth-ground-shadow"></div>
-          <img id="ch1-walk-img" class="ch1-sth-img img-walk" src="assets/sth-walk.png?v=5" alt="STH walking confidently" />
-          <img id="ch1-trip-img" class="ch1-sth-img img-trip" src="assets/sth-trip.png?v=5" alt="STH tripping mid-air" />
-          <img id="ch1-bonk-img" class="ch1-sth-img img-bonk" src="assets/sth-bonk.png?v=5" alt="STH dizzy after bonk" />
-          <img id="ch1-shy-img" class="ch1-sth-img img-shy" src="assets/sth-shy.png?v=5" alt="STH shyly fixing glasses" />
+          <img id="ch1-walk-img" class="ch1-sth-img img-walk" src="assets/sth-walk.png?v=6" alt="STH walking confidently" />
+          <img id="ch1-trip-img" class="ch1-sth-img img-trip" src="assets/sth-trip.png?v=6" alt="STH tripping mid-air" />
+          <img id="ch1-bonk-img" class="ch1-sth-img img-bonk" src="assets/sth-bonk.png?v=6" alt="STH dizzy after bonk" />
+          <img id="ch1-shy-img" class="ch1-sth-img img-shy" src="assets/sth-shy.png?v=6" alt="STH shyly fixing glasses" />
           <div class="sth-fallback-emoji">🐵</div>
         </div>
 
-        <!-- Comic BONK Popup -->
         <div id="bonk-burst" class="bonk-burst">BONK! 💥</div>
-
-        <!-- Stationary Object Target -->
         <button id="ch1-target-display" class="ch1-target-display" aria-label="Stationary object">🎄</button>
       </div>
 
-      <!-- Tap Objects + Pixel Parkour Button -->
       <div class="ch1-controls">
         <p class="ch1-hint">Tap an enemy to make STH walk right into it 👇</p>
         <div class="enemy-buttons">
@@ -306,10 +305,10 @@
   </div>
 
   <!-- Scripts in Exact Load Order -->
-  <script src="js/audio.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
-  <script src="js/intro.js?v=5"></script>
-  <script src="js/chapter1.js?v=5"></script>
-  <script src="js/parkour.js?v=5"></script>
+  <script src="js/audio.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
+  <script src="js/intro.js?v=6"></script>
+  <script src="js/chapter1.js?v=6"></script>
+  <script src="js/parkour.js?v=6"></script>
 </body>
 </html>
