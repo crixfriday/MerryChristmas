@@ -45,7 +45,7 @@ window.STH.audio = (function () {
     }
 
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     osc.connect(gain);
@@ -59,8 +59,8 @@ window.STH.audio = (function () {
 
     switch (name) {
       case 'chime':
-        tone(880, 880, 0.16, 'sine', 0.1, 0);
-        tone(1320, 1320, 0.22, 'sine', 0.09, 0.07);
+        tone(880, 880, 0.14, 'sine', 0.09, 0);
+        tone(1320, 1320, 0.18, 'sine', 0.08, 0.06);
         break;
       case 'peek':
         tone(340, 620, 0.14, 'triangle', 0.12);
@@ -89,15 +89,34 @@ window.STH.audio = (function () {
         tone(380, 480, 0.1, 'triangle', 0.08, 0);
         tone(480, 360, 0.1, 'triangle', 0.08, 0.18);
         break;
-      case 'jump':
-        tone(260, 640, 0.14, 'sine', 0.12);
-        break;
       case 'fail':
-        tone(310, 260, 0.18, 'triangle', 0.12, 0.05);
-        tone(250, 160, 0.3, 'triangle', 0.13, 0.24);
+        tone(310, 260, 0.16, 'square', 0.07, 0.04);
+        tone(250, 150, 0.28, 'square', 0.08, 0.22);
         break;
       case 'light':
         tone(1046 + Math.random() * 400, 1480, 0.16, 'sine', 0.08);
+        break;
+      // Crisp 8-bit Pixel Arcade SFX
+      case 'pxJump':
+        tone(240, 580, 0.11, 'square', 0.07);
+        break;
+      case 'pxDoubleJump':
+        tone(420, 880, 0.09, 'square', 0.07, 0);
+        tone(660, 1180, 0.1, 'square', 0.06, 0.06);
+        break;
+      case 'pxBanana':
+        tone(660, 660, 0.06, 'square', 0.07, 0);
+        tone(990, 990, 0.06, 'square', 0.07, 0.055);
+        tone(1320, 1320, 0.14, 'square', 0.08, 0.11);
+        break;
+      case 'pxBonk':
+        tone(190, 55, 0.18, 'sawtooth', 0.14);
+        break;
+      case 'pxSpeedUp':
+        tone(523, 523, 0.07, 'square', 0.06, 0);
+        tone(659, 659, 0.07, 'square', 0.06, 0.07);
+        tone(784, 784, 0.07, 'square', 0.06, 0.14);
+        tone(1046, 1046, 0.16, 'square', 0.07, 0.21);
         break;
     }
   }
