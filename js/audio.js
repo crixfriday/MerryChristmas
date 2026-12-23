@@ -24,9 +24,7 @@ window.STH.audio = (function () {
   }
 
   function unlock() {
-    if (!enabled) {
-      enabled = true;
-    }
+    if (!enabled) enabled = true;
     initCtx();
     return enabled;
   }
@@ -61,8 +59,8 @@ window.STH.audio = (function () {
 
     switch (name) {
       case 'chime':
-        tone(880, 880, 0.18, 'sine', 0.1, 0);
-        tone(1320, 1320, 0.25, 'sine', 0.09, 0.08);
+        tone(880, 880, 0.16, 'sine', 0.1, 0);
+        tone(1320, 1320, 0.22, 'sine', 0.09, 0.07);
         break;
       case 'peek':
         tone(340, 620, 0.14, 'triangle', 0.12);
@@ -73,7 +71,7 @@ window.STH.audio = (function () {
         break;
       case 'steps':
         for (let i = 0; i < 6; i++) {
-          tone(220 + (i % 2) * 80, 140, 0.06, 'triangle', 0.1, i * 0.09);
+          tone(220 + (i % 2) * 80, 140, 0.06, 'triangle', 0.09, i * 0.09);
         }
         break;
       case 'banana':
@@ -82,7 +80,21 @@ window.STH.audio = (function () {
         tone(1174, 1174, 0.22, 'sine', 0.14, 0.16);
         break;
       case 'bonk':
-        tone(280, 75, 0.18, 'sawtooth', 0.15);
+        tone(280, 70, 0.2, 'sawtooth', 0.16);
+        break;
+      case 'fall':
+        tone(560, 140, 0.34, 'sine', 0.11, 0.08);
+        break;
+      case 'look':
+        tone(380, 480, 0.1, 'triangle', 0.08, 0);
+        tone(480, 360, 0.1, 'triangle', 0.08, 0.18);
+        break;
+      case 'jump':
+        tone(260, 640, 0.14, 'sine', 0.12);
+        break;
+      case 'fail':
+        tone(310, 260, 0.18, 'triangle', 0.12, 0.05);
+        tone(250, 160, 0.3, 'triangle', 0.13, 0.24);
         break;
       case 'light':
         tone(1046 + Math.random() * 400, 1480, 0.16, 'sine', 0.08);
