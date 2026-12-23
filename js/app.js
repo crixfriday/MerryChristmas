@@ -1,17 +1,18 @@
 window.STH = window.STH || {};
 
-if ('scrollRestoration' in history) {
-  history.scrollRestoration = 'manual';
-}
-window.scrollTo(0, 0);
-
 window.STH.app = (function () {
+  const SCENE_ORDER = ['ch-0', 'ch-1', 'ch-2', 'ch-3', 'ch-4', 'ch-5', 'ch-6', 'ch-7', 'ch-8'];
   const collectedBananas = new Set();
   const TOTAL_BANANAS = 8;
+
   let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let experienceStarted = false;
-  let introUnlocked = false;
+  let currentSceneId = 'ch-0';
+  let transitioning = false;
+
   const startListeners = [];
+  const enterListeners = {};
+  const leaveListeners = {};
 
   const PRELOAD_IMAGES = [
     'assets/forest.jpg?v=9',
@@ -24,22 +25,39 @@ window.STH.app = (function () {
     'assets/sth-shy.png?v=9'
   ];
 
-  const LOADING_MESSAGES = [
-    'Waking STH up (5 more minutes)...',
-    'Checking if she is still in the shower...',
-    'Hiding stationary objects...',
-    'Building the 3D Hair Salon Studio...',
-    'Almost ready! 🐵🎄'
-  ];
-
-  // --- Preloader Engine ---
+  // --- DOM Elements ---
+  const appStage = document.getElementById('app-stage');
   const loaderScreen = document.getElementById('loader-screen');
+  const loaderGlobe = document.getElementById('loader-globe');
+  const loaderRing = document.getElementById('loader-ring-fill');
   const loaderFill = document.getElementById('loader-bar-fill');
   const loaderPercent = document.getElementById('loader-percent');
   const loaderStatus = document.getElementById('loader-status');
   const loaderEnterBtn = document.getElementById('loader-enter-btn');
   const loaderSoundNote = document.getElementById('loader-sound-note');
 
+  const chipArt = document.getElementById('task-art');
+  const chipFonts = document.getElementById('task-fonts');
+  const chip3D = document.getElementById('task-3d');
+
+  const backBtn = document.getElementById('back-btn');
+  const audioBtn = document.getElementById('audio-btn');
+  const motionBtn = document.getElementById('motion-btn');
+  const menuBtn = document.getElementById('menu-btn');
+  const drawer = document.getElementById('drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  const chapterLabel = document.getElementById('chapter-label');
+  const bananaCount = document.getElementById('banana-count');
+  const bananaPill = document.getElementById('banana-pill');
+  const snowWipe = document.getElementById('snow-wipe');
+  const drawerButtons = document.querySelectorAll('#drawer-list button');
+
+  // Block any touch scroll on the loader screen
+  loaderScreen.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+  // ==========================================
+  // 1. REAL MULTI-STAGE PRELOADER ENGINE
+  // ==========================================
   function preloadSingleImage(url) {
     return new Promise((resolve) => {
       const img = new Image();
@@ -49,7 +67,7 @@ window.STH.app = (function () {
         settled = true;
         resolve();
       };
-      setTimeout(done, 7000);
+      setTimeout(done, 7500);
       img.onload = () => {
         if (img.decode) {
           img.decode().then(done).catch(done);
@@ -62,55 +80,71 @@ window.STH.app = (function () {
     });
   }
 
-  function runPreloader() {
-    const totalTasks = PRELOAD_IMAGES.length + 1;
-    let finished = 0;
-
-    function updateProgress() {
-      finished += 1;
-      const pct = Math.min(100, Math.round((finished / totalTasks) * 100));
-      loaderFill.style.width = `${pct}%`;
-      loaderPercent.textContent = `${pct}%`;
-
-      const msgIndex = Math.min(
-        LOADING_MESSAGES.length - 1,
-        Math.floor((pct / 100) * LOADING_MESSAGES.length)
-      );
-      loaderStatus.textContent = LOADING_MESSAGES[msgIndex];
-
-      if (finished >= totalTasks) {
-        loaderStatus.textContent = 'Everything is loaded & ready! ✨';
-        loaderEnterBtn.classList.add('ready');
-        loaderSoundNote.classList.add('ready');
-      }
+  function setLoaderProgress(pct, statusText) {
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    loaderFill.style.width = `${clamped}%`;
+    loaderPercent.textContent = `${clamped}%`;
+    if (loaderRing) {
+      const circumference = 289;
+      loaderRing.style.strokeDashoffset = circumference - (clamped / 100) * circumference;
     }
+    if (statusText) loaderStatus.textContent = statusText;
+  }
 
+  async function runPreloader() {
+    // Stage 1 (0% -> 70%): Fetch & decode all scene & character images
+    let loadedImages = 0;
+    const imgStatusNames = [
+      'Loading snowy forest...',
+      'Waking STH up (5 more minutes)...',
+      'Packing stolen Christmas gift...',
+      'Decorating Christmas village...',
+      'Hiding stationary objects...',
+      'Tuning cartoon bonk physics...',
+      'Hiding golden bananas...',
+      'Polishing STH glasses...'
+    ];
+
+    setLoaderProgress(5, 'Preparing STH Christmas world...');
+
+    await Promise.all(
+      PRELOAD_IMAGES.map((url, idx) =>
+        preloadSingleImage(url).then(() => {
+          loadedImages += 1;
+          const pct = 5 + (loadedImages / PRELOAD_IMAGES.length) * 65;
+          setLoaderProgress(pct, imgStatusNames[idx % imgStatusNames.length]);
+        })
+      )
+    );
+    if (chipArt) chipArt.classList.add('done');
+
+    // Stage 2 (70% -> 85%): Load Google Fonts & Myanmar Script
+    setLoaderProgress(76, 'Loading festive & Myanmar fonts...');
     if (document.fonts && document.fonts.ready) {
-      Promise.race([
+      await Promise.race([
         document.fonts.ready,
         new Promise((r) => setTimeout(r, 2500))
-      ]).then(updateProgress);
-    } else {
-      updateProgress();
+      ]);
     }
+    if (chipFonts) chipFonts.classList.add('done');
+    setLoaderProgress(85, 'Warming up 3D Hair Salon engine...');
 
-    PRELOAD_IMAGES.forEach((url) => {
-      preloadSingleImage(url).then(updateProgress);
-    });
+    // Stage 3 (85% -> 100%): Pre-compile Three.js 3D Salon behind the curtain!
+    await new Promise((r) => setTimeout(r, 180));
+    if (typeof window.STH.warmup3D === 'function') {
+      try {
+        window.STH.warmup3D();
+      } catch (e) {}
+    }
+    if (chip3D) chip3D.classList.add('done');
+
+    // Ready!
+    setLoaderProgress(100, 'Everything is loaded & ready! ✨');
+    if (loaderGlobe) loaderGlobe.classList.add('complete');
+    loaderEnterBtn.classList.add('ready');
+    loaderSoundNote.classList.add('ready');
   }
 
-  function lockIntroScroll() {
-    introUnlocked = false;
-    window.scrollTo(0, 0);
-    document.body.classList.add('intro-locked');
-  }
-
-  function unlockIntroScroll() {
-    introUnlocked = true;
-    document.body.classList.remove('intro-locked');
-  }
-
-  // CRITICAL FIX: Runs strictly ONCE and removes the loader completely from the screen!
   loaderEnterBtn.addEventListener('click', () => {
     if (experienceStarted) return;
     experienceStarted = true;
@@ -119,30 +153,107 @@ window.STH.app = (function () {
     updateAudioIcon();
     window.STH.audio.play('chime');
 
-    window.scrollTo(0, 0);
+    // Reveal the full-screen stage at Chapter 0
     document.body.classList.remove('is-loading');
-    if (!introUnlocked) {
-      document.body.classList.add('intro-locked');
-    }
+    appStage.classList.remove('stage-hidden');
+    activateSceneImmediate('ch-0');
 
     loaderEnterBtn.disabled = true;
     loaderScreen.classList.add('done');
     setTimeout(() => {
       loaderScreen.style.display = 'none';
-    }, 600);
+    }, 620);
 
     startListeners.forEach((fn) => fn());
   });
 
   function onExperienceStart(fn) {
-    if (experienceStarted) {
-      fn();
-    } else {
-      startListeners.push(fn);
+    if (experienceStarted) fn();
+    else startListeners.push(fn);
+  }
+
+  // ==========================================
+  // 2. FULL-SCREEN SCENE ROUTER (NO SCROLLING!)
+  // ==========================================
+  function onSceneEnter(sceneId, fn) {
+    if (!enterListeners[sceneId]) enterListeners[sceneId] = [];
+    enterListeners[sceneId].push(fn);
+  }
+
+  function onSceneLeave(sceneId, fn) {
+    if (!leaveListeners[sceneId]) leaveListeners[sceneId] = [];
+    leaveListeners[sceneId].push(fn);
+  }
+
+  function updateHUDForScene(sceneId) {
+    const el = document.getElementById(sceneId);
+    const label = el ? el.getAttribute('data-chapter') : 'CH 0 · INTRO';
+    if (label) chapterLabel.textContent = label;
+
+    const idx = SCENE_ORDER.indexOf(sceneId);
+    if (backBtn) {
+      backBtn.classList.toggle('hidden', idx <= 0);
+    }
+
+    drawerButtons.forEach((btn) => {
+      btn.classList.toggle('current', btn.getAttribute('data-target') === sceneId);
+    });
+  }
+
+  function activateSceneImmediate(targetId) {
+    const oldId = currentSceneId;
+    if (oldId && oldId !== targetId && leaveListeners[oldId]) {
+      leaveListeners[oldId].forEach((fn) => fn());
+    }
+
+    document.querySelectorAll('.scene').forEach((sec) => {
+      sec.classList.toggle('active', sec.id === targetId);
+    });
+
+    currentSceneId = targetId;
+    updateHUDForScene(targetId);
+
+    if (enterListeners[targetId]) {
+      enterListeners[targetId].forEach((fn) => fn());
     }
   }
 
-  // --- Reusable Cartoon FX Spawners ---
+  function goToScene(sectionId, withWipe = true) {
+    const target = document.getElementById(sectionId);
+    if (!target || transitioning) return;
+    if (sectionId === currentSceneId) return;
+
+    if (!withWipe || reducedMotion) {
+      activateSceneImmediate(sectionId);
+      return;
+    }
+
+    transitioning = true;
+    snowWipe.classList.add('active');
+    setTimeout(() => {
+      activateSceneImmediate(sectionId);
+      setTimeout(() => {
+        snowWipe.classList.remove('active');
+        transitioning = false;
+      }, 150);
+    }, 360);
+  }
+
+  function goBack() {
+    const idx = SCENE_ORDER.indexOf(currentSceneId);
+    if (idx > 0) {
+      window.STH.audio.play('chime');
+      goToScene(SCENE_ORDER[idx - 1], true);
+    }
+  }
+
+  if (backBtn) {
+    backBtn.addEventListener('click', goBack);
+  }
+
+  // ==========================================
+  // 3. REUSABLE CARTOON FX SPAWNERS
+  // ==========================================
   function spawnDust(container, x, y, count = 3) {
     if (!container || reducedMotion) return;
     for (let i = 0; i < count; i++) {
@@ -183,7 +294,9 @@ window.STH.app = (function () {
     });
   }
 
-  // --- Snow Canvas ---
+  // ==========================================
+  // 4. GLOBAL SNOW CANVAS
+  // ==========================================
   const canvas = document.getElementById('snow-canvas');
   const ctx = canvas.getContext('2d');
   let flakes = [];
@@ -231,17 +344,9 @@ window.STH.app = (function () {
     }
   }
 
-  // --- HUD & Drawer Controls ---
-  const audioBtn = document.getElementById('audio-btn');
-  const motionBtn = document.getElementById('motion-btn');
-  const menuBtn = document.getElementById('menu-btn');
-  const drawer = document.getElementById('drawer');
-  const backdrop = document.getElementById('drawer-backdrop');
-  const chapterLabel = document.getElementById('chapter-label');
-  const bananaCount = document.getElementById('banana-count');
-  const bananaPill = document.getElementById('banana-pill');
-  const snowWipe = document.getElementById('snow-wipe');
-
+  // ==========================================
+  // 5. HUD & DRAWER CONTROLS
+  // ==========================================
   function updateAudioIcon() {
     audioBtn.textContent = window.STH.audio.isEnabled() ? '🔊' : '🔇';
   }
@@ -260,38 +365,20 @@ window.STH.app = (function () {
     reducedMotion = !reducedMotion;
     document.body.classList.toggle('reduced-motion', reducedMotion);
     motionBtn.textContent = reducedMotion ? '⏸️' : '✨';
-    if (reducedMotion) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    } else {
-      startSnow();
-    }
+    if (reducedMotion) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    else startSnow();
   });
 
   menuBtn.addEventListener('click', () => setDrawer(true));
   backdrop.addEventListener('click', () => setDrawer(false));
 
-  document.querySelectorAll('#drawer-list button').forEach((btn) => {
+  drawerButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-target');
       setDrawer(false);
-      if (targetId !== 'ch-0') unlockIntroScroll();
       goToScene(targetId, true);
     });
   });
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const label = entry.target.getAttribute('data-chapter');
-          if (label) chapterLabel.textContent = label;
-        }
-      });
-    },
-    { threshold: 0.45 }
-  );
-
-  document.querySelectorAll('.scene').forEach((sec) => observer.observe(sec));
 
   function collectBanana(id, btnEl) {
     if (collectedBananas.has(id)) return;
@@ -311,43 +398,38 @@ window.STH.app = (function () {
     setTimeout(() => targetEl.classList.remove('shaking'), 380);
   }
 
-  function goToScene(sectionId, withWipe = true) {
-    const target = document.getElementById(sectionId);
-    if (!target) return;
-
-    if (!withWipe || reducedMotion) {
-      target.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-
-    snowWipe.classList.add('active');
-    setTimeout(() => {
-      target.scrollIntoView({ behavior: 'auto' });
-      setTimeout(() => snowWipe.classList.remove('active'), 180);
-    }, 420);
-  }
-
+  // Init
   if (reducedMotion) {
     document.body.classList.add('reduced-motion');
     motionBtn.textContent = '⏸️';
   }
   resizeSnow();
   startSnow();
-  runPreloader();
   window.addEventListener('resize', resizeSnow);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) startSnow();
   });
 
+  // Wait a tiny tick so chapter2.js registers warmup3D before preloader finishes
+  window.addEventListener('DOMContentLoaded', () => {
+    runPreloader();
+  });
+  if (document.readyState !== 'loading') {
+    setTimeout(runPreloader, 50);
+  }
+
   return {
     collectBanana,
     shakeScreen,
     goToScene,
+    goBack,
     updateAudioIcon,
     onExperienceStart,
+    onSceneEnter,
+    onSceneLeave,
     spawnDust,
     spawnImpactBurst,
-    lockIntroScroll,
-    unlockIntroScroll
+    lockIntroScroll: () => {},
+    unlockIntroScroll: () => {}
   };
 })();
