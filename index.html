@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/theme.css?v=9" />
-  <link rel="stylesheet" href="css/intro.css?v=9" />
-  <link rel="stylesheet" href="css/chapter1.css?v=9" />
-  <link rel="stylesheet" href="css/chapter2.css?v=9" />
-  <link rel="stylesheet" href="css/loader.css?v=9" />
+  <link rel="stylesheet" href="css/theme.css?v=11" />
+  <link rel="stylesheet" href="css/intro.css?v=11" />
+  <link rel="stylesheet" href="css/chapter1.css?v=11" />
+  <link rel="stylesheet" href="css/chapter2.css?v=11" />
+  <link rel="stylesheet" href="css/loader.css?v=11" />
 </head>
 <body class="is-loading intro-locked">
 
@@ -221,15 +221,14 @@
          ========================================== -->
     <section id="ch-2" class="scene salon-scene" data-chapter="CH 2 · 3D SALON">
       <div class="ch2-header">
-        <div class="ch2-top-meta">
-          <span class="ch2-kicker">CHAPTER 2 · 3D HAIR STUDIO</span>
-          <span class="salon-bill-pill">💳 BILL: <strong id="salon-bill" class="salon-bill-val">$0</strong></span>
+        <div class="ch2-title-wrap">
+          <h2 class="ch2-title">The Luxury Hair Studio</h2>
+          <p class="ch2-subtitle">“Your stylist is currently sleeping.”</p>
         </div>
-        <h2 class="ch2-title">The Luxury Hair Studio</h2>
-        <p class="ch2-subtitle">“Your stylist is currently sleeping.” — Style STH in 3D!</p>
+        <span class="salon-bill-pill">💳 <strong id="salon-bill" class="salon-bill-val">$0</strong></span>
       </div>
 
-      <!-- Real-Time 3D WebGL Viewport -->
+      <!-- Bigger, Unobstructed 3D WebGL Viewport -->
       <div id="ch2-3d-wrap" class="ch2-3d-wrap">
         <div id="ch2-canvas-mount"></div>
 
@@ -244,11 +243,15 @@
         <!-- Hidden Banana #3 -->
         <button id="ch2-banana" class="ch2-banana" aria-label="Collect hidden banana">🍌</button>
 
-        <!-- Dialogue Bubble & Camera Flash -->
-        <div id="ch2-speech" class="ch2-speech">Today's appointment: Financial damage.</div>
+        <!-- Camera Flash -->
         <div id="salon-flash" class="salon-flash" aria-hidden="true"></div>
 
         <div class="orbit-hint">👆 Drag to rotate STH in 3D</div>
+      </div>
+
+      <!-- Dialogue Bar OUTSIDE the 3D Screen (Never Blocks Hair!) -->
+      <div id="ch2-speech" class="ch2-speech-bar">
+        Today's appointment: Financial damage. Drag me to look around! 💇‍♀️
       </div>
 
       <!-- Interactive Beauty Salon Customizer & Pose Dock -->
@@ -263,7 +266,6 @@
             <button class="salon-tab" data-tab="tools">💨 Tools</button>
           </div>
 
-          <!-- Tab 1: 5 Hairstyles -->
           <div id="tab-style" class="salon-tab-panel active">
             <div class="opt-grid">
               <button class="opt-btn active" data-hair-style="signature"><span>👩🏻</span><span>Classic</span></button>
@@ -274,11 +276,10 @@
             </div>
           </div>
 
-          <!-- Tab 2: 6 Hair Colors -->
           <div id="tab-color" class="salon-tab-panel">
             <div class="opt-grid opt-grid-6">
               <button class="swatch-btn active" data-hair-color="black">
-                <span class="swatch-dot" style="background:#171822"></span><span>Black</span>
+                <span class="swatch-dot" style="background:#2a2e3d"></span><span>Black</span>
               </button>
               <button class="swatch-btn" data-hair-color="blue">
                 <span class="swatch-dot" style="background:#5ab8f0"></span><span>Blue</span>
@@ -298,7 +299,6 @@
             </div>
           </div>
 
-          <!-- Tab 3: Glasses & Christmas Hair Accessories -->
           <div id="tab-extras" class="salon-tab-panel">
             <div class="extras-stack">
               <div class="extras-row">
@@ -318,7 +318,6 @@
             </div>
           </div>
 
-          <!-- Tab 4: Interactive Salon Tools -->
           <div id="tab-tools" class="salon-tab-panel">
             <div class="opt-grid opt-grid-4">
               <button class="opt-btn" data-salon-tool="blow"><span>💨</span><span>Dryer</span></button>
@@ -440,15 +439,15 @@
     </div>
   </div>
 
-  <!-- Three.js 3D Engine (Zero Build Tools Needed!) -->
+  <!-- Three.js 3D Engine -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
   <!-- Scripts in Exact Load Order -->
-  <script src="js/audio.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
-  <script src="js/intro.js?v=9"></script>
-  <script src="js/chapter1.js?v=9"></script>
-  <script src="js/parkour.js?v=9"></script>
-  <script src="js/chapter2.js?v=9"></script>
+  <script src="js/audio.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
+  <script src="js/intro.js?v=11"></script>
+  <script src="js/chapter1.js?v=11"></script>
+  <script src="js/parkour.js?v=11"></script>
+  <script src="js/chapter2.js?v=11"></script>
 </body>
 </html>
