@@ -1,5 +1,11 @@
 window.STH = window.STH || {};
 
+// Always start fresh at Chapter 0 (stops Safari remembering old scroll spot!)
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+window.scrollTo(0, 0);
+
 window.STH.app = (function () {
   const collectedBananas = new Set();
   const TOTAL_BANANAS = 8;
@@ -7,16 +13,15 @@ window.STH.app = (function () {
   let experienceStarted = false;
   const startListeners = [];
 
-  // Master Asset List (everything preloads before entering!)
   const PRELOAD_IMAGES = [
-    'assets/forest.jpg?v=5',
-    'assets/sth-peek.png?v=5',
-    'assets/sth-run.png?v=5',
-    'assets/village.jpg?v=5',
-    'assets/sth-walk.png?v=5',
-    'assets/sth-trip.png?v=5',
-    'assets/sth-bonk.png?v=5',
-    'assets/sth-shy.png?v=5'
+    'assets/forest.jpg?v=6',
+    'assets/sth-peek.png?v=6',
+    'assets/sth-run.png?v=6',
+    'assets/village.jpg?v=6',
+    'assets/sth-walk.png?v=6',
+    'assets/sth-trip.png?v=6',
+    'assets/sth-bonk.png?v=6',
+    'assets/sth-shy.png?v=6'
   ];
 
   const LOADING_MESSAGES = [
@@ -44,9 +49,7 @@ window.STH.app = (function () {
         settled = true;
         resolve();
       };
-
       setTimeout(done, 7000);
-
       img.onload = () => {
         if (img.decode) {
           img.decode().then(done).catch(done);
@@ -96,12 +99,24 @@ window.STH.app = (function () {
     });
   }
 
+  function lockIntroScroll() {
+    window.scrollTo(0, 0);
+    document.body.classList.add('intro-locked');
+  }
+
+  function unlockIntroScroll() {
+    document.body.classList.remove('intro-locked');
+  }
+
   loaderEnterBtn.addEventListener('click', () => {
     window.STH.audio.unlock();
     updateAudioIcon();
     window.STH.audio.play('chime');
 
+    // Guarantee we start at the very top of Chapter 0
+    window.scrollTo(0, 0);
     document.body.classList.remove('is-loading');
+    document.body.classList.add('intro-locked');
     loaderScreen.classList.add('done');
 
     experienceStarted = true;
@@ -249,6 +264,7 @@ window.STH.app = (function () {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-target');
       setDrawer(false);
+      if (targetId !== 'ch-0') unlockIntroScroll();
       goToScene(targetId, true);
     });
   });
@@ -306,6 +322,7 @@ window.STH.app = (function () {
   resizeSnow();
   startSnow();
   runPreloader();
+  window.addEventListener('load', () => window.scrollTo(0, 0));
   window.addEventListener('resize', resizeSnow);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) startSnow();
@@ -318,6 +335,8 @@ window.STH.app = (function () {
     updateAudioIcon,
     onExperienceStart,
     spawnDust,
-    spawnImpactBurst
+    spawnImpactBurst,
+    lockIntroScroll,
+    unlockIntroScroll
   };
 })();
