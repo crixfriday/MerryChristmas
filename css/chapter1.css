@@ -1,0 +1,521 @@
+/* ==========================================
+   CHAPTER 1 — THE WALKING DISASTER + PARKOUR
+   ========================================== */
+.village-scene {
+  background: linear-gradient(180deg, #102438 0%, #1c3a52 50%, #173d31 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(74px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
+}
+
+/* Real 3D Village Photo */
+.village-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.village-bg-img.loaded {
+  opacity: 1;
+}
+
+.ch1-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 16, 24, 0.72) 0%,
+    rgba(6, 16, 24, 0.22) 38%,
+    rgba(6, 16, 24, 0.35) 68%,
+    rgba(6, 16, 24, 0.9) 100%
+  );
+  pointer-events: none;
+}
+
+/* Top Header Copy */
+.ch1-header {
+  position: relative;
+  z-index: 15;
+  text-align: center;
+  max-width: 390px;
+  margin: 0 auto;
+}
+
+.ch1-kicker {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(107, 185, 232, 0.22);
+  border: 1px solid rgba(107, 185, 232, 0.45);
+  color: var(--icy-blue);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+
+.ch1-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 7.5vw, 34px);
+  line-height: 1.12;
+  color: var(--soft-cream);
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+  margin-bottom: 6px;
+}
+
+.ch1-subtitle {
+  font-size: 13px;
+  color: rgba(234, 244, 244, 0.9);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  margin-bottom: 10px;
+}
+
+.ch1-enemy-banner {
+  display: inline-block;
+  background: rgba(200, 75, 75, 0.88);
+  color: #fff8eb;
+  font-family: var(--font-playful);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 6px 12px;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* Interactive Village Street Stage */
+.ch1-stage {
+  position: relative;
+  z-index: 16;
+  width: 100%;
+  max-width: 420px;
+  height: 290px;
+  margin: 8px auto;
+}
+
+/* Score Counter Pill */
+.bonk-score-pill {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(7, 19, 17, 0.72);
+  border: 1px solid rgba(244, 201, 122, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--warm-gold);
+  white-space: nowrap;
+}
+
+/* Stationary Enemy Targets (Right Side) */
+.ch1-target-display {
+  position: absolute;
+  right: 12px;
+  bottom: 24px;
+  width: 96px;
+  height: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 74px;
+  line-height: 1;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
+  transition: transform 0.15s ease;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.ch1-target-display.hit {
+  animation: enemyWobble 0.45s ease;
+}
+
+@keyframes enemyWobble {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(14deg) scale(1.08); }
+  55% { transform: rotate(-10deg); }
+  80% { transform: rotate(6deg); }
+}
+
+/* STH Character Rig */
+.ch1-sth {
+  position: absolute;
+  bottom: 18px;
+  left: 16px;
+  width: 165px;
+  height: 165px;
+  z-index: 18;
+  transition: left 0.75s cubic-bezier(0.25, 0.85, 0.35, 1), transform 0.35s ease;
+  cursor: pointer;
+}
+
+.ch1-sth-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55));
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  pointer-events: none;
+}
+
+.ch1-sth .sth-fallback-emoji {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 78px;
+}
+
+/* Show walk or bonk image cleanly */
+.ch1-sth.walk-loaded .img-walk { opacity: 1; }
+.ch1-sth.walk-loaded .sth-fallback-emoji { display: none; }
+
+.ch1-sth.is-bonked .img-walk { opacity: 0; }
+.ch1-sth.bonk-loaded.is-bonked .img-bonk { opacity: 1; }
+
+/* Walking bounce */
+.ch1-sth.walking {
+  animation: confidentStrut 0.42s ease-in-out infinite;
+}
+
+@keyframes confidentStrut {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+
+/* Anticipation lean right before impact */
+.ch1-sth.anticipation {
+  transform: scale(1.05, 0.94) rotate(8deg);
+}
+
+/* Impact bounce backward */
+.ch1-sth.is-bonked {
+  animation: bonkTumble 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+
+@keyframes bonkTumble {
+  0% { transform: translateX(10px) rotate(12deg) scale(1.12, 0.86); }
+  45% { transform: translateX(-28px) translateY(-18px) rotate(-14deg); }
+  100% { transform: translateX(-18px) translateY(6px) rotate(-4deg); }
+}
+
+/* Looking around suspiciously after getting up */
+.ch1-sth.looking {
+  animation: lookAround 1.1s ease-in-out;
+}
+
+@keyframes lookAround {
+  0%, 100% { transform: scaleX(1); }
+  25% { transform: scaleX(-1) translateY(-2px); }
+  65% { transform: scaleX(1) translateY(-2px); }
+}
+
+/* Speech Bubble */
+.ch1-speech {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.85);
+  background: var(--soft-cream);
+  color: #1a2421;
+  font-family: var(--font-playful);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 14px;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 25;
+}
+
+.ch1-speech.show {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* Comic BONK! Burst */
+.bonk-burst {
+  position: absolute;
+  right: 78px;
+  bottom: 125px;
+  z-index: 24;
+  background: var(--warm-gold);
+  color: #21100a;
+  font-family: var(--font-playful);
+  font-size: 20px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 14px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  transform: scale(0) rotate(-12deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+
+.bonk-burst.pop {
+  opacity: 1;
+  transform: scale(1.1) rotate(-8deg);
+}
+
+/* Hidden Banana #2 */
+.ch1-banana {
+  position: absolute;
+  left: 14px;
+  bottom: 128px;
+  z-index: 25;
+  background: none;
+  border: none;
+  font-size: 22px;
+  opacity: 0.78;
+  cursor: pointer;
+  transform: rotate(16deg);
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.ch1-banana.collected {
+  opacity: 0;
+  transform: translateY(-38px) scale(1.6);
+  pointer-events: none;
+}
+
+/* Bottom Controls & Enemy Picker */
+.ch1-controls {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ch1-hint {
+  text-align: center;
+  font-size: 12px;
+  color: rgba(234, 244, 244, 0.85);
+}
+
+.enemy-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.enemy-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(234, 244, 244, 0.2);
+  background: rgba(7, 19, 17, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--snow-white);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.2s ease;
+}
+
+.enemy-btn span:first-child {
+  font-size: 22px;
+}
+
+.enemy-btn:active {
+  transform: scale(0.92);
+  border-color: var(--sky-blue);
+}
+
+.ch1-action-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.parkour-open-btn {
+  padding: 13px 16px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--warm-gold) 0%, #e5a94c 100%);
+  color: #1c1206;
+  font-family: var(--font-playful);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(244, 201, 122, 0.35);
+  cursor: pointer;
+}
+
+.parkour-open-btn:active {
+  transform: scale(0.95);
+}
+
+.next-ch-btn {
+  padding: 13px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(234, 244, 244, 0.3);
+  background: rgba(107, 185, 232, 0.22);
+  color: var(--snow-white);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==========================================
+   PARKOUR FAIL MINI-GAME MODAL
+   ========================================== */
+.parkour-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(5, 13, 18, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.parkour-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.parkour-card {
+  width: 100%;
+  max-width: 390px;
+  background: #0d2229;
+  border: 1px solid rgba(107, 185, 232, 0.35);
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.parkour-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.parkour-top h3 {
+  font-family: var(--font-playful);
+  font-size: 17px;
+  color: var(--warm-gold);
+}
+
+.parkour-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(234, 244, 244, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--snow-white);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.parkour-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--icy-blue);
+  margin-bottom: 10px;
+}
+
+.parkour-arena {
+  position: relative;
+  width: 100%;
+  height: 210px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #102b3c 0%, #1d4959 72%, #dceef2 72%, #b9d7e3 100%);
+  border: 1px solid rgba(234, 244, 244, 0.2);
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+
+#parkour-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.parkour-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 16, 22, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  gap: 8px;
+}
+
+.parkour-overlay.hidden {
+  display: none;
+}
+
+.parkour-overlay-title {
+  font-family: var(--font-playful);
+  font-size: 20px;
+  color: var(--warm-gold);
+}
+
+.parkour-overlay-sub {
+  font-size: 13px;
+  color: var(--snow-white);
+  max-width: 260px;
+}
+
+.parkour-start-btn {
+  margin-top: 4px;
+  padding: 11px 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--sky-blue);
+  color: #06141a;
+  font-family: var(--font-playful);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.parkour-tip {
+  text-align: center;
+  font-size: 11px;
+  color: rgba(234, 244, 244, 0.72);
+  margin-top: 10px;
+}
