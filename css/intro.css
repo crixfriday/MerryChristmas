@@ -5,7 +5,7 @@
   background: linear-gradient(180deg, #050d12 0%, #0d2229 45%, #173d31 80%, #234d42 100%);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -28,11 +28,8 @@
   pointer-events: none;
 }
 
-.forest-bg-img.loaded {
-  opacity: 1;
-}
+.forest-bg-img.loaded { opacity: 1; }
 
-/* Moonlight & Bottom Readability Gradient */
 .moon-rays {
   position: absolute;
   top: -15%;
@@ -44,21 +41,44 @@
   pointer-events: none;
 }
 
+/* Top & Bottom Soft Scrims (Middle Path Stays Bright & Clear) */
+.intro-top-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 36%;
+  background: linear-gradient(180deg, rgba(4, 11, 16, 0.82) 0%, rgba(4, 11, 16, 0.38) 65%, transparent 100%);
+  z-index: 14;
+  pointer-events: none;
+}
+
 .intro-scrim {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 46%;
-  background: linear-gradient(180deg, transparent 0%, rgba(5, 14, 13, 0.65) 48%, rgba(5, 14, 13, 0.92) 100%);
+  height: 28%;
+  background: linear-gradient(180deg, transparent 0%, rgba(5, 14, 13, 0.78) 65%, rgba(5, 14, 13, 0.94) 100%);
   z-index: 15;
+  pointer-events: none;
+}
+
+/* Top Headlines (Zero Overlap with Gift or Monkey!) */
+.intro-top-copy {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  padding: calc(74px + env(safe-area-inset-top)) 20px 0;
   pointer-events: none;
 }
 
 /* Interactive Fairy Lights */
 .fairy-lights {
   position: absolute;
-  top: 41%;
+  top: 43%;
   left: 0;
   right: 0;
   height: 55px;
@@ -99,7 +119,7 @@
   to { opacity: 1; }
 }
 
-/* Fallback Pine Trees & Snow (auto-hidden when forest.jpg loads) */
+/* Fallback Pine Trees & Snow */
 .pine-tree {
   position: absolute;
   bottom: 18%;
@@ -117,9 +137,7 @@
   cursor: pointer;
 }
 
-.pine-right {
-  right: -28px;
-}
+.pine-right { right: -28px; }
 
 .tree-tier {
   position: absolute;
@@ -158,7 +176,6 @@
   z-index: 10;
 }
 
-/* Hide fake CSS trees & snow dome once real 3D forest photo loads */
 .intro-scene.has-forest-photo .tree-tier,
 .intro-scene.has-forest-photo .tree-trunk,
 .intro-scene.has-forest-photo .pine-right,
@@ -166,10 +183,10 @@
   display: none;
 }
 
-/* STH Peeking from Left Tree */
+/* STH Peeking from Left Tree (Clear Center-Left) */
 .sth-peeker {
   position: absolute;
-  bottom: 33%;
+  bottom: 24%;
   left: -195px;
   width: 190px;
   height: 190px;
@@ -192,10 +209,10 @@
   50% { transform: rotate(11deg) translateY(-7px); }
 }
 
-/* STH Sprinting Across the Forest Path */
+/* STH Sprinting Across the Clear Snow Path */
 .sth-runner {
   position: absolute;
-  bottom: 33%;
+  bottom: 22%;
   left: -220px;
   width: 205px;
   height: 205px;
@@ -237,13 +254,8 @@
   position: relative;
 }
 
-.img-loaded .sth-real-img {
-  opacity: 1;
-}
-
-.img-loaded .sth-fallback-card {
-  display: none;
-}
+.img-loaded .sth-real-img { opacity: 1; }
+.img-loaded .sth-fallback-card { display: none; }
 
 .sth-mini-avatar {
   font-size: 74px;
@@ -257,15 +269,15 @@
   bottom: 34px;
 }
 
-/* Gift Box on Snow Path */
+/* Gift Box Sitting Clearly on the Snow Path */
 .gift-box {
   position: absolute;
-  bottom: 35%;
+  bottom: 26%;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 46px;
+  font-size: 52px;
   z-index: 17;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
   transition: transform 0.3s ease, opacity 0.25s ease;
 }
 
@@ -289,9 +301,7 @@
   transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
-.hidden-banana:active {
-  transform: scale(1.4) rotate(10deg);
-}
+.hidden-banana:active { transform: scale(1.4) rotate(10deg); }
 
 .hidden-banana.collected {
   opacity: 0;
@@ -299,38 +309,36 @@
   pointer-events: none;
 }
 
-/* Story Copy & Buttons */
+/* Bottom CTA Container */
 .intro-content {
   position: relative;
   z-index: 20;
   width: 100%;
   max-width: 420px;
   text-align: center;
-  padding: 0 22px calc(36px + env(safe-area-inset-bottom));
+  padding: 0 22px calc(30px + env(safe-area-inset-bottom));
 }
 
 .sound-whisper {
   font-size: 12px;
   color: rgba(234, 244, 244, 0.85);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   opacity: 0;
   transition: opacity 0.6s ease;
 }
 
-.sound-whisper.show {
-  opacity: 1;
-}
+.sound-whisper.show { opacity: 1; }
 
 .intro-line-1 {
   font-family: var(--font-playful);
-  font-size: 18px;
+  font-size: 17px;
   letter-spacing: 0.08em;
   color: var(--icy-blue);
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px);
   transition: opacity 0.6s ease, transform 0.6s ease;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .intro-line-1.show {
@@ -340,14 +348,13 @@
 
 .intro-line-2 {
   font-family: var(--font-display);
-  font-size: clamp(26px, 7.2vw, 36px);
-  line-height: 1.15;
+  font-size: clamp(24px, 6.8vw, 33px);
+  line-height: 1.14;
   color: var(--soft-cream);
   text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
   opacity: 0;
-  transform: translateY(14px) scale(0.96);
+  transform: translateY(12px) scale(0.96);
   transition: opacity 0.65s ease, transform 0.65s ease;
-  margin-bottom: 20px;
 }
 
 .intro-line-2.show {
@@ -389,9 +396,7 @@
   transition: transform 0.15s ease;
 }
 
-.cta-btn:active {
-  transform: scale(0.95);
-}
+.cta-btn:active { transform: scale(0.95); }
 
 .replay-btn {
   background: rgba(7, 19, 17, 0.65);
@@ -404,7 +409,6 @@
   cursor: pointer;
 }
 
-/* Dark Opening Curtain */
 .intro-dark {
   position: absolute;
   inset: 0;
@@ -415,6 +419,4 @@
   transition: opacity 1.4s ease;
 }
 
-.intro-dark.clear {
-  opacity: 0;
-}
+.intro-dark.clear { opacity: 0; }
