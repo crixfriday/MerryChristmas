@@ -22,7 +22,9 @@ window.STH.app = (function () {
     'assets/sth-walk.png?v=9',
     'assets/sth-trip.png?v=9',
     'assets/sth-bonk.png?v=9',
-    'assets/sth-shy.png?v=9'
+    'assets/sth-shy.png?v=9',
+    'assets/bathroom.jpg?v=14',
+    'assets/sth-robe.png?v=14'
   ];
 
   // --- DOM Elements ---
@@ -52,7 +54,6 @@ window.STH.app = (function () {
   const snowWipe = document.getElementById('snow-wipe');
   const drawerButtons = document.querySelectorAll('#drawer-list button');
 
-  // Block any touch scroll on the loader screen
   loaderScreen.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 
   // ==========================================
@@ -69,11 +70,8 @@ window.STH.app = (function () {
       };
       setTimeout(done, 7500);
       img.onload = () => {
-        if (img.decode) {
-          img.decode().then(done).catch(done);
-        } else {
-          done();
-        }
+        if (img.decode) img.decode().then(done).catch(done);
+        else done();
       };
       img.onerror = done;
       img.src = url;
@@ -92,7 +90,6 @@ window.STH.app = (function () {
   }
 
   async function runPreloader() {
-    // Stage 1 (0% -> 70%): Fetch & decode all scene & character images
     let loadedImages = 0;
     const imgStatusNames = [
       'Loading snowy forest...',
@@ -102,7 +99,9 @@ window.STH.app = (function () {
       'Hiding stationary objects...',
       'Tuning cartoon bonk physics...',
       'Hiding golden bananas...',
-      'Polishing STH glasses...'
+      'Polishing STH glasses...',
+      'Filling the 3-hour luxury shower...',
+      'Squeaking the rubber ducky...'
     ];
 
     setLoaderProgress(5, 'Preparing STH Christmas world...');
@@ -118,7 +117,6 @@ window.STH.app = (function () {
     );
     if (chipArt) chipArt.classList.add('done');
 
-    // Stage 2 (70% -> 85%): Load Google Fonts & Myanmar Script
     setLoaderProgress(76, 'Loading festive & Myanmar fonts...');
     if (document.fonts && document.fonts.ready) {
       await Promise.race([
@@ -129,16 +127,12 @@ window.STH.app = (function () {
     if (chipFonts) chipFonts.classList.add('done');
     setLoaderProgress(85, 'Warming up 3D Hair Salon engine...');
 
-    // Stage 3 (85% -> 100%): Pre-compile Three.js 3D Salon behind the curtain!
     await new Promise((r) => setTimeout(r, 180));
     if (typeof window.STH.warmup3D === 'function') {
-      try {
-        window.STH.warmup3D();
-      } catch (e) {}
+      try { window.STH.warmup3D(); } catch (e) {}
     }
     if (chip3D) chip3D.classList.add('done');
 
-    // Ready!
     setLoaderProgress(100, 'Everything is loaded & ready! ✨');
     if (loaderGlobe) loaderGlobe.classList.add('complete');
     loaderEnterBtn.classList.add('ready');
@@ -153,16 +147,13 @@ window.STH.app = (function () {
     updateAudioIcon();
     window.STH.audio.play('chime');
 
-    // Reveal the full-screen stage at Chapter 0
     document.body.classList.remove('is-loading');
     appStage.classList.remove('stage-hidden');
     activateSceneImmediate('ch-0');
 
     loaderEnterBtn.disabled = true;
     loaderScreen.classList.add('done');
-    setTimeout(() => {
-      loaderScreen.style.display = 'none';
-    }, 620);
+    setTimeout(() => { loaderScreen.style.display = 'none'; }, 620);
 
     startListeners.forEach((fn) => fn());
   });
@@ -173,7 +164,7 @@ window.STH.app = (function () {
   }
 
   // ==========================================
-  // 2. FULL-SCREEN SCENE ROUTER (NO SCROLLING!)
+  // 2. FULL-SCREEN SCENE ROUTER
   // ==========================================
   function onSceneEnter(sceneId, fn) {
     if (!enterListeners[sceneId]) enterListeners[sceneId] = [];
@@ -191,9 +182,7 @@ window.STH.app = (function () {
     if (label) chapterLabel.textContent = label;
 
     const idx = SCENE_ORDER.indexOf(sceneId);
-    if (backBtn) {
-      backBtn.classList.toggle('hidden', idx <= 0);
-    }
+    if (backBtn) backBtn.classList.toggle('hidden', idx <= 0);
 
     drawerButtons.forEach((btn) => {
       btn.classList.toggle('current', btn.getAttribute('data-target') === sceneId);
@@ -247,9 +236,7 @@ window.STH.app = (function () {
     }
   }
 
-  if (backBtn) {
-    backBtn.addEventListener('click', goBack);
-  }
+  if (backBtn) backBtn.addEventListener('click', goBack);
 
   // ==========================================
   // 3. REUSABLE CARTOON FX SPAWNERS
@@ -339,9 +326,7 @@ window.STH.app = (function () {
   }
 
   function startSnow() {
-    if (!animId && !reducedMotion) {
-      animId = requestAnimationFrame(drawSnow);
-    }
+    if (!animId && !reducedMotion) animId = requestAnimationFrame(drawSnow);
   }
 
   // ==========================================
@@ -398,7 +383,6 @@ window.STH.app = (function () {
     setTimeout(() => targetEl.classList.remove('shaking'), 380);
   }
 
-  // Init
   if (reducedMotion) {
     document.body.classList.add('reduced-motion');
     motionBtn.textContent = '⏸️';
@@ -410,13 +394,8 @@ window.STH.app = (function () {
     if (!document.hidden) startSnow();
   });
 
-  // Wait a tiny tick so chapter2.js registers warmup3D before preloader finishes
-  window.addEventListener('DOMContentLoaded', () => {
-    runPreloader();
-  });
-  if (document.readyState !== 'loading') {
-    setTimeout(runPreloader, 50);
-  }
+  window.addEventListener('DOMContentLoaded', () => runPreloader());
+  if (document.readyState !== 'loading') setTimeout(runPreloader, 50);
 
   return {
     collectBanana,
