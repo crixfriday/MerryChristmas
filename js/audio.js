@@ -54,6 +54,39 @@ window.STH.audio = (function () {
     osc.stop(now + duration + 0.02);
   }
 
+  // Filtered noise burst for Hairdryer whoosh / Shower / Splashes
+  function noiseBurst(duration = 0.7, filterFreq = 900, vol = 0.12) {
+    if (!enabled) return;
+    initCtx();
+    if (!ctx) return;
+
+    const sampleCount = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(filterFreq, ctx.currentTime);
+    filter.Q.value = 1.1;
+
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(now);
+  }
+
   function play(name) {
     if (!enabled) return;
 
@@ -96,7 +129,7 @@ window.STH.audio = (function () {
       case 'light':
         tone(1046 + Math.random() * 400, 1480, 0.16, 'sine', 0.08);
         break;
-      // Crisp 8-bit Pixel Arcade SFX
+      // 8-bit Pixel Arcade SFX
       case 'pxJump':
         tone(240, 580, 0.11, 'square', 0.07);
         break;
@@ -117,6 +150,28 @@ window.STH.audio = (function () {
         tone(659, 659, 0.07, 'square', 0.06, 0.07);
         tone(784, 784, 0.07, 'square', 0.06, 0.14);
         tone(1046, 1046, 0.16, 'square', 0.07, 0.21);
+        break;
+      // Chapter 2 Hair Salon SFX
+      case 'dryer':
+        noiseBurst(0.95, 780, 0.16);
+        tone(160, 210, 0.9, 'sawtooth', 0.04, 0);
+        break;
+      case 'snip':
+        tone(1800, 650, 0.06, 'triangle', 0.11, 0);
+        tone(2100, 720, 0.07, 'triangle', 0.12, 0.11);
+        break;
+      case 'dye':
+        tone(520, 780, 0.12, 'sine', 0.1, 0);
+        tone(780, 1170, 0.14, 'sine', 0.1, 0.09);
+        tone(1170, 1560, 0.2, 'sine', 0.1, 0.18);
+        break;
+      case 'camera':
+        noiseBurst(0.08, 2200, 0.18);
+        tone(1200, 1800, 0.16, 'sine', 0.08, 0.07);
+        break;
+      case 'brush':
+        noiseBurst(0.32, 1600, 0.07);
+        tone(660, 990, 0.22, 'sine', 0.08, 0.05);
         break;
     }
   }
