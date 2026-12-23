@@ -54,8 +54,7 @@ window.STH.audio = (function () {
     osc.stop(now + duration + 0.02);
   }
 
-  // Filtered noise burst for Hairdryer whoosh / Shower / Splashes
-  function noiseBurst(duration = 0.7, filterFreq = 900, vol = 0.12) {
+  function noiseBurst(duration = 0.7, filterFreq = 900, vol = 0.12, delay = 0) {
     if (!enabled) return;
     initCtx();
     if (!ctx) return;
@@ -72,13 +71,13 @@ window.STH.audio = (function () {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(filterFreq, ctx.currentTime);
-    filter.Q.value = 1.1;
+    filter.frequency.setValueAtTime(filterFreq, ctx.currentTime + delay);
+    filter.Q.value = 1.0;
 
     const gain = ctx.createGain();
-    const now = ctx.currentTime;
+    const now = ctx.currentTime + delay;
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.08);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.05);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     src.connect(filter);
@@ -172,6 +171,33 @@ window.STH.audio = (function () {
       case 'brush':
         noiseBurst(0.32, 1600, 0.07);
         tone(660, 990, 0.22, 'sine', 0.08, 0.05);
+        break;
+      // Chapter 3 Shower Department SFX
+      case 'shower':
+        noiseBurst(1.15, 1350, 0.14, 0);
+        break;
+      case 'bubble':
+        tone(420 + Math.random() * 260, 1180, 0.09, 'sine', 0.11, 0);
+        break;
+      case 'duck':
+        tone(820, 1360, 0.09, 'triangle', 0.15, 0);
+        tone(1320, 680, 0.12, 'triangle', 0.14, 0.08);
+        break;
+      case 'knock':
+        tone(190, 95, 0.07, 'triangle', 0.18, 0);
+        tone(205, 98, 0.07, 'triangle', 0.18, 0.14);
+        tone(185, 92, 0.08, 'triangle', 0.18, 0.28);
+        break;
+      case 'towel':
+        noiseBurst(0.35, 1100, 0.09, 0);
+        tone(740, 1120, 0.18, 'sine', 0.09, 0.08);
+        break;
+      case 'slip':
+        // Classic cartoon slide-whistle up -> giant water splash -> wet thud!
+        tone(340, 1450, 0.28, 'sine', 0.14, 0);
+        tone(1200, 260, 0.22, 'sine', 0.12, 0.28);
+        noiseBurst(0.55, 950, 0.22, 0.42);
+        tone(180, 52, 0.24, 'sawtooth', 0.16, 0.44);
         break;
     }
   }
