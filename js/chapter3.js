@@ -1,6 +1,6 @@
 /* ==========================================
-   CHAPTER 3 — THE SHOWER DEPARTMENT
-   Real-time 60FPS Rain, Steam, Poppable Bubbles & Cartoon SLIIIIIP!
+   CHAPTER 3 — THE SHOWER DEPARTMENT (v15)
+   3-Pose Real Slip Animation: sth-robe -> sth-slip -> sth-splat
    ========================================== */
 (function () {
   const sceneEl = document.getElementById('ch-3');
@@ -15,6 +15,8 @@
   const puddleEl = document.getElementById('slip-puddle');
   const sthEl = document.getElementById('ch3-sth');
   const robeImg = document.getElementById('ch3-robe-img');
+  const slipImg = document.getElementById('ch3-slip-img');
+  const splatImg = document.getElementById('ch3-splat-img');
   const flyingDuck = document.getElementById('flying-duck');
   const slipBanner = document.getElementById('slip-banner');
   const scoreboardEl = document.getElementById('floor-scoreboard');
@@ -23,26 +25,24 @@
   const ch3Banana = document.getElementById('ch3-banana');
   const nextCh4Btn = document.getElementById('to-ch4-btn');
 
-  // Bind real 3D images cleanly
   function bindImage(imgEl, onReady) {
     if (!imgEl) return;
     if (imgEl.complete && imgEl.naturalWidth > 0) onReady();
     else imgEl.addEventListener('load', () => { if (imgEl.naturalWidth > 0) onReady(); });
   }
+
   bindImage(bgImg, () => bgImg.classList.add('loaded'));
   bindImage(robeImg, () => sthEl.classList.add('robe-loaded'));
+  bindImage(slipImg, () => sthEl.classList.add('slip-loaded'));
+  bindImage(splatImg, () => sthEl.classList.add('splat-loaded'));
 
-  // ==========================================
-  // STATE
-  // ==========================================
   const DOOR_EXCUSES = [
-    'STH: “I JUST GOT IN!! Give me 5 minutes!” 🚿',
-    'STH: “Wait! I am doing my 3rd shampoo concert!” 🎤',
-    'STH: “The hot water is too good, leave me alone!” ☁️',
-    'STH: “Okay fine, coming out now…” (she lied) 🐵'
+    'STH: "I JUST GOT IN! Give me 5 more minutes!"',
+    'STH: "Wait, I am doing my 3rd shampoo concert!"',
+    'STH: "The hot water is too good, leave me alone!"',
+    'STH: "Okay fine, coming out now..." (she lied)'
   ];
 
-  // Start at iconic 03:47:29!
   let timerSeconds = 3 * 3600 + 47 * 60 + 29;
   let clockInterval = null;
   let isActive = false;
@@ -50,12 +50,11 @@
   let lastTs = 0;
 
   let phase = 'shower'; // shower | stepping | slipped
-  let waterPower = 1;   // 1 = gentle, 2.5 = waterfall blast
+  let waterPower = 1;
   let knockCount = 0;
   let bubblesPopped = 0;
   let timers = [];
 
-  // Live Canvas Particle Pools
   let W = 390;
   let H = 700;
   let raindrops = [];
@@ -70,6 +69,11 @@
 
   function later(fn, ms) {
     timers.push(setTimeout(fn, ms));
+  }
+
+  function setStepButton(iconName, label) {
+    const ic = window.STH.icons ? window.STH.icons.get(iconName) : '';
+    stepOutBtn.innerHTML = `<i data-icon="${iconName}">${ic}</i><span>${label}</span>`;
   }
 
   function setSpeech(text) {
@@ -107,7 +111,7 @@
   }
 
   // ==========================================
-  // 60FPS WATER, STEAM, BUBBLES & SPLASH ENGINE
+  // 60FPS WATER, STEAM, POPPABLE BUBBLES & SPLASH
   // ==========================================
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -117,7 +121,6 @@
     canvas.height = Math.floor(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Seed gentle rain drops inside the left glass shower stall
     raindrops = Array.from({ length: 46 }, () => ({
       x: W * (0.06 + Math.random() * 0.34),
       y: H * (0.2 + Math.random() * 0.52),
@@ -126,7 +129,6 @@
       alpha: 0.25 + Math.random() * 0.45
     }));
 
-    // Seed rising translucent steam puffs
     steamPuffs = Array.from({ length: 12 }, () => ({
       x: W * (0.08 + Math.random() * 0.34),
       y: H * (0.35 + Math.random() * 0.38),
@@ -173,7 +175,6 @@
     ctx.clearRect(0, 0, W, H);
     if (document.body.classList.contains('reduced-motion')) return;
 
-    // 1. Rain Shower Stream (left stall)
     const showerActive = phase === 'shower' || waterPower > 1.1;
     if (showerActive) {
       waterPower = Math.max(1, waterPower - dt * 0.35);
@@ -193,7 +194,6 @@
       }
     }
 
-    // 2. Soft Drifting Steam Clouds
     for (const s of steamPuffs) {
       s.y += s.vy * dt;
       s.x += s.vx * dt;
@@ -210,7 +210,6 @@
       ctx.fill();
     }
 
-    // 3. Iridescent Poppable Soap Bubbles
     for (let i = bubbles.length - 1; i >= 0; i--) {
       const b = bubbles[i];
       b.wobble += dt * 3;
@@ -236,14 +235,12 @@
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // Glossy highlight dot
       ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
       ctx.beginPath();
       ctx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, Math.max(2, b.r * 0.2), 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 4. Water Splash Droplets (on Slip or Bubble Pop!)
     for (let i = splashes.length - 1; i >= 0; i--) {
       const p = splashes[i];
       p.life -= dt;
@@ -272,7 +269,6 @@
     rafId = requestAnimationFrame(loop);
   }
 
-  // Tap Directly on Any Floating Bubble to Pop It!
   canvas.addEventListener('pointerdown', (e) => {
     const rect = canvas.getBoundingClientRect();
     const tx = e.clientX - rect.left;
@@ -280,14 +276,13 @@
 
     for (let i = bubbles.length - 1; i >= 0; i--) {
       const b = bubbles[i];
-      const dist = Math.hypot(tx - b.x, ty - b.y);
-      if (dist <= b.r + 14) {
+      if (Math.hypot(tx - b.x, ty - b.y) <= b.r + 14) {
         bubbles.splice(i, 1);
         bubblesPopped += 1;
         spawnSplashBurst(b.x, b.y, 7, 0.45);
         window.STH.audio.play('bubble');
         if (bubblesPopped === 5) {
-          setSpeech('Popping bubbles while waiting for STH… still waiting 🫧');
+          setSpeech('Popping bubbles while waiting for STH... still waiting.');
         }
         return;
       }
@@ -295,21 +290,21 @@
   });
 
   // ==========================================
-  // CLIMAX SEQUENCE: STEP OUT -> PUDDLE -> SLIIIIIP!
+  // 3-POSE SLIP SEQUENCE: ROBE -> MID-AIR SLIP -> FLOOR SPLAT!
   // ==========================================
   function resetToShower() {
     clearTimers();
     phase = 'shower';
-    sthEl.classList.remove('stepping-out', 'slipping', 'floored', 'towel-glow');
+    sthEl.classList.remove('stepping-out', 'is-slipping', 'is-splat', 'towel-glow');
     sthEl.classList.add('in-shower');
-    puddleEl.classList.remove('show');
+    puddleEl.classList.remove('show', 'occupied');
     slipBanner.classList.remove('pop');
     scoreboardEl.classList.remove('show');
     notesEl.classList.remove('hidden');
-    flyingDuck.classList.remove('launch', 'bounce');
-    timerSubEl.textContent = '“And she’s still not finished…”';
-    stepOutBtn.textContent = '🚪 STEP OUT OF SHOWER';
-    setSpeech('Tap objects or pop bubbles while STH vacations in the shower! 🚿');
+    flyingDuck.classList.remove('bounce');
+    timerSubEl.textContent = '"And she’s still not finished..."';
+    setStepButton('door', 'STEP OUT OF SHOWER');
+    setSpeech('Tap objects or pop bubbles while STH vacations in the shower.');
   }
 
   function triggerSlipSequence() {
@@ -322,45 +317,48 @@
     phase = 'stepping';
     clearTimers();
     notesEl.classList.add('hidden');
-    timerSubEl.textContent = 'Finally stepping out… watch the floor!';
-    stepOutBtn.textContent = '⏳ WATCH OUT!!';
+    timerSubEl.textContent = 'Finally stepping out... watch the floor!';
+    setStepButton('alert', 'WATCH OUT!');
 
-    // Step 1: STH steps out confidently & puddle appears
+    // Beat 1: STH walks out confidently in bathrobe + puddle appears
     sthEl.classList.remove('in-shower');
     sthEl.classList.add('stepping-out');
     puddleEl.classList.add('show');
     window.STH.audio.play('steps');
-    setSpeech('STH: “Aaah, fresh and clean! Only took 3 hours!” ✨');
+    setSpeech('STH: "Aaah, fresh and clean! Only took 3 hours!"');
 
-    // Step 2: SLIIIIIP! Mid-air cartoon spin + flying duck + giant splash + shake!
+    // Beat 2: Mid-Air SLIIIIIP! (Switches to sth-slip.png + Giant Splash!)
     later(() => {
       phase = 'slipped';
+      puddleEl.classList.add('occupied');
       sthEl.classList.remove('stepping-out');
-      sthEl.classList.add('slipping');
+      sthEl.classList.add('is-slipping');
       slipBanner.classList.add('pop');
-
-      flyingDuck.classList.remove('bounce', 'launch');
-      void flyingDuck.offsetWidth;
-      flyingDuck.classList.add('launch');
 
       window.STH.audio.play('slip');
       window.STH.audio.play('duck');
       window.STH.app.shakeScreen(stageEl);
 
-      // Giant Canvas 2D Water Splash right at the puddle!
-      spawnSplashBurst(W * 0.52, H * 0.68, 42, 1.35);
-      spawnBubbles(10, W * 0.52, H * 0.65);
-    }, 1050);
+      spawnSplashBurst(W * 0.52, H * 0.68, 44, 1.35);
+      spawnBubbles(10, W * 0.52, H * 0.64);
+    }, 980);
 
-    // Step 3: Land dazed + Show STH: 0 — FLOOR: 999 Scoreboard
+    // Beat 3: Land flat on the floor (Switches to sth-splat.png with duck on head!)
     later(() => {
-      sthEl.classList.remove('slipping');
-      sthEl.classList.add('floored');
+      sthEl.classList.remove('is-slipping');
+      sthEl.classList.add('is-splat');
       slipBanner.classList.remove('pop');
+
+      window.STH.app.shakeScreen(stageEl);
+      spawnSplashBurst(W * 0.52, H * 0.72, 24, 0.9);
+    }, 1700);
+
+    // Beat 4: Reveal STH: 0 — FLOOR: 999 Scoreboard
+    later(() => {
       scoreboardEl.classList.add('show');
-      setSpeech('“Some people take showers. STH takes vacations in the bathroom.” 💦');
-      stepOutBtn.textContent = '↻ BACK IN SHOWER (REPLAY SLIP)';
-    }, 1950);
+      setSpeech('"Some people take showers. STH takes vacations in the bathroom."');
+      setStepButton('refresh', 'BACK IN SHOWER (REPLAY SLIP)');
+    }, 2100);
   }
 
   // ==========================================
@@ -374,28 +372,27 @@
 
       if (action === 'shower') {
         waterPower = 2.4;
-        timerSeconds += 600; // Adds +10 comedic minutes!
+        timerSeconds += 600;
         timerClockEl.textContent = formatClock(timerSeconds);
         spawnSplashBurst(W * 0.24, H * 0.64, 16, 0.75);
         window.STH.audio.play('shower');
-        setSpeech('Water pressure MAXED! (+10 more minutes added to shower) 🚿💦');
+        setSpeech('Water pressure maxed! (+10 more minutes added to shower)');
       } else if (action === 'bubbles') {
         spawnBubbles(10, W * 0.65, H * 0.55);
         window.STH.audio.play('bubble');
-        setSpeech('Bubble storm! Tap the floating bubbles to pop them! 🫧');
+        setSpeech('Bubble storm! Tap the floating bubbles to pop them.');
       } else if (action === 'duck') {
-        flyingDuck.classList.remove('bounce', 'launch');
+        flyingDuck.classList.remove('bounce');
         void flyingDuck.offsetWidth;
         flyingDuck.classList.add('bounce');
         spawnBubbles(4, W * 0.5, H * 0.58);
         window.STH.audio.play('duck');
-        setSpeech('SQUEAK! 🦆 STH refuses to bathe without emotional support ducky.');
+        setSpeech('SQUEAK! STH refuses to bathe without her emotional support ducky.');
       } else if (action === 'door') {
         window.STH.audio.play('knock');
         window.STH.app.shakeScreen(stageEl);
-        const excuse = DOOR_EXCUSES[knockCount % DOOR_EXCUSES.length];
+        setSpeech(DOOR_EXCUSES[knockCount % DOOR_EXCUSES.length]);
         knockCount += 1;
-        setSpeech(excuse);
       } else if (action === 'towel') {
         sthEl.classList.remove('towel-glow');
         void sthEl.offsetWidth;
@@ -403,12 +400,13 @@
         setTimeout(() => sthEl.classList.remove('towel-glow'), 1100);
         spawnBubbles(5, W * 0.45, H * 0.52);
         window.STH.audio.play('towel');
-        setSpeech('Fluffy warm towel ready… if she EVER leaves the bathroom 🧖‍♀️');
+        setSpeech('Fluffy warm towel ready... if she EVER leaves the bathroom.');
       }
     });
   });
 
   stepOutBtn.addEventListener('click', triggerSlipSequence);
+
   puddleEl.addEventListener('click', () => {
     if (phase === 'shower') triggerSlipSequence();
     else {
@@ -420,10 +418,10 @@
   sthEl.addEventListener('click', () => {
     if (phase === 'shower') {
       window.STH.audio.play('knock');
-      setSpeech('STH: “Hey!! Stop peeking, I need 30 more minutes!” 🚿');
+      setSpeech('STH: "Hey! Stop peeking, I need 30 more minutes!"');
     } else if (phase === 'slipped') {
       window.STH.audio.play('duck');
-      setSpeech('STH: “The floor attacked me first!!” 💢🐵');
+      setSpeech('STH: "The floor attacked me first!"');
     }
   });
 
@@ -435,9 +433,6 @@
     window.STH.app.goToScene('ch-4', true);
   });
 
-  // ==========================================
-  // CLEAN SCENE LIFECYCLE (ZERO CPU LEAKS)
-  // ==========================================
   window.STH.app.onSceneEnter('ch-3', () => {
     isActive = true;
     resetToShower();
