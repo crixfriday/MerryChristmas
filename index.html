@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>STH — The Christmas Incident 🐵🎄</title>
+  <title>STH — The Christmas Incident</title>
 
   <!-- Fonts (includes Noto Sans Myanmar + Press Start 2P) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/theme.css?v=14" />
-  <link rel="stylesheet" href="css/intro.css?v=14" />
-  <link rel="stylesheet" href="css/chapter1.css?v=14" />
-  <link rel="stylesheet" href="css/chapter2.css?v=14" />
-  <link rel="stylesheet" href="css/chapter3.css?v=14" />
-  <link rel="stylesheet" href="css/loader.css?v=14" />
+  <link rel="stylesheet" href="css/theme.css?v=15" />
+  <link rel="stylesheet" href="css/intro.css?v=15" />
+  <link rel="stylesheet" href="css/chapter1.css?v=15" />
+  <link rel="stylesheet" href="css/chapter2.css?v=15" />
+  <link rel="stylesheet" href="css/chapter3.css?v=15" />
+  <link rel="stylesheet" href="css/loader.css?v=15" />
 </head>
 <body class="is-loading">
 
@@ -39,11 +39,11 @@
           <circle class="loader-ring-bg" cx="50" cy="50" r="46"></circle>
           <circle id="loader-ring-fill" class="loader-ring-fill" cx="50" cy="50" r="46"></circle>
         </svg>
-        <div class="loader-emblem">🐵</div>
+        <div class="loader-emblem"><i data-icon="monkeyBadge"></i></div>
       </div>
 
       <h1 class="loader-title">STH — The Christmas Incident</h1>
-      <p class="loader-subtitle">Made specially for you 🎄</p>
+      <p class="loader-subtitle">Made specially for you</p>
 
       <div class="loader-progress-wrap">
         <div class="loader-bar-track">
@@ -56,15 +56,16 @@
       </div>
 
       <div class="loader-tasks">
-        <span id="task-art" class="task-chip">🎨 Art</span>
-        <span id="task-fonts" class="task-chip">✨ Fonts</span>
-        <span id="task-3d" class="task-chip">💇‍♀️ 3D Studio</span>
+        <span id="task-art" class="task-chip"><i data-icon="palette"></i> Art</span>
+        <span id="task-fonts" class="task-chip"><i data-icon="type"></i> Fonts</span>
+        <span id="task-3d" class="task-chip"><i data-icon="cube"></i> 3D Studio</span>
       </div>
 
       <button id="loader-enter-btn" class="loader-enter-btn">
-        OPEN CHRISTMAS GIFT 🎁
+        <i data-icon="gift"></i>
+        <span>OPEN CHRISTMAS GIFT</span>
       </button>
-      <p id="loader-sound-note" class="loader-sound-note">Sound turns on automatically 🔊</p>
+      <p id="loader-sound-note" class="loader-sound-note">Sound turns on automatically</p>
     </div>
   </div>
 
@@ -78,24 +79,24 @@
   <header class="hud">
     <div class="hud-left">
       <button id="back-btn" class="hud-icon-btn hud-back-btn hidden" aria-label="Previous chapter" title="Back">
-        ←
+        <i data-icon="arrowLeft"></i>
       </button>
       <button id="menu-btn" class="hud-pill" aria-label="Open chapters">
-        <span>☰</span>
+        <i data-icon="menu"></i>
         <span id="chapter-label">CH 0 · INTRO</span>
       </button>
     </div>
 
     <div class="hud-right">
       <div class="hud-pill banana-pill" id="banana-pill" title="Hidden Bananas">
-        <span>🍌</span>
+        <i data-icon="banana"></i>
         <span id="banana-count">0/8</span>
       </div>
       <button id="motion-btn" class="hud-icon-btn" aria-label="Toggle reduced motion" title="Motion">
-        ✨
+        <i data-icon="sparkles"></i>
       </button>
       <button id="audio-btn" class="hud-icon-btn" aria-label="Toggle sound" title="Sound">
-        🔇
+        <i data-icon="soundOff"></i>
       </button>
     </div>
   </header>
@@ -132,7 +133,7 @@
       <div id="intro-fx-layer" class="fx-layer"></div>
 
       <div class="intro-top-copy">
-        <p id="sound-whisper" class="sound-whisper">Tap lights & trees for surprises ✨</p>
+        <p id="sound-whisper" class="sound-whisper">Tap lights & trees for surprises</p>
         <p id="intro-title-1" class="intro-line-1">WAIT… IS THAT YOU?</p>
         <h1 id="intro-title-2" class="intro-line-2">MONKEY HAS ENTERED THE BUILDING.</h1>
       </div>
@@ -164,33 +165,29 @@
 
       <div id="sth-peeker" class="sth-peeker">
         <img id="sth-peek-img" src="assets/sth-peek.png?v=9" alt="STH peeking" class="sth-real-img" />
-        <div class="sth-fallback-card">
-          <div class="sth-mini-avatar">🐵</div>
-          <div class="sth-wave-hand">👋</div>
-        </div>
+        <div class="sth-fallback-card"><i data-icon="monkeyBadge"></i></div>
       </div>
 
-      <div id="gift-box" class="gift-box" aria-hidden="true">🎁</div>
+      <div id="gift-box" class="gift-box" aria-hidden="true"><i data-icon="propGift"></i></div>
 
       <div id="sth-runner" class="sth-runner">
         <img id="sth-run-img" src="assets/sth-run.png?v=9" alt="STH running with gift" class="sth-real-img" />
-        <div class="sth-fallback-card runner-fallback">
-          <div class="sth-mini-avatar">🐵</div>
-          <div class="stolen-gift-icon">🎁</div>
-        </div>
+        <div class="sth-fallback-card runner-fallback"><i data-icon="monkeyBadge"></i></div>
       </div>
 
       <button id="intro-banana" class="hidden-banana" data-banana="intro" aria-label="Collect hidden banana">
-        🍌
+        <i data-icon="banana"></i>
       </button>
 
       <div class="intro-content">
         <div id="intro-actions" class="intro-actions">
           <button id="catch-btn" class="cta-btn">
-            CATCH THAT LITTLE IDIOT 🐵
+            <span>CATCH THAT LITTLE IDIOT</span>
+            <i data-icon="arrowRight"></i>
           </button>
           <button id="replay-btn" class="replay-btn">
-            ↻ Replay Intro
+            <i data-icon="refresh"></i>
+            <span>Replay Intro</span>
           </button>
         </div>
       </div>
@@ -214,36 +211,49 @@
 
       <div class="ch1-stage">
         <div id="ch1-fx-layer" class="fx-layer"></div>
-        <div class="bonk-score-pill">💥 BONKS TODAY: <span id="bonk-count">0</span></div>
+        <div class="bonk-score-pill">
+          <i data-icon="zap"></i>
+          <span>BONKS TODAY: <strong id="bonk-count">0</strong></span>
+        </div>
 
-        <button id="ch1-banana" class="ch1-banana" aria-label="Collect hidden banana">🍌</button>
+        <button id="ch1-banana" class="ch1-banana" aria-label="Collect hidden banana">
+          <i data-icon="banana"></i>
+        </button>
 
         <div id="ch1-sth" class="ch1-sth" role="button" aria-label="Tap STH">
           <div id="ch1-speech" class="ch1-speech">Nobody saw that.</div>
-          <span class="fx-sweat" aria-hidden="true">💧</span>
+          <span class="fx-sweat" aria-hidden="true"><i data-icon="sweat"></i></span>
           <div class="sth-ground-shadow"></div>
           <img id="ch1-walk-img" class="ch1-sth-img img-walk" src="assets/sth-walk.png?v=9" alt="STH walking confidently" />
           <img id="ch1-trip-img" class="ch1-sth-img img-trip" src="assets/sth-trip.png?v=9" alt="STH tripping mid-air" />
           <img id="ch1-bonk-img" class="ch1-sth-img img-bonk" src="assets/sth-bonk.png?v=9" alt="STH dizzy after bonk" />
           <img id="ch1-shy-img" class="ch1-sth-img img-shy" src="assets/sth-shy.png?v=9" alt="STH shyly fixing glasses" />
-          <div class="sth-fallback-emoji">🐵</div>
+          <div class="sth-fallback-emoji"><i data-icon="monkeyBadge"></i></div>
         </div>
 
-        <div id="bonk-burst" class="bonk-burst">BONK! 💥</div>
-        <button id="ch1-target-display" class="ch1-target-display" aria-label="Stationary object">🎄</button>
+        <div id="bonk-burst" class="bonk-burst">BONK!</div>
+        <button id="ch1-target-display" class="ch1-target-display" aria-label="Stationary object">
+          <i data-icon="propTree"></i>
+        </button>
       </div>
 
       <div class="ch1-controls">
-        <p class="ch1-hint">Tap an enemy to make STH walk right into it 👇</p>
+        <p class="ch1-hint">Tap an obstacle to make STH walk right into it</p>
         <div class="enemy-buttons">
-          <button class="enemy-btn" data-enemy="tree"><span>🎄</span><span>Tree</span></button>
-          <button class="enemy-btn" data-enemy="lamp"><span>🏮</span><span>Lamp</span></button>
-          <button class="enemy-btn" data-enemy="snowman"><span>☃️</span><span>Snowman</span></button>
-          <button class="enemy-btn" data-enemy="gifts"><span>🎁</span><span>Gifts</span></button>
+          <button class="enemy-btn" data-enemy="tree"><i data-icon="tree"></i><span>Tree</span></button>
+          <button class="enemy-btn" data-enemy="lamp"><i data-icon="lamp"></i><span>Lamp</span></button>
+          <button class="enemy-btn" data-enemy="snowman"><i data-icon="snowman"></i><span>Snowman</span></button>
+          <button class="enemy-btn" data-enemy="gifts"><i data-icon="gift"></i><span>Gifts</span></button>
         </div>
         <div class="ch1-action-row">
-          <button id="parkour-open-btn" class="parkour-open-btn">👾 PLAY PIXEL PARKOUR</button>
-          <button id="to-ch2-btn" class="next-ch-btn">Ch 2 →</button>
+          <button id="parkour-open-btn" class="parkour-open-btn">
+            <i data-icon="gamepad"></i>
+            <span>PLAY PIXEL PARKOUR</span>
+          </button>
+          <button id="to-ch2-btn" class="next-ch-btn">
+            <span>Ch 2</span>
+            <i data-icon="arrowRight"></i>
+          </button>
         </div>
       </div>
     </section>
@@ -257,7 +267,10 @@
           <h2 class="ch2-title">The Luxury Hair Studio</h2>
           <p class="ch2-subtitle">“Your stylist is currently sleeping.”</p>
         </div>
-        <span class="salon-bill-pill">💳 <strong id="salon-bill" class="salon-bill-val">$0</strong></span>
+        <span class="salon-bill-pill">
+          <i data-icon="card"></i>
+          <strong id="salon-bill" class="salon-bill-val">$0</strong>
+        </span>
       </div>
 
       <div id="ch2-3d-wrap" class="ch2-3d-wrap">
@@ -270,32 +283,37 @@
           <button class="cam-btn" data-cam="spin">360°</button>
         </div>
 
-        <button id="ch2-banana" class="ch2-banana" aria-label="Collect hidden banana">🍌</button>
+        <button id="ch2-banana" class="ch2-banana" aria-label="Collect hidden banana">
+          <i data-icon="banana"></i>
+        </button>
         <div id="salon-flash" class="salon-flash" aria-hidden="true"></div>
-        <div class="orbit-hint">👆 Drag to spin STH's chair in 3D</div>
+        <div class="orbit-hint">
+          <i data-icon="rotate"></i>
+          <span>Drag to spin STH's chair in 3D</span>
+        </div>
       </div>
 
       <div id="ch2-speech" class="ch2-speech-bar">
-        Today's appointment: Financial damage. Drag me to spin the chair! 💇‍♀️
+        Today's appointment: Financial damage. Drag to spin the chair.
       </div>
 
       <div id="salon-dock" class="salon-dock">
 
         <div class="salon-edit-panel">
           <div class="salon-tabs">
-            <button class="salon-tab active" data-tab="style">💇‍♀️ Style</button>
-            <button class="salon-tab" data-tab="color">🎨 Color</button>
-            <button class="salon-tab" data-tab="extras">🎀 Extras</button>
-            <button class="salon-tab" data-tab="tools">💨 Tools</button>
+            <button class="salon-tab active" data-tab="style"><i data-icon="scissors"></i><span>Style</span></button>
+            <button class="salon-tab" data-tab="color"><i data-icon="palette"></i><span>Color</span></button>
+            <button class="salon-tab" data-tab="extras"><i data-icon="crown"></i><span>Extras</span></button>
+            <button class="salon-tab" data-tab="tools"><i data-icon="wind"></i><span>Tools</span></button>
           </div>
 
           <div id="tab-style" class="salon-tab-panel active">
             <div class="opt-grid">
-              <button class="opt-btn active" data-hair-style="signature"><span>👩🏻</span><span>Classic</span></button>
-              <button class="opt-btn" data-hair-style="bob"><span>🍄</span><span>Bob</span></button>
-              <button class="opt-btn" data-hair-style="buns"><span>🍡</span><span>Buns</span></button>
-              <button class="opt-btn" data-hair-style="wavy"><span>🌊</span><span>Wavy</span></button>
-              <button class="opt-btn" data-hair-style="wild"><span>⚡</span><span>Wild</span></button>
+              <button class="opt-btn active" data-hair-style="signature"><i data-icon="hairClassic"></i><span>Classic</span></button>
+              <button class="opt-btn" data-hair-style="bob"><i data-icon="hairBob"></i><span>Bob</span></button>
+              <button class="opt-btn" data-hair-style="buns"><i data-icon="hairBuns"></i><span>Buns</span></button>
+              <button class="opt-btn" data-hair-style="wavy"><i data-icon="hairWavy"></i><span>Wavy</span></button>
+              <button class="opt-btn" data-hair-style="wild"><i data-icon="hairWild"></i><span>Wild</span></button>
             </div>
           </div>
 
@@ -326,48 +344,63 @@
             <div class="extras-stack">
               <div class="extras-row">
                 <span class="extras-label">Glasses</span>
-                <button class="mini-pill-btn active" data-glasses="black">🖤 Black</button>
-                <button class="mini-pill-btn" data-glasses="gold">✨ Gold</button>
-                <button class="mini-pill-btn" data-glasses="pink">🩷 Pink</button>
+                <button class="mini-pill-btn active" data-glasses="black"><span class="swatch-dot-mini" style="background:#161922"></span>Black</button>
+                <button class="mini-pill-btn" data-glasses="gold"><span class="swatch-dot-mini" style="background:#f4c97a"></span>Gold</button>
+                <button class="mini-pill-btn" data-glasses="pink"><span class="swatch-dot-mini" style="background:#ff7eb6"></span>Pink</button>
                 <button class="mini-pill-btn" data-glasses="none">Off</button>
               </div>
               <div class="extras-row">
                 <span class="extras-label">Hat/Clip</span>
                 <button class="mini-pill-btn active" data-extra="none">None</button>
-                <button class="mini-pill-btn" data-extra="santa">🎅 Hat</button>
-                <button class="mini-pill-btn" data-extra="bow">🎀 Bow</button>
-                <button class="mini-pill-btn" data-extra="tiara">👑 Tiara</button>
+                <button class="mini-pill-btn" data-extra="santa">Santa</button>
+                <button class="mini-pill-btn" data-extra="bow">Bow</button>
+                <button class="mini-pill-btn" data-extra="tiara">Tiara</button>
               </div>
             </div>
           </div>
 
           <div id="tab-tools" class="salon-tab-panel">
             <div class="opt-grid opt-grid-4">
-              <button class="opt-btn" data-salon-tool="blow"><span>💨</span><span>Dryer</span></button>
-              <button class="opt-btn" data-salon-tool="cut"><span>✂️</span><span>Trim</span></button>
-              <button class="opt-btn" data-salon-tool="shine"><span>✨</span><span>Shine</span></button>
-              <button class="opt-btn" data-salon-tool="random"><span>🎲</span><span>Random</span></button>
+              <button class="opt-btn" data-salon-tool="blow"><i data-icon="wind"></i><span>Dryer</span></button>
+              <button class="opt-btn" data-salon-tool="cut"><i data-icon="scissors"></i><span>Trim</span></button>
+              <button class="opt-btn" data-salon-tool="shine"><i data-icon="sparkles"></i><span>Shine</span></button>
+              <button class="opt-btn" data-salon-tool="random"><i data-icon="dice"></i><span>Random</span></button>
             </div>
           </div>
 
           <div class="salon-action-bar">
-            <button id="salon-done-btn" class="salon-done-btn">DONE! SHOW CELEBRITY POSES ✨</button>
-            <button id="to-ch3-btn" class="ch2-next-btn">Ch 3 →</button>
+            <button id="salon-done-btn" class="salon-done-btn">
+              <i data-icon="sparkles"></i>
+              <span>DONE — SHOW POSES</span>
+            </button>
+            <button id="to-ch3-btn" class="ch2-next-btn">
+              <span>Ch 3</span>
+              <i data-icon="arrowRight"></i>
+            </button>
           </div>
         </div>
 
         <div class="salon-pose-panel">
-          <div class="pose-banner">✨ CUSTOM STH READY — PICK A 3D POSE ✨</div>
+          <div class="pose-banner">CUSTOM STH READY — PICK A 3D POSE</div>
           <div class="opt-grid opt-grid-4">
-            <button class="opt-btn pose-btn active" data-pose="wink"><span>😉</span><span>Wink</span></button>
-            <button class="opt-btn pose-btn" data-pose="flip"><span>💁‍♀️</span><span>Hair Flip</span></button>
-            <button class="opt-btn pose-btn" data-pose="spin"><span>💃</span><span>Diva Spin</span></button>
-            <button class="opt-btn pose-btn" data-pose="shy"><span>🙈</span><span>Shy Cute</span></button>
+            <button class="opt-btn pose-btn active" data-pose="wink"><i data-icon="smile"></i><span>Wink</span></button>
+            <button class="opt-btn pose-btn" data-pose="flip"><i data-icon="wind"></i><span>Hair Flip</span></button>
+            <button class="opt-btn pose-btn" data-pose="spin"><i data-icon="rotate"></i><span>Diva Spin</span></button>
+            <button class="opt-btn pose-btn" data-pose="shy"><i data-icon="heart"></i><span>Shy Cute</span></button>
           </div>
           <div class="pose-actions-row">
-            <button id="salon-snap-btn" class="snap-btn">📸 SNAP PHOTO</button>
-            <button id="salon-edit-btn" class="edit-again-btn">✏️ Edit Hair</button>
-            <button class="ch2-next-btn" onclick="window.STH.app.goToScene('ch-3', true)">Ch 3 →</button>
+            <button id="salon-snap-btn" class="snap-btn">
+              <i data-icon="camera"></i>
+              <span>SNAP PHOTO</span>
+            </button>
+            <button id="salon-edit-btn" class="edit-again-btn">
+              <i data-icon="edit"></i>
+              <span>Edit Hair</span>
+            </button>
+            <button class="ch2-next-btn" onclick="window.STH.app.goToScene('ch-3', true)">
+              <span>Ch 3</span>
+              <i data-icon="arrowRight"></i>
+            </button>
           </div>
         </div>
 
@@ -381,74 +414,80 @@
       <img id="bathroom-bg-img" class="bathroom-bg-img" src="assets/bathroom.jpg?v=14" alt="Luxury modern spa bathroom" />
       <div class="ch3-scrim"></div>
 
-      <!-- Live 60fps Rain, Steam, Poppable Bubbles & Splash Canvas -->
       <canvas id="ch3-fx-canvas"></canvas>
 
-      <!-- Header + Comedic Ticking Timer -->
       <div class="ch3-header">
         <h2 class="ch3-title">The Shower Department</h2>
         <div class="shower-timer-card">
           <span class="timer-label">MONKEY’S SHOWER SESSION</span>
           <span id="ch3-timer-clock" class="timer-clock">03:47:29</span>
-          <span id="ch3-timer-sub" class="timer-sub">“And she’s still not finished…”</span>
+          <span id="ch3-timer-sub" class="timer-sub">“And she’s still not finished...”</span>
         </div>
       </div>
 
-      <!-- Interactive Center Spa Stage -->
       <div id="ch3-stage" class="ch3-stage">
-        <div id="shower-notes" class="shower-notes" aria-hidden="true">♪ ♫ 🎵</div>
+        <div id="shower-notes" class="shower-notes" aria-hidden="true">
+          <i data-icon="musicNotes"></i>
+        </div>
 
-        <!-- Hidden Banana #4 -->
-        <button id="ch3-banana" class="ch3-banana" aria-label="Collect hidden banana">🍌</button>
+        <button id="ch3-banana" class="ch3-banana" aria-label="Collect hidden banana">
+          <i data-icon="banana"></i>
+        </button>
 
-        <!-- Comic SLIIIIIP! Banner -->
-        <div id="slip-banner" class="slip-banner">SLIIIIIP! 💦</div>
+        <div id="slip-banner" class="slip-banner">SLIIIIIP!</div>
 
-        <!-- Scoreboard Popup -->
         <div id="floor-scoreboard" class="floor-scoreboard">
           <div class="score-vs-title">STH VS BATHROOM FLOOR</div>
           <div class="score-vs-num">STH: 0 — FLOOR: 999</div>
           <p class="score-vs-quote">“Some people take showers. STH takes vacations in the bathroom.”</p>
         </div>
 
-        <!-- Slippery Floor Puddle -->
         <div id="slip-puddle" class="slip-puddle" role="button" aria-label="Slippery puddle">
-          <span class="slip-puddle-tag">⚠️ WET FLOOR</span>
+          <span class="slip-puddle-tag"><i data-icon="alert"></i> WET FLOOR</span>
         </div>
 
-        <!-- STH Character in Plush Bathrobe -->
+        <!-- Real 3-Pose Character Rig: Robe -> Mid-Air Slip -> Floor Splat -->
         <div id="ch3-sth" class="ch3-sth in-shower" role="button" aria-label="Tap STH">
-          <img id="ch3-robe-img" class="ch3-sth-img" src="assets/sth-robe.png?v=14" alt="STH in sky-blue bathrobe" />
-          <div class="ch3-fallback">🐵</div>
+          <div class="ch3-ground-shadow"></div>
+          <img id="ch3-robe-img" class="ch3-sth-img pose-robe" src="assets/sth-robe.png?v=14" alt="STH in sky-blue bathrobe" />
+          <img id="ch3-slip-img" class="ch3-sth-img pose-slip" src="assets/sth-slip.png?v=15" alt="STH slipping mid-air" />
+          <img id="ch3-splat-img" class="ch3-sth-img pose-splat" src="assets/sth-splat.png?v=15" alt="STH sitting grumpy on floor after slipping" />
+          <div class="ch3-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
 
-        <!-- Squeaky Flying Rubber Duck -->
-        <div id="flying-duck" class="flying-duck" aria-hidden="true">🦆</div>
+        <div id="flying-duck" class="flying-duck" aria-hidden="true">
+          <i data-icon="propDuck"></i>
+        </div>
       </div>
 
-      <!-- Bottom Dialogue + 5 Interactive Bathroom Tools -->
       <div class="ch3-bottom">
         <div id="ch3-speech" class="ch3-speech-bar">
-          Tap objects or pop bubbles while STH vacations in the shower! 🚿
+          Tap objects or pop bubbles while STH vacations in the shower.
         </div>
 
         <div class="bath-tools">
-          <button class="bath-btn" data-bath="shower"><span>🚿</span><span>Shower</span></button>
-          <button class="bath-btn" data-bath="bubbles"><span>🫧</span><span>Bubbles</span></button>
-          <button class="bath-btn" data-bath="duck"><span>🦆</span><span>Duck</span></button>
-          <button class="bath-btn" data-bath="door"><span>🚪</span><span>Knock</span></button>
-          <button class="bath-btn" data-bath="towel"><span>🧖‍♀️</span><span>Towel</span></button>
+          <button class="bath-btn" data-bath="shower"><i data-icon="shower"></i><span>Shower</span></button>
+          <button class="bath-btn" data-bath="bubbles"><i data-icon="bubbles"></i><span>Bubbles</span></button>
+          <button class="bath-btn" data-bath="duck"><i data-icon="duck"></i><span>Duck</span></button>
+          <button class="bath-btn" data-bath="door"><i data-icon="door"></i><span>Knock</span></button>
+          <button class="bath-btn" data-bath="towel"><i data-icon="towel"></i><span>Towel</span></button>
         </div>
 
         <div class="ch3-action-row">
-          <button id="ch3-step-out-btn" class="step-out-btn">🚪 STEP OUT OF SHOWER</button>
-          <button id="to-ch4-btn" class="ch3-next-btn">Ch 4 →</button>
+          <button id="ch3-step-out-btn" class="step-out-btn">
+            <i data-icon="door"></i>
+            <span>STEP OUT OF SHOWER</span>
+          </button>
+          <button id="to-ch4-btn" class="ch3-next-btn">
+            <span>Ch 4</span>
+            <i data-icon="arrowRight"></i>
+          </button>
         </div>
       </div>
     </section>
 
     <!-- ==========================================
-         CHAPTERS 4–8 FULL-SCREEN PAGES (COMING NEXT)
+         CHAPTERS 4–8 FULL-SCREEN PAGES
          ========================================== -->
     <section id="ch-4" class="scene placeholder-scene" data-chapter="CH 4 · SLEEP">
       <div class="placeholder-card">
@@ -456,8 +495,12 @@
         <h2>The Sleeping Kingdom</h2>
         <p>She's not dead. She's just sleeping.</p>
         <div class="placeholder-nav">
-          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-3', true)">← Ch 3</button>
-          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-5', true)">Ch 5 →</button>
+          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-3', true)">
+            <i data-icon="arrowLeft"></i><span>Ch 3</span>
+          </button>
+          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-5', true)">
+            <span>Ch 5</span><i data-icon="arrowRight"></i>
+          </button>
         </div>
       </div>
     </section>
@@ -468,8 +511,12 @@
         <h2>The Switzerland Dream</h2>
         <p>Green hills, snowy Alps, and sleeping in another country.</p>
         <div class="placeholder-nav">
-          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-4', true)">← Ch 4</button>
-          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-6', true)">Ch 6 →</button>
+          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-4', true)">
+            <i data-icon="arrowLeft"></i><span>Ch 4</span>
+          </button>
+          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-6', true)">
+            <span>Ch 6</span><i data-icon="arrowRight"></i>
+          </button>
         </div>
       </div>
     </section>
@@ -480,8 +527,12 @@
         <h2>Monkey's Christmas Shopping</h2>
         <p>$1,000 → $0.00. Financially irresponsible, emotionally satisfied.</p>
         <div class="placeholder-nav">
-          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-5', true)">← Ch 5</button>
-          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-7', true)">Ch 7 →</button>
+          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-5', true)">
+            <i data-icon="arrowLeft"></i><span>Ch 5</span>
+          </button>
+          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-7', true)">
+            <span>Ch 7</span><i data-icon="arrowRight"></i>
+          </button>
         </div>
       </div>
     </section>
@@ -492,8 +543,12 @@
         <h2>The Christmas Memory Room</h2>
         <p>Warm lights, floating frames, and personal notes.</p>
         <div class="placeholder-nav">
-          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-6', true)">← Ch 6</button>
-          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-8', true)">Ch 8 →</button>
+          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-6', true)">
+            <i data-icon="arrowLeft"></i><span>Ch 6</span>
+          </button>
+          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-8', true)">
+            <span>Ch 8</span><i data-icon="arrowRight"></i>
+          </button>
         </div>
       </div>
     </section>
@@ -502,10 +557,14 @@
       <div class="placeholder-card">
         <span class="chapter-tag">CHAPTER 8</span>
         <h2>The Grand Christmas Finale</h2>
-        <p>3… 2… 1… BOOOOOOM! 🎆🎄</p>
+        <p>3… 2… 1… BOOOOOOM!</p>
         <div class="placeholder-nav">
-          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-7', true)">← Ch 7</button>
-          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-0', true)">↻ Back to Start</button>
+          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-7', true)">
+            <i data-icon="arrowLeft"></i><span>Ch 7</span>
+          </button>
+          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-0', true)">
+            <i data-icon="refresh"></i><span>Back to Start</span>
+          </button>
         </div>
       </div>
     </section>
@@ -516,7 +575,7 @@
   <div id="polaroid-modal" class="polaroid-modal" role="dialog" aria-modal="true" aria-label="STH Makeover Snapshot">
     <div class="polaroid-frame">
       <img id="polaroid-img" alt="Custom 3D STH makeover snapshot" />
-      <div id="polaroid-caption" class="polaroid-caption">STH's VIP Makeover 💅✨</div>
+      <div id="polaroid-caption" class="polaroid-caption">STH's VIP Makeover</div>
       <button id="polaroid-close" class="polaroid-close">Keep Styling</button>
     </div>
   </div>
@@ -526,7 +585,9 @@
     <div class="parkour-card pixel-cabinet">
       <div class="parkour-top">
         <h3 class="pixel-title">STH PIXEL PARKOUR</h3>
-        <button id="parkour-close-btn" class="parkour-close" aria-label="Close">✕</button>
+        <button id="parkour-close-btn" class="parkour-close" aria-label="Close">
+          <i data-icon="close"></i>
+        </button>
       </div>
       <div class="parkour-stats pixel-hud">
         <span>SCR <strong id="parkour-score">0</strong></span>
@@ -539,23 +600,24 @@
         <div id="parkour-overlay" class="parkour-overlay">
           <div id="parkour-overlay-title" class="parkour-overlay-title">STH PIXEL PARKOUR</div>
           <p id="parkour-overlay-sub" class="parkour-overlay-sub">Tap ANYWHERE on screen to jump & double-jump!</p>
-          <button id="parkour-start-btn" class="parkour-start-btn">START GAME ▶</button>
+          <button id="parkour-start-btn" class="parkour-start-btn">START GAME</button>
         </div>
       </div>
-      <p class="parkour-tip">TAP ANYWHERE TO JUMP • DOUBLE TAP = FLIP • +5 PIXEL BANANAS!</p>
+      <p class="parkour-tip">TAP ANYWHERE TO JUMP • DOUBLE TAP = FLIP • +5 PIXEL BANANAS</p>
     </div>
   </div>
 
   <!-- Three.js 3D Engine -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
-  <!-- Scripts in Exact Load Order -->
-  <script src="js/audio.js?v=14"></script>
-  <script src="js/app.js?v=14"></script>
-  <script src="js/intro.js?v=14"></script>
-  <script src="js/chapter1.js?v=14"></script>
-  <script src="js/parkour.js?v=14"></script>
-  <script src="js/chapter2.js?v=14"></script>
-  <script src="js/chapter3.js?v=14"></script>
+  <!-- Scripts in Exact Load Order (icons.js FIRST!) -->
+  <script src="js/icons.js?v=15"></script>
+  <script src="js/audio.js?v=15"></script>
+  <script src="js/app.js?v=15"></script>
+  <script src="js/intro.js?v=15"></script>
+  <script src="js/chapter1.js?v=15"></script>
+  <script src="js/parkour.js?v=15"></script>
+  <script src="js/chapter2.js?v=15"></script>
+  <script src="js/chapter3.js?v=15"></script>
 </body>
 </html>
