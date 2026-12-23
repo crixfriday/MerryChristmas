@@ -14,13 +14,19 @@ body.is-loading {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  transition: opacity 0.65s ease, transform 0.65s ease;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+/* CRITICAL FIX: Disable clicks on BOTH the screen AND every child button when done! */
+.loader-screen.done,
+.loader-screen.done * {
+  pointer-events: none !important;
 }
 
 .loader-screen.done {
   opacity: 0;
   transform: scale(1.06);
-  pointer-events: none;
+  visibility: hidden;
 }
 
 .loader-box {
@@ -140,8 +146,6 @@ body.is-loading {
 /* ==========================================
    UPGRADED CARTOON CHARACTER ANIMATIONS
    ========================================== */
-
-/* Living Breathing Idle (planted feet pivot) */
 .sth-real-img,
 .ch1-sth-img {
   transform-origin: center bottom;
@@ -156,7 +160,6 @@ body.is-loading {
   50% { transform: scale(0.97, 1.04) rotate(3deg); }
 }
 
-/* Cheeky Wave Squash-Stretch */
 .sth-peeker.wave .sth-real-img {
   animation: peekWaveBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) 3;
 }
@@ -167,7 +170,6 @@ body.is-loading {
   70% { transform: scale(0.95, 1.07) translateY(-10px) rotate(8deg); }
 }
 
-/* Bouncy Gift Waiting on Snow */
 .gift-box:not(.stolen) {
   animation: giftHop 1.8s ease-in-out infinite;
 }
@@ -178,7 +180,6 @@ body.is-loading {
   92% { transform: translateX(-50%) scale(0.94, 1.1) translateY(-10px); }
 }
 
-/* Elastic Sprinting STH (Ch 0) */
 .sth-runner.sprint .sth-real-img {
   animation: sprintSquash 0.28s ease-in-out infinite;
 }
@@ -188,7 +189,6 @@ body.is-loading {
   50% { transform: scale(0.94, 1.08) rotate(12deg) translateY(-12px); }
 }
 
-/* Chapter 1: Living Breathing Idle */
 .ch1-sth:not(.walking):not(.is-bonked):not(.anticipation) .img-walk {
   animation: idleBreathe 2.1s ease-in-out infinite;
 }
@@ -198,7 +198,6 @@ body.is-loading {
   50% { transform: scale(0.97, 1.04) rotate(1.5deg); }
 }
 
-/* Chapter 1: Bouncy Confident Cartoon Walk */
 .ch1-sth.walking {
   animation: none;
 }
@@ -212,14 +211,12 @@ body.is-loading {
   50% { transform: translateY(-13px) scale(0.94, 1.07) rotate(5deg); }
 }
 
-/* Chapter 1: Pull-back Anticipation Before BONK */
 .ch1-sth.anticipation .img-walk {
   animation: none;
   transform: translateX(-8px) scale(0.9, 1.1) rotate(-8deg);
   transition: transform 0.12s ease;
 }
 
-/* Chapter 1: Dizzy Wobble After Falling */
 .ch1-sth.is-bonked .img-bonk {
   animation: dizzyWobble 0.9s ease-in-out infinite 0.35s;
 }
@@ -229,7 +226,6 @@ body.is-loading {
   50% { transform: rotate(4deg) scale(1.03, 0.97); }
 }
 
-/* Chapter 1: Tap-Poke Squish Reaction */
 .ch1-sth.poked .img-walk {
   animation: pokeSquish 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -242,7 +238,7 @@ body.is-loading {
 }
 
 /* ==========================================
-   CARTOON PARTICLE FX (DUST, STARS, SWEAT)
+   CARTOON PARTICLE FX
    ========================================== */
 .fx-layer {
   position: absolute;
@@ -252,7 +248,6 @@ body.is-loading {
   overflow: hidden;
 }
 
-/* Snow/Dust Puff */
 .fx-dust {
   position: absolute;
   width: 20px;
@@ -267,7 +262,6 @@ body.is-loading {
   100% { opacity: 0; transform: translate(var(--dx, -28px), var(--dy, -18px)) scale(1.9); }
 }
 
-/* Impact Burst Star */
 .fx-star {
   position: absolute;
   font-size: 20px;
@@ -279,7 +273,6 @@ body.is-loading {
   100% { opacity: 0; transform: translate(var(--tx, 30px), var(--ty, -45px)) scale(1.2) rotate(180deg); }
 }
 
-/* Impact Shockwave Ring */
 .fx-ring {
   position: absolute;
   width: 24px;
@@ -294,7 +287,6 @@ body.is-loading {
   100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
 }
 
-/* Embarrassed Anime/Cartoon Sweat Drop */
 .fx-sweat {
   position: absolute;
   top: 18px;
