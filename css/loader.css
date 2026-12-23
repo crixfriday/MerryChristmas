@@ -1,23 +1,23 @@
 /* ==========================================
-   PRELOADER / LOADING SCREEN
+   LUXURY CINEMATIC PRELOADER SCREEN
    ========================================== */
-body.is-loading {
-  overflow: hidden;
-}
-
 .loader-screen {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: radial-gradient(circle at 50% 35%, #163b30 0%, #091a16 58%, #040b09 100%);
+  background:
+    radial-gradient(circle at 20% 18%, rgba(107, 185, 232, 0.22), transparent 46%),
+    radial-gradient(circle at 82% 80%, rgba(244, 201, 122, 0.16), transparent 48%),
+    linear-gradient(180deg, #061317 0%, #0c2620 52%, #050f0d 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  transition: opacity 0.55s ease, transform 0.55s ease;
+  padding: 22px;
+  overflow: hidden;
+  touch-action: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
-/* CRITICAL FIX: Disable clicks on BOTH the screen AND every child button when done! */
 .loader-screen.done,
 .loader-screen.done * {
   pointer-events: none !important;
@@ -29,76 +29,220 @@ body.is-loading {
   visibility: hidden;
 }
 
-.loader-box {
+/* Soft floating aurora glow */
+.loader-aurora {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(107, 185, 232, 0.22) 0%, transparent 70%);
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  filter: blur(22px);
+  animation: auroraFloat 5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes auroraFloat {
+  from { transform: translateX(-50%) scale(0.95); opacity: 0.7; }
+  to { transform: translateX(-50%) scale(1.12); opacity: 1; }
+}
+
+.loader-card {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  max-width: 330px;
+  max-width: 350px;
+  padding: 28px 22px 24px;
+  border-radius: 28px;
+  background: rgba(8, 22, 19, 0.72);
+  border: 1px solid rgba(244, 201, 122, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
-.loader-emblem {
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  background: rgba(107, 185, 232, 0.14);
-  border: 2px solid rgba(244, 201, 122, 0.45);
+.loader-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--warm-gold);
+  background: rgba(244, 201, 122, 0.12);
+  border: 1px solid rgba(244, 201, 122, 0.3);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+/* Animated SVG Snow-Globe Progress Ring */
+.loader-globe {
+  position: relative;
+  width: 106px;
+  height: 106px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 42px;
-  box-shadow: 0 0 32px rgba(107, 185, 232, 0.35);
-  animation: loaderGiftPulse 1.4s ease-in-out infinite;
+  margin: 2px 0;
+}
+
+.loader-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.loader-ring-bg {
+  fill: rgba(107, 185, 232, 0.08);
+  stroke: rgba(234, 244, 244, 0.14);
+  stroke-width: 5;
+}
+
+.loader-ring-fill {
+  fill: none;
+  stroke: url(#loaderGrad);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-dasharray: 289;
+  stroke-dashoffset: 289;
+  transition: stroke-dashoffset 0.28s ease;
+}
+
+.loader-emblem {
+  font-size: 44px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  animation: loaderGiftPulse 1.5s ease-in-out infinite;
+}
+
+.loader-globe.complete .loader-emblem {
+  animation: loaderReadyPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @keyframes loaderGiftPulse {
-  0%, 100% { transform: scale(1) rotate(-4deg); }
-  50% { transform: scale(1.1) rotate(4deg); }
+  0%, 100% { transform: scale(1) rotate(-5deg); }
+  50% { transform: scale(1.09) rotate(5deg); }
+}
+
+@keyframes loaderReadyPop {
+  0% { transform: scale(0.75); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
 }
 
 .loader-title {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 25px;
   color: var(--soft-cream);
-  line-height: 1.15;
+  line-height: 1.12;
 }
 
-.loader-status {
-  font-family: var(--font-playful);
-  font-size: 13px;
-  color: var(--icy-blue);
-  min-height: 20px;
+.loader-subtitle {
+  font-size: 12px;
+  color: rgba(234, 244, 244, 0.72);
+  margin-top: -6px;
+}
+
+/* Shimmer Progress Bar */
+.loader-progress-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
 }
 
 .loader-bar-track {
   width: 100%;
-  height: 12px;
+  height: 11px;
   border-radius: 999px;
-  background: rgba(234, 244, 244, 0.12);
-  border: 1px solid rgba(234, 244, 244, 0.2);
+  background: rgba(234, 244, 244, 0.1);
+  border: 1px solid rgba(234, 244, 244, 0.18);
   overflow: hidden;
   padding: 2px;
 }
 
 .loader-bar-fill {
+  position: relative;
   width: 0%;
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--sky-blue), var(--warm-gold));
-  transition: width 0.25s ease;
+  transition: width 0.28s ease;
+  overflow: hidden;
+}
+
+.loader-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: barShimmer 1.3s linear infinite;
+}
+
+@keyframes barShimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.loader-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  gap: 8px;
+}
+
+.loader-status {
+  font-family: var(--font-playful);
+  color: var(--icy-blue);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .loader-percent {
-  font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--warm-gold);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
 }
 
+/* Real Background Task Checklist Pills */
+.loader-tasks {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.task-chip {
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(234, 244, 244, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(234, 244, 244, 0.55);
+  transition: all 0.28s ease;
+}
+
+.task-chip.done {
+  border-color: rgba(114, 239, 178, 0.45);
+  background: rgba(114, 239, 178, 0.14);
+  color: #c8ffe4;
+}
+
+/* Open Gift CTA */
 .loader-enter-btn {
-  margin-top: 6px;
+  margin-top: 4px;
   width: 100%;
   padding: 15px 20px;
   border: none;
@@ -108,10 +252,10 @@ body.is-loading {
   font-family: var(--font-playful);
   font-size: 16px;
   font-weight: 700;
-  box-shadow: 0 10px 28px rgba(244, 201, 122, 0.45);
+  box-shadow: 0 12px 30px rgba(244, 201, 122, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.55);
   cursor: pointer;
   opacity: 0;
-  transform: translateY(12px) scale(0.95);
+  transform: translateY(10px) scale(0.95);
   pointer-events: none;
   transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -120,7 +264,7 @@ body.is-loading {
   opacity: 1;
   transform: translateY(0) scale(1);
   pointer-events: auto;
-  animation: btnHeartbeat 1.8s ease-in-out infinite 0.5s;
+  animation: btnHeartbeat 1.8s ease-in-out infinite 0.45s;
 }
 
 .loader-enter-btn:active {
@@ -140,7 +284,7 @@ body.is-loading {
 
 @keyframes btnHeartbeat {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.04); }
+  50% { transform: scale(1.035); }
 }
 
 /* ==========================================
