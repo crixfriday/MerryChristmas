@@ -1,5 +1,4 @@
 (function () {
-  const ch1Scene = document.getElementById('ch-1');
   const ch1Stage = document.querySelector('.ch1-stage');
   const fxLayer = document.getElementById('ch1-fx-layer');
   const villageBg = document.getElementById('village-bg-img');
@@ -102,7 +101,7 @@
     startWalkDust();
     window.STH.audio.play('steps');
     later(() => {
-      sthBox.style.left = 'calc(100% - 205px)';
+      sthBox.style.left = 'calc(100% - 200px)';
     }, 40);
 
     later(() => {
@@ -185,19 +184,20 @@
     }, 240);
   });
 
-  window.STH.app.onExperienceStart(() => {
-    const ch1Observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !autoPlayed) {
-            autoPlayed = true;
-            later(() => triggerBonk('tree'), 650);
-          }
-        });
-      },
-      { threshold: 0.55 }
-    );
-    ch1Observer.observe(ch1Scene);
+  // Trigger first bonk cleanly when entering Chapter 1!
+  window.STH.app.onSceneEnter('ch-1', () => {
+    if (!autoPlayed) {
+      autoPlayed = true;
+      later(() => triggerBonk('tree'), 550);
+    }
+  });
+
+  // Stop timers if user leaves Chapter 1 mid-bonk
+  window.STH.app.onSceneLeave('ch-1', () => {
+    clearTimers();
+    busy = false;
+    sthBox.classList.remove('walking', 'is-tripping', 'is-bonked', 'is-shy', 'looking', 'anticipation');
+    sthBox.style.left = '16px';
   });
 
   ch1Banana.addEventListener('click', () => {
