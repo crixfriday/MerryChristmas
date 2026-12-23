@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/theme.css" />
-  <link rel="stylesheet" href="css/intro.css" />
+  <link rel="stylesheet" href="css/theme.css?v=2" />
+  <link rel="stylesheet" href="css/intro.css?v=2" />
 </head>
 <body>
 
@@ -69,12 +69,12 @@
          CHAPTER 0 — THE CINEMATIC INTRODUCTION
          ========================================== -->
     <section id="ch-0" class="scene intro-scene" data-chapter="CH 0 · INTRO">
-      <!-- Optional 3D Forest Photo Layer (auto-shows if assets/forest.jpg is uploaded) -->
-      <div class="forest-photo-layer"></div>
+      <!-- Real 3D Forest Photo -->
+      <img id="forest-bg-img" class="forest-bg-img" src="assets/forest.jpg?v=2" alt="Snowy Christmas forest" />
 
-      <!-- Moonlight & Distant Village Glow -->
+      <!-- Moonlight & Bottom Gradient Scrim -->
       <div class="moon-rays"></div>
-      <div class="distant-village"></div>
+      <div class="intro-scrim"></div>
 
       <!-- Interactive Christmas Fairy Lights -->
       <div id="fairy-lights" class="fairy-lights" role="button" tabindex="0" aria-label="Tap Christmas lights">
@@ -87,9 +87,8 @@
         <span class="bulb b7"></span>
       </div>
 
-      <!-- Snowy Forest Pine Trees -->
-      <div class="pine-layer-back"></div>
-      <button id="left-tree" class="pine-tree pine-left" aria-label="Tap tree">
+      <!-- Left Tree Hitbox (also fallback CSS trees if photo hasn't loaded) -->
+      <button id="left-tree" class="pine-tree pine-left" aria-label="Tap left tree">
         <div class="tree-tier t1"></div>
         <div class="tree-tier t2"></div>
         <div class="tree-tier t3"></div>
@@ -102,37 +101,24 @@
         <div class="tree-trunk"></div>
       </div>
 
-      <!-- Snowy Ground Path -->
+      <!-- Fallback Snow Ground (auto-hidden when forest.jpg loads) -->
       <div class="snow-ground"></div>
 
       <!-- STH Peeking from Left Tree -->
       <div id="sth-peeker" class="sth-peeker">
-        <img
-          src="assets/sth-peek.png"
-          alt="STH peeking"
-          class="sth-real-img"
-          onload="this.style.opacity='1'; this.nextElementSibling.style.opacity='0';"
-          onerror="this.style.display='none';"
-        />
-        <!-- Built-in Cute STH Fallback (works before images are uploaded) -->
+        <img id="sth-peek-img" src="assets/sth-peek.png?v=2" alt="STH peeking" class="sth-real-img" />
         <div class="sth-fallback-card">
           <div class="sth-mini-avatar">🐵</div>
           <div class="sth-wave-hand">👋</div>
         </div>
       </div>
 
-      <!-- Wrapped Gift Box sitting on the snow -->
+      <!-- Wrapped Gift Box on the Snow Path -->
       <div id="gift-box" class="gift-box" aria-hidden="true">🎁</div>
 
       <!-- STH Sprinting with Stolen Gift -->
       <div id="sth-runner" class="sth-runner">
-        <img
-          src="assets/sth-run.png"
-          alt="STH running with gift"
-          class="sth-real-img"
-          onload="this.style.opacity='1'; this.nextElementSibling.style.opacity='0';"
-          onerror="this.style.display='none';"
-        />
+        <img id="sth-run-img" src="assets/sth-run.png?v=2" alt="STH running with gift" class="sth-real-img" />
         <div class="sth-fallback-card runner-fallback">
           <div class="sth-mini-avatar">🐵</div>
           <div class="stolen-gift-icon">🎁</div>
@@ -235,8 +221,8 @@
   </main>
 
   <!-- Scripts in Exact Load Order -->
-  <script src="js/audio.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/intro.js"></script>
+  <script src="js/audio.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+  <script src="js/intro.js?v=2"></script>
 </body>
 </html>
