@@ -1,16 +1,15 @@
 /* ==========================================
-   CHAPTER 2 — 3D PREMIUM LUXURY HAIR STUDIO (v11)
+   CHAPTER 2 — 3D PREMIUM LUXURY HAIR STUDIO
    ========================================== */
 .salon-scene {
   background: radial-gradient(circle at 50% 18%, #47362a 0%, #241a14 56%, #140e0b 100%);
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 8px;
-  padding: calc(82px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom));
+  padding: calc(70px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));
 }
 
-/* Compact Header Safely Below Floating Top HUD */
 .ch2-header {
   position: relative;
   z-index: 15;
@@ -22,15 +21,14 @@
   justify-content: space-between;
   gap: 8px;
   padding: 2px 4px;
+  flex-shrink: 0;
 }
 
-.ch2-title-wrap {
-  text-align: left;
-}
+.ch2-title-wrap { text-align: left; }
 
 .ch2-title {
   font-family: var(--font-display);
-  font-size: clamp(20px, 5.4vw, 24px);
+  font-size: clamp(19px, 5.2vw, 24px);
   line-height: 1.1;
   color: var(--soft-cream);
 }
@@ -61,15 +59,14 @@
   font-size: 13px;
 }
 
-/* ==========================================
-   BIGGER 3D WEBGL VIEWPORT
-   ========================================== */
+/* Flexible 3D Viewport (Auto-sizes cleanly on every iPhone screen!) */
 .ch2-3d-wrap {
   position: relative;
   z-index: 16;
   width: 100%;
   max-width: 420px;
-  height: clamp(345px, 50dvh, 455px);
+  flex: 1;
+  min-height: 235px;
   margin: 0 auto;
   border-radius: 22px;
   overflow: hidden;
@@ -88,9 +85,7 @@
   cursor: grab;
 }
 
-#ch2-canvas-mount:active {
-  cursor: grabbing;
-}
+#ch2-canvas-mount:active { cursor: grabbing; }
 
 #ch2-canvas-mount canvas {
   width: 100% !important;
@@ -98,7 +93,6 @@
   display: block;
 }
 
-/* Camera Angle Presets */
 .cam-bar {
   position: absolute;
   top: 10px;
@@ -143,25 +137,25 @@
   white-space: nowrap;
 }
 
-/* Dialogue Bar OUTSIDE the 3D Box (Never Covers Hair!) */
 .ch2-speech-bar {
   position: relative;
   z-index: 18;
   width: 100%;
   max-width: 420px;
   margin: 0 auto;
-  min-height: 34px;
+  min-height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 14px;
-  border-radius: 14px;
+  padding: 5px 12px;
+  border-radius: 13px;
   background: rgba(255, 248, 235, 0.13);
   border: 1px solid rgba(244, 201, 122, 0.3);
   color: var(--soft-cream);
   font-family: var(--font-playful);
-  font-size: 12px;
+  font-size: 11.5px;
   text-align: center;
+  flex-shrink: 0;
   transition: transform 0.18s ease, background 0.2s ease;
 }
 
@@ -170,7 +164,6 @@
   background: rgba(244, 201, 122, 0.24);
 }
 
-/* Camera Flash Overlay */
 .salon-flash {
   position: absolute;
   inset: 0;
@@ -180,16 +173,13 @@
   pointer-events: none;
 }
 
-.salon-flash.boom {
-  animation: cameraFlashPop 0.42s ease-out;
-}
+.salon-flash.boom { animation: cameraFlashPop 0.42s ease-out; }
 
 @keyframes cameraFlashPop {
   0% { opacity: 0.95; }
   100% { opacity: 0; }
 }
 
-/* Hidden Banana #3 */
 .ch2-banana {
   position: absolute;
   top: 10px;
@@ -211,9 +201,6 @@
   pointer-events: none;
 }
 
-/* ==========================================
-   SALON CUSTOMIZER DOCK
-   ========================================== */
 .salon-dock {
   position: relative;
   z-index: 20;
@@ -223,9 +210,10 @@
   background: rgba(24, 17, 13, 0.88);
   border: 1px solid rgba(244, 201, 122, 0.3);
   border-radius: 20px;
-  padding: 10px;
+  padding: 9px;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  flex-shrink: 0;
 }
 
 .salon-tabs {
@@ -269,8 +257,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 8px 3px;
+  gap: 2px;
+  padding: 7px 3px;
   border-radius: 12px;
   border: 1px solid rgba(255, 248, 235, 0.16);
   background: rgba(255, 255, 255, 0.06);
@@ -281,7 +269,7 @@
   transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
-.opt-btn span:first-child { font-size: 18px; }
+.opt-btn span:first-child { font-size: 17px; }
 
 .opt-btn.active {
   border-color: var(--sky-blue);
@@ -295,7 +283,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 7px 2px;
+  padding: 6px 2px;
   border-radius: 12px;
   border: 1px solid rgba(255, 248, 235, 0.16);
   background: rgba(255, 255, 255, 0.05);
@@ -306,8 +294,8 @@
 }
 
 .swatch-dot {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.8);
 }
@@ -337,7 +325,7 @@
 }
 
 .mini-pill-btn {
-  padding: 7px 4px;
+  padding: 6px 4px;
   border-radius: 10px;
   border: 1px solid rgba(255, 248, 235, 0.16);
   background: rgba(255, 255, 255, 0.06);
@@ -356,17 +344,17 @@
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
-  margin-top: 9px;
+  margin-top: 8px;
 }
 
 .salon-done-btn {
-  padding: 12px 16px;
+  padding: 11px 14px;
   border: none;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--warm-gold) 0%, #e6a340 100%);
   color: #1c1206;
   font-family: var(--font-playful);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   box-shadow: 0 8px 20px rgba(244, 201, 122, 0.35);
   cursor: pointer;
@@ -375,7 +363,7 @@
 .salon-done-btn:active { transform: scale(0.95); }
 
 .ch2-next-btn {
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: 999px;
   border: 1px solid rgba(244, 201, 122, 0.35);
   background: rgba(244, 201, 122, 0.16);
@@ -385,9 +373,6 @@
   cursor: pointer;
 }
 
-/* ==========================================
-   DONE! CUSTOM 3D POSE SHOWCASE MODE
-   ========================================== */
 .salon-pose-panel { display: none; }
 .salon-dock.pose-mode .salon-edit-panel { display: none; }
 .salon-dock.pose-mode .salon-pose-panel { display: block; }
@@ -397,14 +382,14 @@
   font-family: var(--font-playful);
   font-size: 12px;
   color: var(--warm-gold);
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 }
 
 .pose-actions-row {
   display: grid;
   grid-template-columns: 1fr 1fr auto;
   gap: 7px;
-  margin-top: 9px;
+  margin-top: 8px;
 }
 
 .snap-btn {
@@ -430,7 +415,6 @@
   cursor: pointer;
 }
 
-/* Polaroid Snapshot Modal */
 .polaroid-modal {
   position: fixed;
   inset: 0;
