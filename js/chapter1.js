@@ -85,8 +85,6 @@
     speech.classList.remove('show');
   }
 
-  // 4-Pose Cartoon Animation:
-  // 1) Confident Walk -> 2) Mid-Air Trip -> 3) Dizzy Sit -> 4) Shy Glasses Fix & Look Around
   function triggerBonk(enemyKey) {
     if (busy) return;
     busy = true;
@@ -95,9 +93,7 @@
     const enemy = ENEMIES[enemyKey] || ENEMIES.tree;
     targetDisplay.textContent = enemy.emoji;
 
-    // Pose 1: Confident Walk toward object
     hideSpeech();
-    ch1Scene.classList.remove('impact-zoom');
     sthBox.classList.remove('is-tripping', 'is-bonked', 'is-shy', 'looking', 'anticipation', 'poked');
     sthBox.style.left = '14px';
     void sthBox.offsetWidth;
@@ -109,18 +105,15 @@
       sthBox.style.left = 'calc(100% - 205px)';
     }, 40);
 
-    // Slight anticipation right before impact
     later(() => {
       stopWalkDust();
       sthBox.classList.remove('walking');
       sthBox.classList.add('anticipation');
     }, 700);
 
-    // Pose 2: BONK! Mid-Air Trip + Camera Zoom + Impact Stars
     later(() => {
       sthBox.classList.remove('anticipation');
       sthBox.classList.add('is-tripping');
-      ch1Scene.classList.add('impact-zoom');
       targetDisplay.classList.add('hit');
       bonkBurst.classList.add('pop');
 
@@ -134,17 +127,15 @@
 
       window.STH.audio.play('bonk');
       window.STH.audio.play('fall');
-      window.STH.app.shakeScreen();
+      window.STH.app.shakeScreen(ch1Stage);
 
       bonkTotal += 1;
       bonkCountEl.textContent = bonkTotal;
     }, 820);
 
-    // Pose 3: Land Dizzy on the Snow with Stars
     later(() => {
       sthBox.classList.remove('is-tripping');
       sthBox.classList.add('is-bonked');
-      ch1Scene.classList.remove('impact-zoom');
       bonkBurst.classList.remove('pop');
       targetDisplay.classList.remove('hit');
 
@@ -153,7 +144,6 @@
       window.STH.app.spawnDust(fxLayer, mRect.left - sRect.left + 60, mRect.bottom - sRect.top - 16, 4);
     }, 1280);
 
-    // Pose 4: Stand Up, Fix Glasses Shyly & Look Around + Sweat Drop
     later(() => {
       sthBox.classList.remove('is-bonked');
       sthBox.classList.add('is-shy', 'looking');
@@ -161,7 +151,6 @@
       showSpeech(enemy.quote);
     }, 2350);
 
-    // Walk back pretending nothing happened
     later(() => {
       sthBox.classList.remove('is-shy', 'looking');
       sthBox.classList.add('walking');
