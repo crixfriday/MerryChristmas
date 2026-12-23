@@ -10,8 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/theme.css?v=2" />
-  <link rel="stylesheet" href="css/intro.css?v=2" />
+  <link rel="stylesheet" href="css/theme.css?v=3" />
+  <link rel="stylesheet" href="css/intro.css?v=3" />
+  <link rel="stylesheet" href="css/chapter1.css?v=3" />
 </head>
 <body>
 
@@ -69,14 +70,10 @@
          CHAPTER 0 — THE CINEMATIC INTRODUCTION
          ========================================== -->
     <section id="ch-0" class="scene intro-scene" data-chapter="CH 0 · INTRO">
-      <!-- Real 3D Forest Photo -->
-      <img id="forest-bg-img" class="forest-bg-img" src="assets/forest.jpg?v=2" alt="Snowy Christmas forest" />
-
-      <!-- Moonlight & Bottom Gradient Scrim -->
+      <img id="forest-bg-img" class="forest-bg-img" src="assets/forest.jpg?v=3" alt="Snowy Christmas forest" />
       <div class="moon-rays"></div>
       <div class="intro-scrim"></div>
 
-      <!-- Interactive Christmas Fairy Lights -->
       <div id="fairy-lights" class="fairy-lights" role="button" tabindex="0" aria-label="Tap Christmas lights">
         <span class="bulb b1"></span>
         <span class="bulb b2"></span>
@@ -87,7 +84,6 @@
         <span class="bulb b7"></span>
       </div>
 
-      <!-- Left Tree Hitbox (also fallback CSS trees if photo hasn't loaded) -->
       <button id="left-tree" class="pine-tree pine-left" aria-label="Tap left tree">
         <div class="tree-tier t1"></div>
         <div class="tree-tier t2"></div>
@@ -101,36 +97,30 @@
         <div class="tree-trunk"></div>
       </div>
 
-      <!-- Fallback Snow Ground (auto-hidden when forest.jpg loads) -->
       <div class="snow-ground"></div>
 
-      <!-- STH Peeking from Left Tree -->
       <div id="sth-peeker" class="sth-peeker">
-        <img id="sth-peek-img" src="assets/sth-peek.png?v=2" alt="STH peeking" class="sth-real-img" />
+        <img id="sth-peek-img" src="assets/sth-peek.png?v=3" alt="STH peeking" class="sth-real-img" />
         <div class="sth-fallback-card">
           <div class="sth-mini-avatar">🐵</div>
           <div class="sth-wave-hand">👋</div>
         </div>
       </div>
 
-      <!-- Wrapped Gift Box on the Snow Path -->
       <div id="gift-box" class="gift-box" aria-hidden="true">🎁</div>
 
-      <!-- STH Sprinting with Stolen Gift -->
       <div id="sth-runner" class="sth-runner">
-        <img id="sth-run-img" src="assets/sth-run.png?v=2" alt="STH running with gift" class="sth-real-img" />
+        <img id="sth-run-img" src="assets/sth-run.png?v=3" alt="STH running with gift" class="sth-real-img" />
         <div class="sth-fallback-card runner-fallback">
           <div class="sth-mini-avatar">🐵</div>
           <div class="stolen-gift-icon">🎁</div>
         </div>
       </div>
 
-      <!-- Hidden Collectible Banana #1 -->
       <button id="intro-banana" class="hidden-banana" data-banana="intro" aria-label="Collect hidden banana">
         🍌
       </button>
 
-      <!-- Story Text & CTA -->
       <div class="intro-content">
         <p id="sound-whisper" class="sound-whisper">Tap 🔇 top-right for sound</p>
         <p id="intro-title-1" class="intro-line-1">WAIT… IS THAT YOU?</p>
@@ -146,22 +136,64 @@
         </div>
       </div>
 
-      <!-- Initial Dark Curtain -->
       <div id="intro-dark" class="intro-dark"></div>
     </section>
 
     <!-- ==========================================
-         CHAPTERS 1–8 SCAFFOLD (READY TO BUILD)
+         CHAPTER 1 — THE WALKING DISASTER
          ========================================== -->
-    <section id="ch-1" class="scene placeholder-scene" data-chapter="CH 1 · VILLAGE">
-      <div class="placeholder-card">
-        <span class="chapter-tag">CHAPTER 1</span>
-        <h2>The Walking Disaster</h2>
-        <p>STH vs. Stationary Objects + Parkour Mini-Game — coming next!</p>
-        <p class="myanmar-sample myanmar">စမ်းသပ်စာသား — ချမလား? 🐵</p>
+    <section id="ch-1" class="scene village-scene" data-chapter="CH 1 · VILLAGE">
+      <img id="village-bg-img" class="village-bg-img" src="assets/village.jpg?v=3" alt="Snowy Christmas village" />
+      <div class="ch1-scrim"></div>
+
+      <div class="ch1-header">
+        <span class="ch1-kicker">CHAPTER 1 · CHRISTMAS VILLAGE</span>
+        <h2 class="ch1-title">The Walking Disaster</h2>
+        <p class="ch1-subtitle">“Scientists still don’t understand how she manages to walk.”</p>
+        <div class="ch1-enemy-banner">STH HAS DISCOVERED A NEW ENEMY: STATIONARY OBJECTS.</div>
+      </div>
+
+      <!-- Interactive Village Street -->
+      <div class="ch1-stage">
+        <div class="bonk-score-pill">💥 BONKS TODAY: <span id="bonk-count">0</span></div>
+
+        <!-- Hidden Banana #2 -->
+        <button id="ch1-banana" class="ch1-banana" aria-label="Collect hidden banana">🍌</button>
+
+        <!-- STH Walking & Bonking -->
+        <div id="ch1-sth" class="ch1-sth" role="button" tabindex="0" aria-label="Tap STH">
+          <div id="ch1-speech" class="ch1-speech">Nobody saw that.</div>
+          <img id="ch1-walk-img" class="ch1-sth-img img-walk" src="assets/sth-walk.png?v=3" alt="STH walking confidently" />
+          <img id="ch1-bonk-img" class="ch1-sth-img img-bonk" src="assets/sth-bonk.png?v=3" alt="STH dizzy after bonk" />
+          <div class="sth-fallback-emoji">🐵</div>
+        </div>
+
+        <!-- Comic BONK Popup -->
+        <div id="bonk-burst" class="bonk-burst">BONK! 💥</div>
+
+        <!-- Stationary Object Target -->
+        <button id="ch1-target-display" class="ch1-target-display" aria-label="Stationary object">🎄</button>
+      </div>
+
+      <!-- Tap Objects + Parkour Game Button -->
+      <div class="ch1-controls">
+        <p class="ch1-hint">Tap an enemy to make STH walk right into it 👇</p>
+        <div class="enemy-buttons">
+          <button class="enemy-btn" data-enemy="tree"><span>🎄</span><span>Tree</span></button>
+          <button class="enemy-btn" data-enemy="lamp"><span>🏮</span><span>Lamp</span></button>
+          <button class="enemy-btn" data-enemy="snowman"><span>☃️</span><span>Snowman</span></button>
+          <button class="enemy-btn" data-enemy="gifts"><span>🎁</span><span>Gifts</span></button>
+        </div>
+        <div class="ch1-action-row">
+          <button id="parkour-open-btn" class="parkour-open-btn">🏃‍♀️ PLAY STH PARKOUR</button>
+          <button id="to-ch2-btn" class="next-ch-btn">Ch 2 ↓</button>
+        </div>
       </div>
     </section>
 
+    <!-- ==========================================
+         CHAPTERS 2–8 SCAFFOLD (READY TO BUILD)
+         ========================================== -->
     <section id="ch-2" class="scene placeholder-scene" data-chapter="CH 2 · SALON">
       <div class="placeholder-card">
         <span class="chapter-tag">CHAPTER 2</span>
@@ -220,9 +252,33 @@
 
   </main>
 
+  <!-- STH Parkour Fail Mini-Game Modal -->
+  <div id="parkour-modal" class="parkour-modal" role="dialog" aria-modal="true" aria-label="STH Parkour Mini-Game">
+    <div class="parkour-card">
+      <div class="parkour-top">
+        <h3>🏃‍♀️ STH PARKOUR FAIL</h3>
+        <button id="parkour-close-btn" class="parkour-close" aria-label="Close">✕</button>
+      </div>
+      <div class="parkour-stats">
+        <span>SCORE: <strong id="parkour-score">0</strong></span>
+        <span>FAILS: <strong id="parkour-fails">0</strong></span>
+      </div>
+      <div id="parkour-arena" class="parkour-arena">
+        <canvas id="parkour-canvas"></canvas>
+        <div id="parkour-overlay" class="parkour-overlay">
+          <div id="parkour-overlay-title" class="parkour-overlay-title">STH PARKOUR CHALLENGE</div>
+          <p id="parkour-overlay-sub" class="parkour-overlay-sub">Tap anywhere to jump over stationary objects.</p>
+          <button id="parkour-start-btn" class="parkour-start-btn">START PARKOUR 🏃‍♀️</button>
+        </div>
+      </div>
+      <p class="parkour-tip">Tip: Double-tap for a panic double-jump!</p>
+    </div>
+  </div>
+
   <!-- Scripts in Exact Load Order -->
-  <script src="js/audio.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
-  <script src="js/intro.js?v=2"></script>
+  <script src="js/audio.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
+  <script src="js/intro.js?v=3"></script>
+  <script src="js/chapter1.js?v=3"></script>
 </body>
 </html>
