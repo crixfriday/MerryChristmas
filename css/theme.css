@@ -23,13 +23,18 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Full-Screen Native App Viewport (Zero Page Scroll, Zero Peeking Chapters!) */
 html, body {
+  position: fixed;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  height: 100dvh;
   background: var(--forest-deep);
   color: var(--snow-white);
   font-family: var(--font-body);
-  overflow-x: clip;
-  scroll-behavior: smooth;
+  overflow: hidden;
+  overscroll-behavior: none;
   touch-action: manipulation;
 }
 
@@ -37,17 +42,38 @@ button {
   touch-action: manipulation;
 }
 
-/* Lock scroll ONLY on Loader or before clicking Catch button in Ch 0.
-   Never lock body height for modals so Safari NEVER jumps back to Ch 0! */
-body.is-loading,
-body.intro-locked {
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-
 .myanmar {
   font-family: var(--font-myanmar);
   line-height: 1.7;
+}
+
+/* App Stage stays hidden while Preloader processes everything */
+#app-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.45s ease;
+}
+
+#app-stage.stage-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Single-Scene Full-Screen Architecture */
+.scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.scene:not(.active) {
+  display: none !important;
 }
 
 /* Global Snow Canvas */
@@ -60,22 +86,22 @@ body.intro-locked {
   z-index: 40;
 }
 
-/* Snow-Wipe Transition */
+/* Snow-Wipe Scene Transition */
 .snow-wipe {
   position: fixed;
   inset: 0;
   z-index: 90;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at center, #ffffff 0%, #eaf4f4 45%, #6bb9e8 100%);
-  transition: opacity 0.45s ease;
+  background: radial-gradient(circle at center, #ffffff 0%, #eaf4f4 48%, #6bb9e8 100%);
+  transition: opacity 0.36s ease;
 }
 
 .snow-wipe.active {
   opacity: 1;
 }
 
-/* Safe Local Shake Utility (never jumps page scroll) */
+/* Safe Local Shake Utility */
 @keyframes camShake {
   0%, 100% { transform: translate3d(0, 0, 0); }
   20% { transform: translate3d(-6px, 4px, 0); }
@@ -100,12 +126,18 @@ body.intro-locked {
   align-items: center;
   padding: calc(12px + env(safe-area-inset-top)) 14px 10px;
   pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+body.is-loading .hud {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .hud-left, .hud-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   pointer-events: auto;
 }
 
@@ -114,7 +146,7 @@ body.intro-locked {
   align-items: center;
   gap: 6px;
   border: 1px solid rgba(234, 244, 244, 0.22);
-  background: rgba(11, 29, 24, 0.68);
+  background: rgba(11, 29, 24, 0.7);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: var(--snow-white);
@@ -123,7 +155,7 @@ body.intro-locked {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.2s ease;
+  transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
 }
 
 .hud-pill { padding: 8px 12px; }
@@ -133,6 +165,15 @@ body.intro-locked {
   height: 36px;
   justify-content: center;
   font-size: 15px;
+}
+
+.hud-back-btn {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.hud-back-btn.hidden {
+  display: none;
 }
 
 .hud-pill:active, .hud-icon-btn:active { transform: scale(0.92); }
@@ -147,7 +188,7 @@ body.intro-locked {
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.58);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
@@ -165,9 +206,9 @@ body.intro-locked {
   bottom: 0;
   z-index: 80;
   background: #0e241d;
-  border-top: 1px solid rgba(244, 201, 122, 0.25);
+  border-top: 1px solid rgba(244, 201, 122, 0.28);
   border-radius: 24px 24px 0 0;
-  padding: 12px 18px calc(22px + env(safe-area-inset-bottom));
+  padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
   transform: translateY(105%);
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   max-height: 75dvh;
@@ -211,17 +252,14 @@ body.intro-locked {
   cursor: pointer;
 }
 
-.drawer-list button:active {
-  background: rgba(107, 185, 232, 0.2);
+.drawer-list button.current {
+  border-color: var(--warm-gold);
+  background: rgba(244, 201, 122, 0.18);
+  color: var(--soft-cream);
 }
 
-/* Base Scene Section */
-.scene {
-  position: relative;
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow: hidden;
+.drawer-list button:active {
+  background: rgba(107, 185, 232, 0.22);
 }
 
 /* Placeholders for Chapters 3-8 */
@@ -230,19 +268,19 @@ body.intro-locked {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: linear-gradient(180deg, #0b1e19 0%, #173d31 100%);
-  border-top: 1px solid rgba(234, 244, 244, 0.08);
+  background: radial-gradient(circle at 50% 30%, #194538 0%, #0a1b16 70%, #050d0b 100%);
 }
 
 .placeholder-card {
   max-width: 360px;
   width: 100%;
   text-align: center;
-  padding: 28px 22px;
-  border-radius: 22px;
-  background: rgba(7, 19, 17, 0.65);
-  border: 1px solid rgba(244, 201, 122, 0.25);
-  backdrop-filter: blur(8px);
+  padding: 30px 22px;
+  border-radius: 24px;
+  background: rgba(7, 19, 17, 0.72);
+  border: 1px solid rgba(244, 201, 122, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .chapter-tag {
@@ -263,9 +301,34 @@ body.intro-locked {
 
 .placeholder-card p {
   font-size: 14px;
-  color: rgba(234, 244, 244, 0.8);
+  color: rgba(234, 244, 244, 0.82);
   line-height: 1.5;
 }
+
+.placeholder-nav {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.nav-pill-btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(234, 244, 244, 0.28);
+  background: rgba(107, 185, 232, 0.22);
+  color: var(--snow-white);
+  font-family: var(--font-playful);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-pill-btn.secondary {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.nav-pill-btn:active { transform: scale(0.94); }
 
 body.reduced-motion *,
 body.reduced-motion *::before,
