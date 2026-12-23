@@ -91,13 +91,11 @@
   function playIntroSequence() {
     resetIntro();
 
-    // Beat 1: Dark curtain opens into snowy forest
     schedule(() => {
       darkCurtain.classList.add('clear');
       whisper.classList.add('show');
     }, 250);
 
-    // Beat 2: STH peeks from left tree & waves excitedly
     schedule(() => {
       peeker.classList.add('show');
       window.STH.audio.play('peek');
@@ -107,19 +105,16 @@
       peeker.classList.add('wave');
     }, 1650);
 
-    // Beat 3: STH ducks back + First line
     schedule(() => {
       peeker.classList.remove('show', 'wave');
       line1.classList.add('show');
       whisper.classList.remove('show');
     }, 2750);
 
-    // Beat 4: Second line appears
     schedule(() => {
       line2.classList.add('show');
     }, 3750);
 
-    // Beat 5: STH steals gift & sprints with snow puffs!
     schedule(() => {
       const gRect = giftBox.getBoundingClientRect();
       const sRect = introScene.getBoundingClientRect();
@@ -136,18 +131,18 @@
       startRunDustTrail();
     }, 4600);
 
-    // Beat 6: Big CTA Button appears
     schedule(() => {
       actions.classList.add('show');
       sequenceFinished = true;
     }, 5650);
   }
 
-  // CTA: Catch That Little Idiot -> Chase into Chapter 1
+  // CTA unlocks scrolling & chases STH into Chapter 1!
   catchBtn.addEventListener('click', () => {
     window.STH.audio.unlock();
     window.STH.app.updateAudioIcon();
     window.STH.audio.play('steps');
+    window.STH.app.unlockIntroScroll();
 
     introScene.classList.add('chasing');
     setTimeout(() => {
@@ -156,20 +151,18 @@
     }, 650);
   });
 
-  // Replay Intro
   replayBtn.addEventListener('click', () => {
     window.STH.audio.play('chime');
+    window.STH.app.lockIntroScroll();
     playIntroSequence();
   });
 
-  // Tap Fairy Lights
   fairyLights.addEventListener('click', () => {
     window.STH.audio.play('light');
     fairyLights.classList.add('flash');
     setTimeout(() => fairyLights.classList.remove('flash'), 350);
   });
 
-  // Tap Left Tree after intro for a bonus mini-peek
   leftTree.addEventListener('click', () => {
     if (!sequenceFinished) return;
     window.STH.audio.play('peek');
@@ -177,12 +170,10 @@
     setTimeout(() => peeker.classList.remove('show', 'wave'), 1350);
   });
 
-  // Hidden Banana #1
   introBanana.addEventListener('click', () => {
     window.STH.app.collectBanana('intro', introBanana);
   });
 
-  // Wait until preloader finishes & user taps OPEN CHRISTMAS GIFT!
   window.STH.app.onExperienceStart(() => {
     playIntroSequence();
   });
