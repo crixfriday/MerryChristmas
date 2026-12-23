@@ -1,6 +1,5 @@
 window.STH = window.STH || {};
 
-// Always start fresh at Chapter 0 (stops Safari remembering old scroll spot!)
 if ('scrollRestoration' in history) {
   history.scrollRestoration = 'manual';
 }
@@ -14,21 +13,27 @@ window.STH.app = (function () {
   const startListeners = [];
 
   const PRELOAD_IMAGES = [
-    'assets/forest.jpg?v=6',
-    'assets/sth-peek.png?v=6',
-    'assets/sth-run.png?v=6',
-    'assets/village.jpg?v=6',
-    'assets/sth-walk.png?v=6',
-    'assets/sth-trip.png?v=6',
-    'assets/sth-bonk.png?v=6',
-    'assets/sth-shy.png?v=6'
+    'assets/forest.jpg?v=8',
+    'assets/sth-peek.png?v=8',
+    'assets/sth-run.png?v=8',
+    'assets/village.jpg?v=8',
+    'assets/sth-walk.png?v=8',
+    'assets/sth-trip.png?v=8',
+    'assets/sth-bonk.png?v=8',
+    'assets/sth-shy.png?v=8',
+    'assets/salon.jpg?v=8',
+    'assets/sth-salon-idle.png?v=8',
+    'assets/sth-hair-blow.png?v=8',
+    'assets/sth-hair-cut.png?v=8',
+    'assets/sth-hair-dye.png?v=8',
+    'assets/sth-hair-pose.png?v=8'
   ];
 
   const LOADING_MESSAGES = [
     'Waking STH up (5 more minutes)...',
     'Checking if she is still in the shower...',
     'Hiding stationary objects...',
-    'Building 16-bit Pixel Parkour...',
+    'Booking the luxury hair salon...',
     'Almost ready! 🐵🎄'
   ];
 
@@ -113,7 +118,6 @@ window.STH.app = (function () {
     updateAudioIcon();
     window.STH.audio.play('chime');
 
-    // Guarantee we start at the very top of Chapter 0
     window.scrollTo(0, 0);
     document.body.classList.remove('is-loading');
     document.body.classList.add('intro-locked');
