@@ -15,10 +15,10 @@
   const nextCh2Btn = document.getElementById('to-ch2-btn');
 
   const ENEMIES = {
-    tree: { emoji: '🎄', quote: 'That tree jumped in front of me!' },
-    lamp: { emoji: '🏮', quote: 'Who put a lamp post HERE?!' },
-    snowman: { emoji: '☃️', quote: 'Nobody saw that. Keep walking.' },
-    gifts: { emoji: '🎁', quote: 'I meant to sit down anyway.' }
+    tree: { prop: 'propTree', quote: 'That tree jumped in front of me!' },
+    lamp: { prop: 'propLamp', quote: 'Who put a lamp post HERE?!' },
+    snowman: { prop: 'propSnowman', quote: 'Nobody saw that. Keep walking.' },
+    gifts: { prop: 'propGift', quote: 'I meant to sit down anyway.' }
   };
 
   let bonkTotal = 0;
@@ -29,13 +29,8 @@
 
   function bindImage(imgEl, onReady) {
     if (!imgEl) return;
-    if (imgEl.complete && imgEl.naturalWidth > 0) {
-      onReady();
-    } else {
-      imgEl.addEventListener('load', () => {
-        if (imgEl.naturalWidth > 0) onReady();
-      });
-    }
+    if (imgEl.complete && imgEl.naturalWidth > 0) onReady();
+    else imgEl.addEventListener('load', () => { if (imgEl.naturalWidth > 0) onReady(); });
   }
 
   bindImage(villageBg, () => villageBg.classList.add('loaded'));
@@ -43,6 +38,12 @@
   bindImage(tripImg, () => sthBox.classList.add('trip-loaded'));
   bindImage(bonkImg, () => sthBox.classList.add('bonk-loaded'));
   bindImage(shyImg, () => sthBox.classList.add('shy-loaded'));
+
+  function setTargetProp(propName) {
+    if (window.STH.icons) {
+      targetDisplay.innerHTML = window.STH.icons.get(propName);
+    }
+  }
 
   function clearTimers() {
     timers.forEach((t) => clearTimeout(t));
@@ -90,7 +91,7 @@
     clearTimers();
 
     const enemy = ENEMIES[enemyKey] || ENEMIES.tree;
-    targetDisplay.textContent = enemy.emoji;
+    setTargetProp(enemy.prop);
 
     hideSpeech();
     sthBox.classList.remove('is-tripping', 'is-bonked', 'is-shy', 'looking', 'anticipation', 'poked');
@@ -184,7 +185,6 @@
     }, 240);
   });
 
-  // Trigger first bonk cleanly when entering Chapter 1!
   window.STH.app.onSceneEnter('ch-1', () => {
     if (!autoPlayed) {
       autoPlayed = true;
@@ -192,7 +192,6 @@
     }
   });
 
-  // Stop timers if user leaves Chapter 1 mid-bonk
   window.STH.app.onSceneLeave('ch-1', () => {
     clearTimers();
     busy = false;
