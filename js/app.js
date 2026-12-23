@@ -1,5 +1,6 @@
 window.STH = window.STH || {};
 
+// Prevent Safari restoring an old mid-page scroll BEFORE the loader
 if ('scrollRestoration' in history) {
   history.scrollRestoration = 'manual';
 }
@@ -10,30 +11,26 @@ window.STH.app = (function () {
   const TOTAL_BANANAS = 8;
   let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let experienceStarted = false;
+  let introUnlocked = false;
   const startListeners = [];
 
+  // Master Asset List (Ch 2 is now live 3D WebGL — fast load!)
   const PRELOAD_IMAGES = [
-    'assets/forest.jpg?v=8',
-    'assets/sth-peek.png?v=8',
-    'assets/sth-run.png?v=8',
-    'assets/village.jpg?v=8',
-    'assets/sth-walk.png?v=8',
-    'assets/sth-trip.png?v=8',
-    'assets/sth-bonk.png?v=8',
-    'assets/sth-shy.png?v=8',
-    'assets/salon.jpg?v=8',
-    'assets/sth-salon-idle.png?v=8',
-    'assets/sth-hair-blow.png?v=8',
-    'assets/sth-hair-cut.png?v=8',
-    'assets/sth-hair-dye.png?v=8',
-    'assets/sth-hair-pose.png?v=8'
+    'assets/forest.jpg?v=9',
+    'assets/sth-peek.png?v=9',
+    'assets/sth-run.png?v=9',
+    'assets/village.jpg?v=9',
+    'assets/sth-walk.png?v=9',
+    'assets/sth-trip.png?v=9',
+    'assets/sth-bonk.png?v=9',
+    'assets/sth-shy.png?v=9'
   ];
 
   const LOADING_MESSAGES = [
     'Waking STH up (5 more minutes)...',
     'Checking if she is still in the shower...',
     'Hiding stationary objects...',
-    'Booking the luxury hair salon...',
+    'Building the 3D Hair Salon Studio...',
     'Almost ready! 🐵🎄'
   ];
 
@@ -105,14 +102,17 @@ window.STH.app = (function () {
   }
 
   function lockIntroScroll() {
+    introUnlocked = false;
     window.scrollTo(0, 0);
     document.body.classList.add('intro-locked');
   }
 
   function unlockIntroScroll() {
+    introUnlocked = true;
     document.body.classList.remove('intro-locked');
   }
 
+  // Only reset to Chapter 0 ONCE when user taps OPEN GIFT on the Loading Screen!
   loaderEnterBtn.addEventListener('click', () => {
     window.STH.audio.unlock();
     updateAudioIcon();
@@ -120,7 +120,9 @@ window.STH.app = (function () {
 
     window.scrollTo(0, 0);
     document.body.classList.remove('is-loading');
-    document.body.classList.add('intro-locked');
+    if (!introUnlocked) {
+      document.body.classList.add('intro-locked');
+    }
     loaderScreen.classList.add('done');
 
     experienceStarted = true;
@@ -185,14 +187,14 @@ window.STH.app = (function () {
   function resizeSnow() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    const count = Math.min(75, Math.floor(window.innerWidth / 6));
+    const count = Math.min(70, Math.floor(window.innerWidth / 6));
     flakes = Array.from({ length: count }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       r: Math.random() * 2.4 + 0.8,
       speedY: Math.random() * 1.1 + 0.4,
       speedX: Math.random() * 0.6 - 0.3,
-      alpha: Math.random() * 0.55 + 0.25
+      alpha: Math.random() * 0.5 + 0.22
     }));
   }
 
@@ -234,7 +236,6 @@ window.STH.app = (function () {
   const bananaCount = document.getElementById('banana-count');
   const bananaPill = document.getElementById('banana-pill');
   const snowWipe = document.getElementById('snow-wipe');
-  const appStage = document.getElementById('app-stage');
 
   function updateAudioIcon() {
     audioBtn.textContent = window.STH.audio.isEnabled() ? '🔊' : '🔇';
@@ -297,10 +298,13 @@ window.STH.app = (function () {
     window.STH.audio.play('banana');
   }
 
-  function shakeScreen() {
-    appStage.classList.remove('shaking');
-    void appStage.offsetWidth;
-    appStage.classList.add('shaking');
+  // Safe local shake — shakes ONLY the given stage element, NEVER the whole page!
+  function shakeScreen(targetEl) {
+    if (!targetEl || reducedMotion) return;
+    targetEl.classList.remove('shaking');
+    void targetEl.offsetWidth;
+    targetEl.classList.add('shaking');
+    setTimeout(() => targetEl.classList.remove('shaking'), 380);
   }
 
   function goToScene(sectionId, withWipe = true) {
@@ -326,7 +330,6 @@ window.STH.app = (function () {
   resizeSnow();
   startSnow();
   runPreloader();
-  window.addEventListener('load', () => window.scrollTo(0, 0));
   window.addEventListener('resize', resizeSnow);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) startSnow();
