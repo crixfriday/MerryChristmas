@@ -10,11 +10,33 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/theme.css?v=3" />
-  <link rel="stylesheet" href="css/intro.css?v=3" />
-  <link rel="stylesheet" href="css/chapter1.css?v=3" />
+  <link rel="stylesheet" href="css/theme.css?v=4" />
+  <link rel="stylesheet" href="css/intro.css?v=4" />
+  <link rel="stylesheet" href="css/chapter1.css?v=4" />
+  <link rel="stylesheet" href="css/loader.css?v=4" />
 </head>
-<body>
+<body class="is-loading">
+
+  <!-- ==========================================
+       PRELOADER / LOADING SCREEN
+       ========================================== -->
+  <div id="loader-screen" class="loader-screen" role="dialog" aria-label="Loading STH Christmas Adventure">
+    <div class="loader-box">
+      <div class="loader-emblem">🐵</div>
+      <h1 class="loader-title">STH — The Christmas Incident</h1>
+      <p id="loader-status" class="loader-status">Waking STH up (5 more minutes)...</p>
+
+      <div class="loader-bar-track">
+        <div id="loader-bar-fill" class="loader-bar-fill"></div>
+      </div>
+      <div id="loader-percent" class="loader-percent">0%</div>
+
+      <button id="loader-enter-btn" class="loader-enter-btn">
+        OPEN CHRISTMAS GIFT 🎁
+      </button>
+      <p id="loader-sound-note" class="loader-sound-note">Sound turns on when you enter 🔊</p>
+    </div>
+  </div>
 
   <!-- Global Falling Snow Canvas -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -70,9 +92,10 @@
          CHAPTER 0 — THE CINEMATIC INTRODUCTION
          ========================================== -->
     <section id="ch-0" class="scene intro-scene" data-chapter="CH 0 · INTRO">
-      <img id="forest-bg-img" class="forest-bg-img" src="assets/forest.jpg?v=3" alt="Snowy Christmas forest" />
+      <img id="forest-bg-img" class="forest-bg-img" src="assets/forest.jpg?v=4" alt="Snowy Christmas forest" />
       <div class="moon-rays"></div>
       <div class="intro-scrim"></div>
+      <div id="intro-fx-layer" class="fx-layer"></div>
 
       <div id="fairy-lights" class="fairy-lights" role="button" tabindex="0" aria-label="Tap Christmas lights">
         <span class="bulb b1"></span>
@@ -100,7 +123,7 @@
       <div class="snow-ground"></div>
 
       <div id="sth-peeker" class="sth-peeker">
-        <img id="sth-peek-img" src="assets/sth-peek.png?v=3" alt="STH peeking" class="sth-real-img" />
+        <img id="sth-peek-img" src="assets/sth-peek.png?v=4" alt="STH peeking" class="sth-real-img" />
         <div class="sth-fallback-card">
           <div class="sth-mini-avatar">🐵</div>
           <div class="sth-wave-hand">👋</div>
@@ -110,7 +133,7 @@
       <div id="gift-box" class="gift-box" aria-hidden="true">🎁</div>
 
       <div id="sth-runner" class="sth-runner">
-        <img id="sth-run-img" src="assets/sth-run.png?v=3" alt="STH running with gift" class="sth-real-img" />
+        <img id="sth-run-img" src="assets/sth-run.png?v=4" alt="STH running with gift" class="sth-real-img" />
         <div class="sth-fallback-card runner-fallback">
           <div class="sth-mini-avatar">🐵</div>
           <div class="stolen-gift-icon">🎁</div>
@@ -122,7 +145,7 @@
       </button>
 
       <div class="intro-content">
-        <p id="sound-whisper" class="sound-whisper">Tap 🔇 top-right for sound</p>
+        <p id="sound-whisper" class="sound-whisper">Tap lights & trees for surprises ✨</p>
         <p id="intro-title-1" class="intro-line-1">WAIT… IS THAT YOU?</p>
         <h1 id="intro-title-2" class="intro-line-2">MONKEY HAS ENTERED THE BUILDING.</h1>
 
@@ -143,7 +166,7 @@
          CHAPTER 1 — THE WALKING DISASTER
          ========================================== -->
     <section id="ch-1" class="scene village-scene" data-chapter="CH 1 · VILLAGE">
-      <img id="village-bg-img" class="village-bg-img" src="assets/village.jpg?v=3" alt="Snowy Christmas village" />
+      <img id="village-bg-img" class="village-bg-img" src="assets/village.jpg?v=4" alt="Snowy Christmas village" />
       <div class="ch1-scrim"></div>
 
       <div class="ch1-header">
@@ -155,6 +178,7 @@
 
       <!-- Interactive Village Street -->
       <div class="ch1-stage">
+        <div id="ch1-fx-layer" class="fx-layer"></div>
         <div class="bonk-score-pill">💥 BONKS TODAY: <span id="bonk-count">0</span></div>
 
         <!-- Hidden Banana #2 -->
@@ -163,8 +187,9 @@
         <!-- STH Walking & Bonking -->
         <div id="ch1-sth" class="ch1-sth" role="button" tabindex="0" aria-label="Tap STH">
           <div id="ch1-speech" class="ch1-speech">Nobody saw that.</div>
-          <img id="ch1-walk-img" class="ch1-sth-img img-walk" src="assets/sth-walk.png?v=3" alt="STH walking confidently" />
-          <img id="ch1-bonk-img" class="ch1-sth-img img-bonk" src="assets/sth-bonk.png?v=3" alt="STH dizzy after bonk" />
+          <span class="fx-sweat" aria-hidden="true">💧</span>
+          <img id="ch1-walk-img" class="ch1-sth-img img-walk" src="assets/sth-walk.png?v=4" alt="STH walking confidently" />
+          <img id="ch1-bonk-img" class="ch1-sth-img img-bonk" src="assets/sth-bonk.png?v=4" alt="STH dizzy after bonk" />
           <div class="sth-fallback-emoji">🐵</div>
         </div>
 
@@ -276,9 +301,9 @@
   </div>
 
   <!-- Scripts in Exact Load Order -->
-  <script src="js/audio.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
-  <script src="js/intro.js?v=3"></script>
-  <script src="js/chapter1.js?v=3"></script>
+  <script src="js/audio.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
+  <script src="js/intro.js?v=4"></script>
+  <script src="js/chapter1.js?v=4"></script>
 </body>
 </html>
