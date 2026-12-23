@@ -24,10 +24,11 @@ window.STH.app = (function () {
     'assets/sth-bonk.png?v=9',
     'assets/sth-shy.png?v=9',
     'assets/bathroom.jpg?v=14',
-    'assets/sth-robe.png?v=14'
+    'assets/sth-robe.png?v=14',
+    'assets/sth-slip.png?v=15',
+    'assets/sth-splat.png?v=15'
   ];
 
-  // --- DOM Elements ---
   const appStage = document.getElementById('app-stage');
   const loaderScreen = document.getElementById('loader-screen');
   const loaderGlobe = document.getElementById('loader-globe');
@@ -55,6 +56,12 @@ window.STH.app = (function () {
   const drawerButtons = document.querySelectorAll('#drawer-list button');
 
   loaderScreen.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+  function setBtnIcon(btn, iconName) {
+    if (btn && window.STH.icons) {
+      btn.innerHTML = `<i data-icon="${iconName}">${window.STH.icons.get(iconName)}</i>`;
+    }
+  }
 
   // ==========================================
   // 1. REAL MULTI-STAGE PRELOADER ENGINE
@@ -101,7 +108,9 @@ window.STH.app = (function () {
       'Hiding golden bananas...',
       'Polishing STH glasses...',
       'Filling the 3-hour luxury shower...',
-      'Squeaking the rubber ducky...'
+      'Preparing fluffy bathrobe...',
+      'Waxing the slippery bathroom floor...',
+      'Balancing the rubber ducky...'
     ];
 
     setLoaderProgress(5, 'Preparing STH Christmas world...');
@@ -133,7 +142,7 @@ window.STH.app = (function () {
     }
     if (chip3D) chip3D.classList.add('done');
 
-    setLoaderProgress(100, 'Everything is loaded & ready! ✨');
+    setLoaderProgress(100, 'Everything is loaded & ready.');
     if (loaderGlobe) loaderGlobe.classList.add('complete');
     loaderEnterBtn.classList.add('ready');
     loaderSoundNote.classList.add('ready');
@@ -239,7 +248,7 @@ window.STH.app = (function () {
   if (backBtn) backBtn.addEventListener('click', goBack);
 
   // ==========================================
-  // 3. REUSABLE CARTOON FX SPAWNERS
+  // 3. REUSABLE CARTOON FX SPAWNERS (VECTOR STARS!)
   // ==========================================
   function spawnDust(container, x, y, count = 3) {
     if (!container || reducedMotion) return;
@@ -265,20 +274,20 @@ window.STH.app = (function () {
     container.appendChild(ring);
     setTimeout(() => ring.remove(), 500);
 
-    const icons = ['⭐', '✨', '💫', '⭐', '💥'];
-    icons.forEach((icon, i) => {
-      const angle = (Math.PI * 2 * i) / icons.length + (Math.random() * 0.4 - 0.2);
+    const starSvg = window.STH.icons ? window.STH.icons.get('starBurst') : '';
+    for (let i = 0; i < 6; i++) {
+      const angle = (Math.PI * 2 * i) / 6 + (Math.random() * 0.4 - 0.2);
       const dist = 48 + Math.random() * 34;
       const star = document.createElement('span');
       star.className = 'fx-star';
-      star.textContent = icon;
+      star.innerHTML = starSvg;
       star.style.left = `${x}px`;
       star.style.top = `${y}px`;
       star.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
       star.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
       container.appendChild(star);
       setTimeout(() => star.remove(), 800);
-    });
+    }
   }
 
   // ==========================================
@@ -330,10 +339,14 @@ window.STH.app = (function () {
   }
 
   // ==========================================
-  // 5. HUD & DRAWER CONTROLS
+  // 5. HUD & DRAWER CONTROLS (SVG ICONS!)
   // ==========================================
   function updateAudioIcon() {
-    audioBtn.textContent = window.STH.audio.isEnabled() ? '🔊' : '🔇';
+    setBtnIcon(audioBtn, window.STH.audio.isEnabled() ? 'soundOn' : 'soundOff');
+  }
+
+  function updateMotionIcon() {
+    setBtnIcon(motionBtn, reducedMotion ? 'pause' : 'sparkles');
   }
 
   function setDrawer(open) {
@@ -349,7 +362,7 @@ window.STH.app = (function () {
   motionBtn.addEventListener('click', () => {
     reducedMotion = !reducedMotion;
     document.body.classList.toggle('reduced-motion', reducedMotion);
-    motionBtn.textContent = reducedMotion ? '⏸️' : '✨';
+    updateMotionIcon();
     if (reducedMotion) ctx.clearRect(0, 0, canvas.width, canvas.height);
     else startSnow();
   });
@@ -383,10 +396,9 @@ window.STH.app = (function () {
     setTimeout(() => targetEl.classList.remove('shaking'), 380);
   }
 
-  if (reducedMotion) {
-    document.body.classList.add('reduced-motion');
-    motionBtn.textContent = '⏸️';
-  }
+  if (reducedMotion) document.body.classList.add('reduced-motion');
+  updateAudioIcon();
+  updateMotionIcon();
   resizeSnow();
   startSnow();
   window.addEventListener('resize', resizeSnow);
