@@ -1,7 +1,7 @@
 /* ==========================================
-   CHAPTER 2 — 3D INTERACTIVE HAIR SALON STUDIO
-   Real Three.js 3D STH sitting in her chair!
-   Full 360° orbit + live custom hair + 3D Pose Showcase + Polaroid Snap
+   CHAPTER 2 — 3D PREMIUM LUXURY HAIR STUDIO (v11)
+   Warm champagne boutique lighting, clear glossy black hair,
+   rich animated room props, and zero-clipping 2-joint arm poses!
    ========================================== */
 (function () {
   const ch2Scene = document.getElementById('ch-2');
@@ -20,13 +20,13 @@
   const polaroidClose = document.getElementById('polaroid-close');
 
   let billTotal = 0;
-  let speechTimer = null;
 
-  function showSpeech(text, ms = 3000) {
-    if (speechTimer) clearTimeout(speechTimer);
+  function showSpeech(text) {
     speechEl.textContent = text;
-    speechEl.classList.add('show');
-    speechTimer = setTimeout(() => speechEl.classList.remove('show'), ms);
+    speechEl.classList.remove('pop');
+    void speechEl.offsetWidth;
+    speechEl.classList.add('pop');
+    setTimeout(() => speechEl.classList.remove('pop'), 260);
   }
 
   function addBill(amount) {
@@ -56,29 +56,33 @@
   const THREE = window.THREE;
 
   // ==========================================
-  // 1. RENDERER, SCENE & LIGHTING
+  // 1. RENDERER & PREMIUM WARM STUDIO LIGHTING
   // ==========================================
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x19120e);
-  scene.fog = new THREE.FogExp2(0x19120e, 0.065);
+  scene.background = new THREE.Color(0x634f41);
+  scene.fog = new THREE.FogExp2(0x634f41, 0.028);
 
-  const camera = new THREE.PerspectiveCamera(37, 1, 0.1, 40);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 45);
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     powerPreference: 'high-performance',
-    preserveDrawingBuffer: true // Enables Polaroid Photo Snapshot on iPhone!
+    preserveDrawingBuffer: true
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.outputEncoding = THREE.sRGBEncoding;
+  if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+  } else {
+    renderer.outputEncoding = THREE.sRGBEncoding;
+  }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.22;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   mount.appendChild(renderer.domElement);
 
   function resize3D() {
     const w = mount.clientWidth || 360;
-    const h = mount.clientHeight || 320;
+    const h = mount.clientHeight || 400;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
@@ -86,280 +90,452 @@
   resize3D();
   window.addEventListener('resize', resize3D);
 
-  // Luxury Warm Salon Lighting + Cool Blue Rim Light
-  const hemiLight = new THREE.HemisphereLight(0xfff1dc, 0x2b2019, 0.9);
-  scene.add(hemiLight);
+  // Soft Boutique Lighting (Black hair + all dye colors read clearly!)
+  scene.add(new THREE.HemisphereLight(0xfffaf2, 0x7a5f4c, 1.35));
 
-  const keyLight = new THREE.DirectionalLight(0xffe8c7, 1.35);
-  keyLight.position.set(2.4, 4.2, 3.6);
+  const keyLight = new THREE.DirectionalLight(0xfff2df, 1.55);
+  keyLight.position.set(2.4, 4.6, 4.4);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(512, 512);
   scene.add(keyLight);
 
-  const rimLight = new THREE.PointLight(0x6bb9e8, 0.9, 10);
-  rimLight.position.set(-2.5, 2.4, -1.6);
+  // Cool Top Hair-Sheen Light so dark strands shine!
+  const hairSheenLight = new THREE.DirectionalLight(0xeaf6ff, 1.05);
+  hairSheenLight.position.set(-1.8, 5.0, 2.0);
+  scene.add(hairSheenLight);
+
+  const rimLight = new THREE.PointLight(0x8fd6ff, 1.4, 12);
+  rimLight.position.set(-2.4, 2.6, -1.2);
   scene.add(rimLight);
 
-  const mirrorGlow = new THREE.PointLight(0xffcb77, 1.2, 8);
-  mirrorGlow.position.set(0, 2.0, -2.0);
+  const mirrorGlow = new THREE.PointLight(0xffe1ab, 2.0, 10);
+  mirrorGlow.position.set(0, 2.1, -1.85);
   scene.add(mirrorGlow);
 
-  const divaSpot = new THREE.PointLight(0xffe599, 0, 10);
-  divaSpot.position.set(0, 3.2, 2.4);
+  const divaSpot = new THREE.PointLight(0xfff2c9, 0, 12);
+  divaSpot.position.set(0, 3.5, 2.9);
   scene.add(divaSpot);
 
   // ==========================================
-  // 2. 3D LUXURY SALON ENVIRONMENT + CHAIR
+  // 2. ALIVE PREMIUM 3D SALON ROOM
   // ==========================================
   const roomGroup = new THREE.Group();
   scene.add(roomGroup);
 
-  // Floor
-  const floor = new THREE.Mesh(
-    new THREE.CylinderGeometry(5.5, 5.5, 0.1, 32),
-    new THREE.MeshStandardMaterial({ color: 0x3b271a, roughness: 0.65 })
-  );
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xe6bc6c, metalness: 0.8, roughness: 0.24 });
+  const goldGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xffe3a8,
+    emissive: 0xffca70,
+    emissiveIntensity: 0.95,
+    roughness: 0.25
+  });
+  const warmWoodMat = new THREE.MeshStandardMaterial({ color: 0x876043, roughness: 0.56 });
+  const darkWalnutMat = new THREE.MeshStandardMaterial({ color: 0x4b3223, roughness: 0.6 });
+  const creamWallMat = new THREE.MeshStandardMaterial({ color: 0xd9c6b0, roughness: 0.84 });
+  const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x5c473a, roughness: 0.72 });
+  const marbleMat = new THREE.MeshStandardMaterial({ color: 0xf7f0e6, roughness: 0.2, metalness: 0.05 });
+
+  // Warm Oak Floor + Soft Cream Rug
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.2, 0.1, 36), warmWoodMat);
   floor.position.y = -0.05;
   floor.receiveShadow = true;
   roomGroup.add(floor);
 
-  // Back Wall
-  const wall = new THREE.Mesh(
-    new THREE.PlaneGeometry(11, 6.5),
-    new THREE.MeshStandardMaterial({ color: 0x2a201b, roughness: 0.9 })
+  const rug = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.6, 1.63, 0.025, 36),
+    new THREE.MeshStandardMaterial({ color: 0xf0e7db, roughness: 0.95 })
   );
-  wall.position.set(0, 3.0, -2.55);
+  rug.position.y = 0.012;
+  rug.receiveShadow = true;
+  roomGroup.add(rug);
+
+  // Champagne Boutique Wall + Panel Wainscoting
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(12, 7.0), creamWallMat);
+  wall.position.set(0, 3.4, -2.55);
   roomGroup.add(wall);
 
-  // Glowing Backlit Arched Mirror (Inspired by STH's real salon photo!)
+  const lowerWall = new THREE.Mesh(new THREE.BoxGeometry(12, 1.35, 0.08), wainscotMat);
+  lowerWall.position.set(0, 0.67, -2.52);
+  roomGroup.add(lowerWall);
+
+  const wallTrim = new THREE.Mesh(new THREE.BoxGeometry(12, 0.07, 0.12), goldMat);
+  wallTrim.position.set(0, 1.36, -2.49);
+  roomGroup.add(wallTrim);
+
+  // Bright Glowing Backlit Arched Mirror (High Contrast Behind Black Hair!)
   const archGroup = new THREE.Group();
-  archGroup.position.set(0, 1.8, -2.46);
+  archGroup.position.set(0, 1.92, -2.45);
   roomGroup.add(archGroup);
 
-  const goldGlowMat = new THREE.MeshStandardMaterial({
-    color: 0xf4c97a,
-    emissive: 0xf4b95a,
-    emissiveIntensity: 0.9,
-    metalness: 0.5,
-    roughness: 0.3
-  });
   const mirrorGlassMat = new THREE.MeshStandardMaterial({
-    color: 0x4b3f37,
-    metalness: 0.82,
-    roughness: 0.15
+    color: 0xfff5e8,
+    emissive: 0xfff0d9,
+    emissiveIntensity: 0.42,
+    metalness: 0.25,
+    roughness: 0.12
   });
 
-  // Mirror inner glass
-  const mirrorRect = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 2.0), mirrorGlassMat);
-  archGroup.add(mirrorRect);
-  const mirrorTop = new THREE.Mesh(new THREE.CircleGeometry(0.875, 28, 0, Math.PI), mirrorGlassMat);
-  mirrorTop.position.y = 1.0;
+  archGroup.add(new THREE.Mesh(new THREE.PlaneGeometry(1.96, 2.08), mirrorGlassMat));
+  const mirrorTop = new THREE.Mesh(new THREE.CircleGeometry(0.98, 32, 0, Math.PI), mirrorGlassMat);
+  mirrorTop.position.y = 1.04;
   archGroup.add(mirrorTop);
 
-  // Mirror glowing rim
-  const rimArch = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.045, 10, 28, Math.PI), goldGlowMat);
-  rimArch.position.y = 1.0;
+  const rimArch = new THREE.Mesh(new THREE.TorusGeometry(1.01, 0.055, 12, 32, Math.PI), goldGlowMat);
+  rimArch.position.y = 1.04;
   archGroup.add(rimArch);
-  const rimLeft = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.05, 0.08), goldGlowMat);
-  rimLeft.position.set(-0.9, 0, 0);
+  const rimLeft = new THREE.Mesh(new THREE.BoxGeometry(0.095, 2.12, 0.09), goldGlowMat);
+  rimLeft.position.set(-1.01, 0, 0);
   archGroup.add(rimLeft);
   const rimRight = rimLeft.clone();
-  rimRight.position.x = 0.9;
+  rimRight.position.x = 1.01;
   archGroup.add(rimRight);
 
-  // Floating Shampoo Shelves (Right side)
-  const shelfMat = new THREE.MeshStandardMaterial({ color: 0x221712, roughness: 0.7 });
-  const bottleColors = [0xf4e8d4, 0x6bb9e8, 0xd8a657, 0xfff8eb];
-  [2.55, 1.85].forEach((sy) => {
-    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.06, 0.32), shelfMat);
-    shelf.position.set(1.9, sy, -2.32);
+  // Marble Vanity Counter + Gold Handles
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.64), marbleMat);
+  counter.position.set(0, 0.92, -2.22);
+  roomGroup.add(counter);
+
+  const counterDrawer = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.24, 0.56), darkWalnutMat);
+  counterDrawer.position.set(0, 0.74, -2.24);
+  roomGroup.add(counterDrawer);
+
+  // Warm Wall Sconces
+  [-1.34, 1.34].forEach((sx) => {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.34, 12), goldMat);
+    base.position.set(sx, 2.4, -2.44);
+    roomGroup.add(base);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.092, 14, 12), goldGlowMat);
+    bulb.position.set(sx, 2.58, -2.4);
+    roomGroup.add(bulb);
+  });
+
+  // Hanging Boutique Pendant Glow Lamp Overhead
+  const pendantCord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.8, 8), goldMat);
+  pendantCord.position.set(0, 3.65, -0.3);
+  roomGroup.add(pendantCord);
+  const pendantGlobe = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 14), goldGlowMat);
+  pendantGlobe.position.set(0, 3.25, -0.3);
+  roomGroup.add(pendantGlobe);
+
+  // Framed Pastel Art on Left Wall
+  const artFrame = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.92, 0.05), goldMat);
+  artFrame.position.set(-2.1, 2.45, -2.49);
+  roomGroup.add(artFrame);
+  const artCanvas = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.66, 0.82),
+    new THREE.MeshStandardMaterial({ color: 0xf6efe6, roughness: 0.7 })
+  );
+  artCanvas.position.set(-2.1, 2.45, -2.46);
+  roomGroup.add(artCanvas);
+  const artCircle = new THREE.Mesh(
+    new THREE.CircleGeometry(0.18, 20),
+    new THREE.MeshStandardMaterial({ color: 0x6bb9e8, roughness: 0.6 })
+  );
+  artCircle.position.set(-2.1, 2.48, -2.45);
+  roomGroup.add(artCircle);
+
+  // Twinkling Christmas Fairy String Lights Across Top of Wall
+  const fairyBulbs = [];
+  const fairyPalette = [0xffdf80, 0x7fd2ff, 0xffa8c5, 0xfff5db];
+  for (let i = 0; i < 11; i++) {
+    const t = i / 10;
+    const fx = -2.45 + t * 4.9;
+    const fy = 3.28 - Math.sin(t * Math.PI) * 0.3;
+    const bMat = new THREE.MeshStandardMaterial({
+      color: fairyPalette[i % fairyPalette.length],
+      emissive: fairyPalette[i % fairyPalette.length],
+      emissiveIntensity: 0.9
+    });
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), bMat);
+    bulb.position.set(fx, fy, -2.35);
+    roomGroup.add(bulb);
+    fairyBulbs.push({ mat: bMat, phase: i * 0.8 });
+  }
+
+  // Right Wall: Luxury Floating Shelves + Pastel Bottles + Gold Caps
+  const bottleCols = [0xfff6e8, 0x6bb9e8, 0xf2b3c6, 0xe8c47a];
+  [2.56, 1.86].forEach((sy, sIdx) => {
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.07, 0.34), darkWalnutMat);
+    shelf.position.set(2.08, sy, -2.32);
     roomGroup.add(shelf);
     for (let i = 0; i < 4; i++) {
-      const bottle = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.065, 0.065, 0.28 + (i % 2) * 0.06, 12),
-        new THREE.MeshStandardMaterial({ color: bottleColors[i], roughness: 0.25 })
+      const b = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.068, 0.072, 0.28 + (i % 2) * 0.07, 14),
+        new THREE.MeshStandardMaterial({ color: bottleCols[(i + sIdx) % 4], roughness: 0.25 })
       );
-      bottle.position.set(1.45 + i * 0.28, sy + 0.18, -2.3);
-      roomGroup.add(bottle);
+      b.position.set(1.62 + i * 0.28, sy + 0.18, -2.3);
+      roomGroup.add(b);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.06, 10), goldMat);
+      cap.position.set(1.62 + i * 0.28, sy + 0.35 + (i % 2) * 0.03, -2.3);
+      roomGroup.add(cap);
     }
   });
 
-  // Mini Glowing Frosted Christmas Tree (Left side)
-  const miniTree = new THREE.Group();
-  miniTree.position.set(-1.75, 0.85, -2.15);
-  roomGroup.add(miniTree);
-  const pineMat = new THREE.MeshStandardMaterial({ color: 0x1e4d3a, roughness: 0.8 });
-  [0.52, 0.4, 0.28].forEach((r, idx) => {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, 0.58, 12), pineMat);
-    cone.position.y = 0.35 + idx * 0.35;
-    miniTree.add(cone);
-  });
-  const treeStar = new THREE.Mesh(new THREE.OctahedronGeometry(0.1), goldGlowMat);
-  treeStar.position.y = 1.42;
-  miniTree.add(treeStar);
+  // Potted Salon Plant (Right Corner)
+  const plantGroup = new THREE.Group();
+  plantGroup.position.set(1.98, 0, -1.62);
+  roomGroup.add(plantGroup);
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.42, 16), marbleMat);
+  pot.position.y = 0.21;
+  plantGroup.add(pot);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f8458, roughness: 0.58 });
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), leafMat);
+    leaf.scale.set(0.65, 1.45, 0.28);
+    leaf.position.set(Math.cos(a) * 0.16, 0.56 + (i % 2) * 0.12, Math.sin(a) * 0.16);
+    leaf.rotation.set(Math.sin(a) * 0.4, -a, Math.cos(a) * 0.45);
+    plantGroup.add(leaf);
+  }
 
-  // 3D Luxury Salon Chair (Swivel Base + Plush Leather + Brushed Gold Arms)
+  // Rolling Luxury Styling Trolley (Left Side)
+  const trolley = new THREE.Group();
+  trolley.position.set(-1.42, 0, -0.42);
+  roomGroup.add(trolley);
+  [0.14, 0.58, 0.98].forEach((ty) => {
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.36), darkWalnutMat);
+    tray.position.y = ty;
+    trolley.add(tray);
+  });
+  [[-0.2, -0.15], [0.2, -0.15], [-0.2, 0.15], [0.2, 0.15]].forEach(([px, pz]) => {
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.96, 8), goldMat);
+    rod.position.set(px, 0.52, pz);
+    trolley.add(rod);
+  });
+  const miniDryer = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.045, 0.035, 0.18, 12),
+    new THREE.MeshStandardMaterial({ color: 0xff85b3, roughness: 0.3 })
+  );
+  miniDryer.rotation.z = Math.PI / 2;
+  miniDryer.position.set(-0.08, 1.05, 0);
+  trolley.add(miniDryer);
+  const dyeBowl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.05, 0.07, 14),
+    new THREE.MeshStandardMaterial({ color: 0x6bb9e8, roughness: 0.2 })
+  );
+  dyeBowl.position.set(0.11, 1.04, 0.04);
+  trolley.add(dyeBowl);
+
+  // Decorated Christmas Tree with Ornaments & Wrapped Gifts (Left Corner)
+  const treeGroup = new THREE.Group();
+  treeGroup.position.set(-1.85, 0, -1.85);
+  roomGroup.add(treeGroup);
+  const treePot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.32, 14), darkWalnutMat);
+  treePot.position.y = 0.16;
+  treeGroup.add(treePot);
+  const pineMat = new THREE.MeshStandardMaterial({ color: 0x2a694d, roughness: 0.72 });
+  [0.64, 0.5, 0.34].forEach((r, idx) => {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, 0.72, 16), pineMat);
+    cone.position.y = 0.62 + idx * 0.44;
+    treeGroup.add(cone);
+  });
+  const treeStar = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), goldGlowMat);
+  treeStar.position.y = 1.98;
+  treeGroup.add(treeStar);
+
+  const ornCols = [0xff5e6c, 0xffd966, 0x6bb9e8, 0xffffff];
+  for (let i = 0; i < 10; i++) {
+    const a = i * 1.3;
+    const h = 0.55 + i * 0.12;
+    const rad = Math.max(0.14, 0.56 - (h - 0.55) * 0.32);
+    const orb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.048, 10, 8),
+      new THREE.MeshStandardMaterial({ color: ornCols[i % 4], emissive: ornCols[i % 4], emissiveIntensity: 0.48, roughness: 0.2 })
+    );
+    orb.position.set(Math.cos(a) * rad, h, Math.sin(a) * rad);
+    treeGroup.add(orb);
+  }
+  const miniGift = new THREE.Mesh(
+    new THREE.BoxGeometry(0.28, 0.24, 0.28),
+    new THREE.MeshStandardMaterial({ color: 0xd94545, roughness: 0.45 })
+  );
+  miniGift.position.set(0.38, 0.12, 0.28);
+  miniGift.rotation.y = 0.4;
+  treeGroup.add(miniGift);
+
+  // Floating Golden Light Motes
+  const dustMotes = [];
+  const moteGeo = new THREE.SphereGeometry(0.018, 6, 6);
+  const moteMat = new THREE.MeshBasicMaterial({ color: 0xffecc0, transparent: true, opacity: 0.68 });
+  for (let i = 0; i < 20; i++) {
+    const m = new THREE.Mesh(moteGeo, moteMat);
+    const base = {
+      x: (Math.random() - 0.5) * 4.4,
+      y: 0.6 + Math.random() * 2.6,
+      z: -1.8 + Math.random() * 2.8,
+      phase: Math.random() * Math.PI * 2
+    };
+    m.position.set(base.x, base.y, base.z);
+    scene.add(m);
+    dustMotes.push({ mesh: m, base });
+  }
+
+  // 3D Swivel Luxury Chair (Warm Espresso Leather + Brushed Gold)
   const chairGroup = new THREE.Group();
   scene.add(chairGroup);
 
-  const leatherMat = new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.42, metalness: 0.15 });
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xdba959, metalness: 0.82, roughness: 0.25 });
+  const leatherMat = new THREE.MeshStandardMaterial({ color: 0x523e33, roughness: 0.4, metalness: 0.12 });
 
-  const chairBase = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.08, 24), brassMat);
+  const chairBase = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.62, 0.08, 28), goldMat);
   chairBase.position.y = 0.04;
   chairGroup.add(chairBase);
 
-  const chairPole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.65, 16), brassMat);
-  chairPole.position.y = 0.38;
+  const chairPole = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.62, 18), goldMat);
+  chairPole.position.y = 0.36;
   chairGroup.add(chairPole);
 
-  // Swivel upper assembly (rotates BOTH chair AND STH together!)
   const swivelGroup = new THREE.Group();
-  swivelGroup.position.y = 0.72;
+  swivelGroup.position.y = 0.7;
   chairGroup.add(swivelGroup);
 
-  const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.2, 1.05), leatherMat);
+  const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.2, 1.06), leatherMat);
   seatCushion.castShadow = true;
   seatCushion.receiveShadow = true;
   swivelGroup.add(seatCushion);
 
-  const chairBack = new THREE.Mesh(new THREE.BoxGeometry(1.16, 1.05, 0.18), leatherMat);
-  chairBack.position.set(0, 0.52, -0.45);
+  const chairBack = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.02, 0.18), leatherMat);
+  chairBack.position.set(0, 0.5, -0.45);
   chairBack.rotation.x = -0.1;
   swivelGroup.add(chairBack);
 
-  [-0.6, 0.6].forEach((ax) => {
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.92), brassMat);
+  [-0.62, 0.62].forEach((ax) => {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 0.92), goldMat);
     arm.position.set(ax, 0.38, -0.02);
     swivelGroup.add(arm);
-    const armPost = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.35, 10), brassMat);
-    armPost.position.set(ax, 0.2, 0.35);
-    swivelGroup.add(armPost);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.35, 10), goldMat);
+    post.position.set(ax, 0.2, 0.34);
+    swivelGroup.add(post);
   });
 
   // ==========================================
-  // 3. 3D CUTE STYLIZED MONKEY STH (SITTING IN CHAIR!)
+  // 3. 3D CUTE STH SITTING IN CHAIR (2-JOINT ARMS!)
   // ==========================================
   const sthRoot = new THREE.Group();
-  sthRoot.position.set(0, 0.12, 0.02);
+  sthRoot.position.set(0, 0.11, 0.02);
   swivelGroup.add(sthRoot);
 
-  const furMat = new THREE.MeshStandardMaterial({ color: 0x6f442c, roughness: 0.78 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4c7a6, roughness: 0.62 });
-  const robeMat = new THREE.MeshStandardMaterial({ color: 0x6bb9e8, roughness: 0.38, metalness: 0.08 });
-  const satinMat = new THREE.MeshStandardMaterial({ color: 0xfff3db, roughness: 0.35 });
-  const blushMat = new THREE.MeshStandardMaterial({ color: 0xf07b8a, transparent: true, opacity: 0.42, roughness: 0.7 });
-  const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15 });
+  const furMat = new THREE.MeshStandardMaterial({ color: 0x7d4f34, roughness: 0.7 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf7cead, roughness: 0.54 });
+  const robeMat = new THREE.MeshStandardMaterial({ color: 0x6bb9e8, roughness: 0.32, metalness: 0.08 });
+  const satinMat = new THREE.MeshStandardMaterial({ color: 0xfff6e3, roughness: 0.28 });
+  const blushMat = new THREE.MeshStandardMaterial({ color: 0xf27d8d, transparent: true, opacity: 0.45, roughness: 0.65 });
+  const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.12 });
   const eyeIrisMat = new THREE.MeshStandardMaterial({ color: 0x261208, roughness: 0.08 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xdcc7aa, roughness: 0.75 });
+  const lashMat = new THREE.MeshStandardMaterial({ color: 0x24130c, roughness: 0.35 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xe5d2b5, roughness: 0.65 });
 
-  // Seated Legs + Boots
   [-0.2, 0.2].forEach((lx) => {
-    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.48, 14), robeMat);
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.46, 16), robeMat);
     thigh.rotation.x = Math.PI / 2;
-    thigh.position.set(lx, 0.12, 0.28);
+    thigh.position.set(lx, 0.11, 0.26);
     sthRoot.add(thigh);
 
-    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.08, 0.44, 12), new THREE.MeshStandardMaterial({ color: 0x2e3138, roughness: 0.75 }));
-    shin.position.set(lx, -0.1, 0.52);
+    const shin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.082, 0.078, 0.42, 14),
+      new THREE.MeshStandardMaterial({ color: 0x353840, roughness: 0.72 })
+    );
+    shin.position.set(lx, -0.1, 0.49);
     sthRoot.add(shin);
 
-    const boot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), shoeMat);
-    boot.scale.set(0.95, 0.75, 1.35);
-    boot.position.set(lx, -0.34, 0.58);
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.086, 0.025, 8, 16), satinMat);
+    cuff.rotation.x = Math.PI / 2;
+    cuff.position.set(lx, -0.24, 0.49);
+    sthRoot.add(cuff);
+
+    const boot = new THREE.Mesh(new THREE.SphereGeometry(0.108, 16, 12), shoeMat);
+    boot.scale.set(0.95, 0.75, 1.32);
+    boot.position.set(lx, -0.34, 0.55);
     sthRoot.add(boot);
   });
 
-  // Torso (Silky Sky-Blue Luxury Salon Robe + Cream Satin Lapels)
   const bodyGroup = new THREE.Group();
   bodyGroup.position.set(0, 0.48, 0.02);
   sthRoot.add(bodyGroup);
 
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.72, 20), robeMat);
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.7, 24), robeMat);
   torso.castShadow = true;
   bodyGroup.add(torso);
 
-  // Cream satin V-lapels + waist tie
-  const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.48, 0.06), satinMat);
-  lapelL.position.set(-0.08, 0.14, 0.24);
-  lapelL.rotation.z = -0.24;
-  bodyGroup.add(lapelL);
+  // Clean Rounded Satin Collar + Waist Sash + Bow
+  const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.034, 10, 24), satinMat);
+  collarRing.rotation.x = Math.PI / 2 + 0.18;
+  collarRing.position.set(0, 0.32, 0.02);
+  bodyGroup.add(collarRing);
 
-  const lapelR = lapelL.clone();
-  lapelR.position.x = 0.08;
-  lapelR.rotation.z = 0.24;
-  bodyGroup.add(lapelR);
-
-  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.305, 0.045, 10, 24), satinMat);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.305, 0.042, 10, 24), satinMat);
   belt.rotation.x = Math.PI / 2;
-  belt.position.y = -0.12;
+  belt.position.y = -0.1;
   bodyGroup.add(belt);
 
-  // Neck
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.2, 14), furMat);
+  const beltBow = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), satinMat);
+  beltBow.position.set(0.06, -0.1, 0.32);
+  bodyGroup.add(beltBow);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.135, 0.2, 14), furMat);
   neck.position.y = 0.42;
   bodyGroup.add(neck);
 
-  // Animated Left & Right Arms (Pivoted at shoulders!)
+  // 2-Joint Articulated Arms (Shoulder + Elbow — ZERO Clipping!)
   function createArm(side) {
-    const pivot = new THREE.Group();
-    pivot.position.set(side * 0.28, 0.26, 0.02);
-    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.105, 0.36, 12), robeMat);
-    sleeve.position.y = -0.16;
-    pivot.add(sleeve);
+    const shoulder = new THREE.Group();
+    shoulder.position.set(side * 0.3, 0.24, 0.02);
 
-    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.025, 8, 16), satinMat);
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.092, 0.27, 14), robeMat);
+    upper.position.y = -0.135;
+    shoulder.add(upper);
+
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.024, 8, 16), satinMat);
     cuff.rotation.x = Math.PI / 2;
-    cuff.position.y = -0.34;
-    pivot.add(cuff);
+    cuff.position.y = -0.265;
+    shoulder.add(cuff);
 
-    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.06, 0.22, 10), furMat);
-    forearm.position.y = -0.44;
-    pivot.add(forearm);
+    const elbow = new THREE.Group();
+    elbow.position.y = -0.27;
+    shoulder.add(elbow);
 
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), skinMat);
-    hand.position.y = -0.56;
-    pivot.add(hand);
+    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.056, 0.23, 12), furMat);
+    forearm.position.y = -0.115;
+    elbow.add(forearm);
 
-    bodyGroup.add(pivot);
-    return pivot;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 12), skinMat);
+    hand.position.y = -0.25;
+    elbow.add(hand);
+
+    bodyGroup.add(shoulder);
+    return { shoulder, elbow };
   }
 
   const leftArm = createArm(-1);
   const rightArm = createArm(1);
 
-  // Animated Curved Monkey Tail poking behind the chair!
   const tailCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.08, -0.25),
-    new THREE.Vector3(0.42, 0.05, -0.42),
-    new THREE.Vector3(0.75, 0.35, -0.35),
-    new THREE.Vector3(0.84, 0.72, -0.18),
-    new THREE.Vector3(0.68, 0.84, -0.14)
+    new THREE.Vector3(0, 0.08, -0.24),
+    new THREE.Vector3(0.42, 0.06, -0.4),
+    new THREE.Vector3(0.76, 0.38, -0.3),
+    new THREE.Vector3(0.84, 0.74, -0.14),
+    new THREE.Vector3(0.68, 0.85, -0.1)
   ]);
   const tailPivot = new THREE.Group();
   sthRoot.add(tailPivot);
-  const tailMesh = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 24, 0.055, 10, false), furMat);
-  tailPivot.add(tailMesh);
+  tailPivot.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 24, 0.055, 10, false), furMat));
   const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), furMat);
-  tailTip.position.set(0.68, 0.84, -0.14);
+  tailTip.position.set(0.68, 0.85, -0.1);
   tailPivot.add(tailTip);
 
   // ==========================================
-  // 4. EXPRESSIVE 3D HEAD (BLINK, WINK, SHOCKED, SMIRK)
+  // 4. EXPRESSIVE 3D HEAD (CLEAN NON-GLITCHING WINK!)
   // ==========================================
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 0.84, 0.05);
   bodyGroup.add(headGroup);
 
-  // Head Base
   const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.47, 28, 24), furMat);
   cranium.scale.set(1.04, 0.96, 0.98);
   cranium.castShadow = true;
   headGroup.add(cranium);
 
-  // Cute Monkey Peach Face Mask + Snout
-  const upperMask = new THREE.Mesh(new THREE.SphereGeometry(0.34, 22, 18), skinMat);
-  upperMask.scale.set(1.08, 0.72, 0.65);
+  const upperMask = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), skinMat);
+  upperMask.scale.set(1.08, 0.74, 0.65);
   upperMask.position.set(0, 0.04, 0.27);
   headGroup.add(upperMask);
 
@@ -368,7 +544,6 @@
   snout.position.set(0, -0.15, 0.31);
   headGroup.add(snout);
 
-  // Cute Monkey Ears
   [-0.5, 0.5].forEach((ex) => {
     const ear = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 14), furMat);
     ear.scale.set(0.85, 1.05, 0.5);
@@ -380,43 +555,52 @@
     headGroup.add(inner);
   });
 
-  // Big Glossy Eyes + Eyelids for Blinking & Winking
   function createEye(side) {
-    const g = new THREE.Group();
-    g.position.set(side * 0.165, 0.04, 0.44);
+    const root = new THREE.Group();
+    root.position.set(side * 0.165, 0.045, 0.44);
 
-    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.108, 18, 16), eyeWhiteMat);
-    sclera.scale.set(1, 1.06, 0.7);
-    g.add(sclera);
+    const openGroup = new THREE.Group();
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.106, 20, 16), eyeWhiteMat);
+    sclera.scale.set(1, 1.06, 0.68);
+    openGroup.add(sclera);
 
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 14), eyeIrisMat);
-    iris.scale.set(1, 1.06, 0.6);
-    iris.position.z = 0.045;
-    g.add(iris);
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.072, 18, 14), eyeIrisMat);
+    iris.scale.set(1, 1.06, 0.55);
+    iris.position.z = 0.048;
+    openGroup.add(iris);
 
-    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), eyeWhiteMat);
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 10), eyeWhiteMat);
     glint.position.set(0.025, 0.028, 0.088);
-    g.add(glint);
+    openGroup.add(glint);
+    root.add(openGroup);
 
-    const lid = new THREE.Mesh(
-      new THREE.SphereGeometry(0.116, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
-      skinMat
+    // Clean Happy Wink Arc (Never clips glasses or eye!)
+    const closedArc = new THREE.Mesh(
+      new THREE.TorusGeometry(0.072, 0.017, 10, 18, Math.PI),
+      lashMat
     );
-    lid.scale.set(1, 1.06, 0.74);
-    lid.rotation.x = -1.35; // Open by default
-    g.add(lid);
+    closedArc.position.set(0, -0.015, 0.065);
+    closedArc.visible = false;
+    root.add(closedArc);
 
-    headGroup.add(g);
-    return { group: g, lid };
+    headGroup.add(root);
+    return { openGroup, closedArc };
   }
 
   const leftEye = createEye(-1);
   const rightEye = createEye(1);
 
-  // Cute Nose & Rosy Cheeks
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), new THREE.MeshStandardMaterial({ color: 0xe69588, roughness: 0.45 }));
+  function setEyeClosed(eyeObj, closed) {
+    eyeObj.openGroup.visible = !closed;
+    eyeObj.closedArc.visible = closed;
+  }
+
+  const nose = new THREE.Mesh(
+    new THREE.SphereGeometry(0.055, 12, 10),
+    new THREE.MeshStandardMaterial({ color: 0xe69588, roughness: 0.42 })
+  );
   nose.scale.set(1.25, 0.75, 0.85);
-  nose.position.set(0, -0.08, 0.53);
+  nose.position.set(0, -0.078, 0.53);
   headGroup.add(nose);
 
   [-0.25, 0.25].forEach((cx) => {
@@ -426,7 +610,6 @@
     headGroup.add(cheek);
   });
 
-  // Mouths (Swap between Cute Smile and Shocked Open-O)
   const smileCurve = new THREE.QuadraticBezierCurve3(
     new THREE.Vector3(-0.14, -0.19, 0.51),
     new THREE.Vector3(0, -0.25, 0.545),
@@ -434,27 +617,27 @@
   );
   const smileMouth = new THREE.Mesh(
     new THREE.TubeGeometry(smileCurve, 16, 0.016, 8, false),
-    new THREE.MeshStandardMaterial({ color: 0x7c3e32, roughness: 0.5 })
+    new THREE.MeshStandardMaterial({ color: 0x7c3e32, roughness: 0.48 })
   );
   headGroup.add(smileMouth);
 
   const shockMouth = new THREE.Mesh(
-    new THREE.SphereGeometry(0.095, 16, 14),
+    new THREE.SphereGeometry(0.092, 16, 14),
     new THREE.MeshStandardMaterial({ color: 0x451218, roughness: 0.4 })
   );
-  shockMouth.scale.set(1.05, 1.25, 0.55);
+  shockMouth.scale.set(1.05, 1.22, 0.55);
   shockMouth.position.set(0, -0.22, 0.51);
   shockMouth.visible = false;
   headGroup.add(shockMouth);
 
   // ==========================================
-  // 5. CUSTOMIZABLE 3D HAIR ENGINE (5 STYLES + 6 COLORS!)
+  // 5. CUSTOMIZABLE 3D HAIR (RICH VISIBLE BLACK!)
   // ==========================================
   const hairContainer = new THREE.Group();
   headGroup.add(hairContainer);
 
   const HAIR_COLORS = {
-    black: [0x171822],
+    black: [0x2a2e3d, 0x212430, 0x343a4d],
     blue: [0x5ab8f0, 0x3b8fd4],
     pink: [0xff7eb6, 0xf25ca2],
     lavender: [0xb48cff, 0x8e66eb],
@@ -474,8 +657,8 @@
     const hex = palette[idx % palette.length];
     return new THREE.MeshStandardMaterial({
       color: hex,
-      roughness: hairGlossy ? 0.16 : 0.42,
-      metalness: hairGlossy ? 0.25 : 0.08
+      roughness: hairGlossy ? 0.14 : 0.32,
+      metalness: hairGlossy ? 0.28 : 0.16
     });
   }
 
@@ -484,7 +667,6 @@
     const geo = new THREE.TubeGeometry(curve, 18, radius, 10, false);
     const mesh = new THREE.Mesh(geo, makeHairMat(idx));
     mesh.castShadow = true;
-    mesh.userData.baseRotZ = 0;
     mesh.userData.phase = idx * 0.7;
     hairContainer.add(mesh);
     hairStrands.push(mesh);
@@ -499,7 +681,6 @@
     }
     hairStrands = [];
 
-    // Scalp Hair Cap (Middle-Part Volume)
     [-0.14, 0.14].forEach((cx, i) => {
       const crown = new THREE.Mesh(new THREE.SphereGeometry(0.39, 20, 16), makeHairMat(i));
       crown.scale.set(0.95, 0.85, 1.05);
@@ -513,61 +694,42 @@
     hairContainer.add(backDome);
 
     if (currentStyle === 'signature') {
-      // STH's iconic middle-part shoulder-length hair with softly inward-curved ends!
       const angles = [-1.45, -1.15, -0.82, -0.45, 0, 0.45, 0.82, 1.15, 1.45];
       angles.forEach((a, idx) => {
-        const s = Math.sin(a);
-        const c = -Math.cos(a);
-        const pts = [
+        const s = Math.sin(a), c = -Math.cos(a);
+        addStrand([
           new THREE.Vector3(s * 0.22, 0.43, c * 0.16),
           new THREE.Vector3(s * 0.54, 0.14, c * 0.46),
           new THREE.Vector3(s * 0.56, -0.25, c * 0.45),
-          new THREE.Vector3(s * 0.44, -0.58, c * 0.36) // Soft inward curve!
-        ];
-        addStrand(pts, 0.115, idx);
+          new THREE.Vector3(s * 0.44, -0.58, c * 0.36)
+        ], 0.115, idx);
       });
-      // Soft middle-part front face-framing bangs
       [-1, 1].forEach((side, i) => {
-        addStrand(
-          [
-            new THREE.Vector3(side * 0.05, 0.44, 0.24),
-            new THREE.Vector3(side * 0.36, 0.26, 0.36),
-            new THREE.Vector3(side * 0.47, -0.14, 0.26),
-            new THREE.Vector3(side * 0.37, -0.46, 0.22)
-          ],
-          0.095,
-          i + 1
-        );
+        addStrand([
+          new THREE.Vector3(side * 0.05, 0.44, 0.24),
+          new THREE.Vector3(side * 0.36, 0.26, 0.36),
+          new THREE.Vector3(side * 0.47, -0.14, 0.26),
+          new THREE.Vector3(side * 0.37, -0.46, 0.22)
+        ], 0.095, i + 1);
       });
     } else if (currentStyle === 'bob') {
-      // Cute Ultra-Fluffy Chin-Length Mushroom Bob
       const angles = [-1.5, -1.15, -0.75, -0.35, 0, 0.35, 0.75, 1.15, 1.5];
       angles.forEach((a, idx) => {
-        const s = Math.sin(a);
-        const c = -Math.cos(a);
-        addStrand(
-          [
-            new THREE.Vector3(s * 0.22, 0.44, c * 0.16),
-            new THREE.Vector3(s * 0.62, 0.14, c * 0.52),
-            new THREE.Vector3(s * 0.54, -0.22, c * 0.44)
-          ],
-          0.135,
-          idx
-        );
+        const s = Math.sin(a), c = -Math.cos(a);
+        addStrand([
+          new THREE.Vector3(s * 0.22, 0.44, c * 0.16),
+          new THREE.Vector3(s * 0.62, 0.14, c * 0.52),
+          new THREE.Vector3(s * 0.54, -0.22, c * 0.44)
+        ], 0.135, idx);
       });
       [-1, 1].forEach((side, i) => {
-        addStrand(
-          [
-            new THREE.Vector3(side * 0.06, 0.45, 0.26),
-            new THREE.Vector3(side * 0.44, 0.24, 0.38),
-            new THREE.Vector3(side * 0.48, -0.14, 0.26)
-          ],
-          0.11,
-          i
-        );
+        addStrand([
+          new THREE.Vector3(side * 0.06, 0.45, 0.26),
+          new THREE.Vector3(side * 0.44, 0.24, 0.38),
+          new THREE.Vector3(side * 0.48, -0.14, 0.26)
+        ], 0.11, i);
       });
     } else if (currentStyle === 'buns') {
-      // Adorable Space Twin Buns + Cute Framing Bangs
       [-0.44, 0.44].forEach((bx, i) => {
         const bun = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), makeHairMat(i));
         bun.position.set(bx, 0.48, -0.05);
@@ -581,62 +743,42 @@
         hairContainer.add(tie);
       });
       [-1, 1].forEach((side, i) => {
-        addStrand(
-          [
-            new THREE.Vector3(side * 0.05, 0.43, 0.25),
-            new THREE.Vector3(side * 0.35, 0.22, 0.38),
-            new THREE.Vector3(side * 0.44, -0.12, 0.28)
-          ],
-          0.088,
-          i + 2
-        );
+        addStrand([
+          new THREE.Vector3(side * 0.05, 0.43, 0.25),
+          new THREE.Vector3(side * 0.35, 0.22, 0.38),
+          new THREE.Vector3(side * 0.44, -0.12, 0.28)
+        ], 0.088, i + 2);
       });
     } else if (currentStyle === 'wavy') {
-      // Glamorous Long Wavy Hair
       const angles = [-1.42, -1.08, -0.72, -0.35, 0, 0.35, 0.72, 1.08, 1.42];
       angles.forEach((a, idx) => {
-        const s = Math.sin(a);
-        const c = -Math.cos(a);
+        const s = Math.sin(a), c = -Math.cos(a);
         const wave = (idx % 2 === 0 ? 1 : -1) * 0.08;
-        addStrand(
-          [
-            new THREE.Vector3(s * 0.22, 0.44, c * 0.16),
-            new THREE.Vector3(s * 0.56, 0.12, c * 0.48),
-            new THREE.Vector3(s * 0.62 + wave, -0.3, c * 0.5),
-            new THREE.Vector3(s * 0.52 - wave, -0.68, c * 0.44),
-            new THREE.Vector3(s * 0.58 + wave, -0.95, c * 0.42)
-          ],
-          0.115,
-          idx
-        );
+        addStrand([
+          new THREE.Vector3(s * 0.22, 0.44, c * 0.16),
+          new THREE.Vector3(s * 0.56, 0.12, c * 0.48),
+          new THREE.Vector3(s * 0.62 + wave, -0.3, c * 0.5),
+          new THREE.Vector3(s * 0.52 - wave, -0.68, c * 0.44),
+          new THREE.Vector3(s * 0.58 + wave, -0.95, c * 0.42)
+        ], 0.115, idx);
       });
       [-1, 1].forEach((side, i) => {
-        addStrand(
-          [
-            new THREE.Vector3(side * 0.05, 0.44, 0.25),
-            new THREE.Vector3(side * 0.4, 0.24, 0.36),
-            new THREE.Vector3(side * 0.48, -0.25, 0.26),
-            new THREE.Vector3(side * 0.42, -0.78, 0.24)
-          ],
-          0.095,
-          i
-        );
+        addStrand([
+          new THREE.Vector3(side * 0.05, 0.44, 0.25),
+          new THREE.Vector3(side * 0.4, 0.24, 0.36),
+          new THREE.Vector3(side * 0.48, -0.25, 0.26),
+          new THREE.Vector3(side * 0.42, -0.78, 0.24)
+        ], 0.095, i);
       });
     } else if (currentStyle === 'wild') {
-      // Hilarious Wind-Blasted Gravity-Defying Hair!
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
-        const dx = Math.cos(a);
-        const dz = Math.sin(a) * 0.7;
-        addStrand(
-          [
-            new THREE.Vector3(dx * 0.18, 0.36, dz * 0.18),
-            new THREE.Vector3(dx * 0.58 + 0.18, 0.42 + (i % 3) * 0.12, dz * 0.4),
-            new THREE.Vector3(dx * 0.85 + 0.38, 0.25 + (i % 2) * 0.25, dz * 0.45)
-          ],
-          0.095,
-          i
-        );
+        const dx = Math.cos(a), dz = Math.sin(a) * 0.7;
+        addStrand([
+          new THREE.Vector3(dx * 0.18, 0.36, dz * 0.18),
+          new THREE.Vector3(dx * 0.58 + 0.18, 0.42 + (i % 3) * 0.12, dz * 0.4),
+          new THREE.Vector3(dx * 0.85 + 0.38, 0.25 + (i % 2) * 0.25, dz * 0.45)
+        ], 0.095, i);
       }
     }
   }
@@ -645,35 +787,35 @@
   // 6. CUSTOMIZABLE 3D GLASSES & ACCESSORIES
   // ==========================================
   const glassesGroup = new THREE.Group();
-  glassesGroup.position.set(0, 0.04, 0.5);
+  glassesGroup.position.set(0, 0.045, 0.515);
   headGroup.add(glassesGroup);
 
   function rebuildGlasses() {
     while (glassesGroup.children.length > 0) glassesGroup.remove(glassesGroup.children[0]);
     if (currentGlasses === 'none') return;
 
-    const frameColor = currentGlasses === 'gold' ? 0xf4c97a : currentGlasses === 'pink' ? 0xff7eb6 : 0x101218;
-    const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, roughness: 0.25, metalness: 0.45 });
+    const frameColor = currentGlasses === 'gold' ? 0xf4c97a : currentGlasses === 'pink' ? 0xff7eb6 : 0x161922;
+    const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, roughness: 0.24, metalness: 0.48 });
     const lensMat = new THREE.MeshStandardMaterial({
       color: currentGlasses === 'pink' ? 0xff9ec9 : 0xd8f3ff,
       transparent: true,
-      opacity: currentGlasses === 'pink' ? 0.38 : 0.14,
+      opacity: currentGlasses === 'pink' ? 0.28 : 0.11,
       roughness: 0.05
     });
 
     [-0.175, 0.175].forEach((gx) => {
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.022, 10, 24), frameMat);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.021, 10, 24), frameMat);
       rim.scale.set(1.12, 0.94, 1);
       rim.position.x = gx;
       glassesGroup.add(rim);
 
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.125, 20), lensMat);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.122, 20), lensMat);
       lens.scale.set(1.1, 0.92, 1);
       lens.position.set(gx, 0, -0.005);
       glassesGroup.add(lens);
     });
 
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.028, 0.025), frameMat);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.026, 0.024), frameMat);
     bridge.position.y = 0.02;
     glassesGroup.add(bridge);
   }
@@ -686,9 +828,9 @@
     if (currentExtra === 'none') return;
 
     if (currentExtra === 'santa') {
-      const redMat = new THREE.MeshStandardMaterial({ color: 0xd93838, roughness: 0.65 });
+      const redMat = new THREE.MeshStandardMaterial({ color: 0xd93838, roughness: 0.62 });
       const fluffyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
-      const brim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.085, 12, 24), fluffyMat);
+      const brim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.082, 12, 24), fluffyMat);
       brim.rotation.x = Math.PI / 2;
       brim.position.set(0, 0.44, 0.02);
       extraGroup.add(brim);
@@ -712,26 +854,8 @@
         loop.position.x = bx;
         g.add(loop);
       });
-      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), satinMat);
-      g.add(knot);
+      g.add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), satinMat));
       extraGroup.add(g);
-    } else if (currentExtra === 'antlers') {
-      const antMat = new THREE.MeshStandardMaterial({ color: 0x5c3721, roughness: 0.7 });
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.032, 8, 24, Math.PI), new THREE.MeshStandardMaterial({ color: 0xc84b4b }));
-      band.position.set(0, 0.14, 0.04);
-      extraGroup.add(band);
-
-      [-1, 1].forEach((s) => {
-        const main = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.44, 10), antMat);
-        main.position.set(s * 0.28, 0.66, 0.04);
-        main.rotation.z = -s * 0.32;
-        extraGroup.add(main);
-
-        const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.22, 8), antMat);
-        branch.position.set(s * 0.38, 0.74, 0.04);
-        branch.rotation.z = -s * 0.95;
-        extraGroup.add(branch);
-      });
     } else if (currentExtra === 'tiara') {
       const tiara = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.028, 10, 24, Math.PI), goldGlowMat);
       tiara.rotation.x = -0.35;
@@ -747,7 +871,7 @@
   }
 
   // ==========================================
-  // 7. 3D FLOATING PARTICLE FX (SPARKLES, WIND, HAIR SNIPS)
+  // 7. 3D FLOATING PARTICLE FX
   // ==========================================
   const fxList = [];
 
@@ -786,30 +910,28 @@
     }
   }
 
-  // Initial Build
   rebuildHair();
   rebuildGlasses();
   rebuildExtra();
 
   // ==========================================
-  // 8. CAMERA ORBIT & ANIMATION STATE MACHINE
+  // 8. CAMERA ORBIT & CLEAN POSE STATE MACHINE
   // ==========================================
   let targetYaw = 0;
   let currentYaw = 0;
-  let targetPitch = 0.14;
-  let currentPitch = 0.14;
-  let targetDist = 4.3;
-  let currentDist = 4.3;
+  let targetPitch = 0.08;
+  let currentPitch = 0.08;
+  let targetDist = 4.65;
+  let currentDist = 4.65;
   let autoSpin = false;
 
   let isPoseMode = false;
-  let activePose = 'idle'; // idle | blow | shock | wink | flip | spin | shy
+  let activePose = 'idle';
   let actionTimer = 0;
   let time = 0;
   let nextBlink = 2.4;
-  let blinkVal = 0;
+  let blinkTime = 0;
 
-  // Touch & Mouse 360° Orbit inside 3D Canvas
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
@@ -829,16 +951,13 @@
     lastX = e.clientX;
     lastY = e.clientY;
     targetYaw -= dx * 0.011;
-    targetPitch = Math.max(-0.22, Math.min(0.65, targetPitch + dy * 0.006));
+    targetPitch = Math.max(-0.18, Math.min(0.62, targetPitch + dy * 0.006));
   });
 
-  function stopDrag() {
-    dragging = false;
-  }
+  function stopDrag() { dragging = false; }
   mount.addEventListener('pointerup', stopDrag);
   mount.addEventListener('pointercancel', stopDrag);
 
-  // Camera View Preset Buttons
   const camBtns = document.querySelectorAll('.cam-btn');
   camBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -847,9 +966,9 @@
       btn.classList.add('active');
       autoSpin = false;
 
-      if (mode === 'front') { targetYaw = 0; targetPitch = 0.14; }
-      else if (mode === 'side') { targetYaw = 1.25; targetPitch = 0.12; }
-      else if (mode === 'back') { targetYaw = Math.PI; targetPitch = 0.15; }
+      if (mode === 'front') { targetYaw = 0; targetPitch = 0.08; }
+      else if (mode === 'side') { targetYaw = 1.25; targetPitch = 0.08; }
+      else if (mode === 'back') { targetYaw = Math.PI; targetPitch = 0.1; }
       else if (mode === 'spin') { autoSpin = true; }
       window.STH.audio.play('peek');
     });
@@ -872,7 +991,6 @@
     });
   });
 
-  // Hair Style Picker
   const styleBtns = document.querySelectorAll('[data-hair-style]');
   styleBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -894,7 +1012,6 @@
     });
   });
 
-  // Hair Color Picker
   const colorBtns = document.querySelectorAll('[data-hair-color]');
   colorBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -909,7 +1026,6 @@
     });
   });
 
-  // Glasses Picker
   const glassBtns = document.querySelectorAll('[data-glasses]');
   glassBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -922,7 +1038,6 @@
     });
   });
 
-  // Extras / Accessories Picker
   const extraBtns = document.querySelectorAll('[data-extra]');
   extraBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -937,7 +1052,6 @@
     });
   });
 
-  // Interactive Live Tools
   document.querySelectorAll('[data-salon-tool]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tool = btn.getAttribute('data-salon-tool');
@@ -975,7 +1089,7 @@
         const styles = ['signature', 'bob', 'buns', 'wavy', 'wild'];
         const colors = ['black', 'blue', 'pink', 'lavender', 'gold', 'rainbow'];
         const glasses = ['black', 'gold', 'pink', 'none'];
-        const extras = ['none', 'santa', 'bow', 'antlers', 'tiara'];
+        const extras = ['none', 'santa', 'bow', 'tiara'];
         currentStyle = styles[Math.floor(Math.random() * styles.length)];
         currentColor = colors[Math.floor(Math.random() * colors.length)];
         currentGlasses = glasses[Math.floor(Math.random() * glasses.length)];
@@ -997,7 +1111,6 @@
     });
   });
 
-  // DONE ✨ -> Switch to Custom 3D Pose Showcase (Keeping 100% of your custom STH!)
   const doneBtn = document.getElementById('salon-done-btn');
   const editBtn = document.getElementById('salon-edit-btn');
   const snapBtn = document.getElementById('salon-snap-btn');
@@ -1009,12 +1122,12 @@
     poseBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-pose') === poseName));
 
     if (poseName === 'wink') {
-      autoSpin = false; targetYaw = 0.08; targetPitch = 0.12;
+      autoSpin = false; targetYaw = 0.08; targetPitch = 0.06;
       triggerFlash(); spawn3DFx('sparkle');
       window.STH.audio.play('camera');
       showSpeech('Bad hair day? Not my problem. 😉📸');
     } else if (poseName === 'flip') {
-      autoSpin = false; targetYaw = -0.25; targetPitch = 0.14;
+      autoSpin = false; targetYaw = -0.22; targetPitch = 0.08;
       spawn3DFx('sparkle');
       window.STH.audio.play('brush');
       showSpeech('Slow-mo shampoo commercial moment 💁‍♀️✨');
@@ -1024,7 +1137,7 @@
       window.STH.audio.play('chime');
       showSpeech('Look at it from EVERY angle! 💃');
     } else if (poseName === 'shy') {
-      autoSpin = false; targetYaw = 0; targetPitch = 0.16;
+      autoSpin = false; targetYaw = 0; targetPitch = 0.1;
       window.STH.audio.play('peek');
       showSpeech('Okay stop staring… I know I look good 🙈');
     }
@@ -1033,8 +1146,8 @@
   doneBtn.addEventListener('click', () => {
     isPoseMode = true;
     dock.classList.add('pose-mode');
-    targetDist = 3.55;
-    divaSpot.intensity = 1.6;
+    targetDist = 4.05;
+    divaSpot.intensity = 1.4;
     setCelebrityPose('wink');
   });
 
@@ -1042,7 +1155,7 @@
     isPoseMode = false;
     dock.classList.remove('pose-mode');
     autoSpin = false;
-    targetDist = 4.3;
+    targetDist = 4.65;
     divaSpot.intensity = 0;
     activePose = 'idle';
     swivelGroup.rotation.y = 0;
@@ -1053,7 +1166,6 @@
     btn.addEventListener('click', () => setCelebrityPose(btn.getAttribute('data-pose')));
   });
 
-  // Polaroid Snapshot of Custom 3D STH!
   snapBtn.addEventListener('click', () => {
     triggerFlash();
     window.STH.audio.play('camera');
@@ -1068,18 +1180,14 @@
   });
 
   // ==========================================
-  // 10. 60FPS ANIMATION LOOP (AUTO-PAUSES OFF-SCREEN!)
+  // 10. 60FPS ANIMATION LOOP (ZERO-CLIPPING POSES)
   // ==========================================
   let isVisible = false;
   let rafId = null;
   let lastTs = 0;
 
   function animate(ts) {
-    if (!isVisible) {
-      rafId = null;
-      return;
-    }
-
+    if (!isVisible) { rafId = null; return; }
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
@@ -1090,13 +1198,12 @@
       if (actionTimer <= 0) activePose = 'idle';
     }
 
-    // Smooth camera orbit
     if (autoSpin) targetYaw += dt * 1.1;
     currentYaw += (targetYaw - currentYaw) * Math.min(1, dt * 8);
     currentPitch += (targetPitch - currentPitch) * Math.min(1, dt * 8);
     currentDist += (targetDist - currentDist) * Math.min(1, dt * 7);
 
-    const lookY = 1.55;
+    const lookY = 1.5;
     camera.position.set(
       Math.sin(currentYaw) * Math.cos(currentPitch) * currentDist,
       lookY + Math.sin(currentPitch) * currentDist,
@@ -1104,68 +1211,85 @@
     );
     camera.lookAt(0, lookY, 0);
 
-    // Living Breathing + Wagging Tail
+    // Living Room Details
+    fairyBulbs.forEach((fb) => {
+      fb.mat.emissiveIntensity = 0.55 + Math.sin(time * 3.2 + fb.phase) * 0.45;
+    });
+    dustMotes.forEach((dm) => {
+      dm.mesh.position.y = dm.base.y + Math.sin(time * 0.9 + dm.base.phase) * 0.14;
+      dm.mesh.position.x = dm.base.x + Math.cos(time * 0.7 + dm.base.phase) * 0.1;
+    });
+    treeStar.rotation.y = time * 1.4;
+
+    // STH Breathing & Tail Wag
     bodyGroup.position.y = 0.48 + Math.sin(time * 2.5) * 0.014;
     tailPivot.rotation.z = Math.sin(time * 3.4) * 0.14;
     tailPivot.rotation.y = Math.cos(time * 2.2) * 0.1;
 
-    // Natural Eye Blinking
+    // Natural Blinking
     nextBlink -= dt;
     if (nextBlink <= 0) {
-      blinkVal = 1;
-      nextBlink = 2.4 + Math.random() * 2.6;
+      blinkTime = 0.14;
+      nextBlink = 2.6 + Math.random() * 2.5;
     }
-    blinkVal = Math.max(0, blinkVal - dt * 7);
-    const blinkRot = -1.35 + blinkVal * 1.35;
+    if (blinkTime > 0) blinkTime -= dt;
+    const isBlinking = blinkTime > 0;
 
-    // Reset default facial/arm targets
-    let headRotY = Math.sin(time * 1.1) * 0.07;
-    let headRotZ = Math.sin(time * 1.5) * 0.03;
-    let lArmX = -0.55, lArmZ = 0.22;
-    let rArmX = -0.55, rArmZ = -0.22;
-    let lLid = blinkRot, rLid = blinkRot;
+    // Safe Arm Targets (Never Collide With Chin or Torso!)
+    let headRotY = Math.sin(time * 1.1) * 0.06;
+    let headRotZ = Math.sin(time * 1.5) * 0.025;
+    let lShX = -0.35, lShZ = -0.22, lElbX = -0.62;
+    let rShX = -0.35, rShZ = 0.22, rElbX = -0.62;
+    let lEyeShut = isBlinking;
+    let rEyeShut = isBlinking;
     shockMouth.visible = false;
     smileMouth.visible = true;
-    blushMat.opacity = 0.42;
+    blushMat.opacity = 0.45;
 
     if (activePose === 'blow') {
       headRotZ = 0.14 + Math.sin(time * 28) * 0.04;
-      rArmX = -2.25; rArmZ = -0.25; // Holding glasses!
+      rShX = -0.65; rShZ = 1.05; rElbX = -0.95;
+      lShX = -0.45; lShZ = -0.8; lElbX = -0.45;
+      lEyeShut = false; rEyeShut = false;
       shockMouth.visible = true; smileMouth.visible = false;
       hairStrands.forEach((s) => {
         s.rotation.z = 0.28 + Math.sin(time * 24 + (s.userData.phase || 0)) * 0.1;
       });
     } else if (activePose === 'shock') {
-      headRotZ = Math.sin(time * 20) * 0.06;
-      lArmX = -2.3; lArmZ = 0.45;
-      rArmX = -2.3; rArmZ = -0.45;
+      headRotZ = Math.sin(time * 20) * 0.05;
+      lShX = -0.6; lShZ = -1.35; lElbX = -0.65;
+      rShX = -0.6; rShZ = 1.35; rElbX = -0.65;
+      lEyeShut = false; rEyeShut = false;
       shockMouth.visible = true; smileMouth.visible = false;
       hairStrands.forEach((s) => { s.rotation.z *= 0.85; });
     } else if (activePose === 'wink') {
-      headRotZ = -0.14;
-      headRotY = 0.16;
-      rLid = 0.05; // Cheeky Wink!
-      lArmX = -2.35; lArmZ = 0.42; // Peace / Diva hand up!
-      rArmX = -2.1; rArmZ = -0.22; // Touching glasses!
-      blushMat.opacity = 0.65;
+      headRotZ = -0.1;
+      headRotY = 0.14;
+      lEyeShut = false;
+      rEyeShut = true; // Clean curved happy wink!
+      // Cheerful wave out to viewer's right, relaxed left arm on armrest!
+      rShX = -0.35; rShZ = 1.48 + Math.sin(time * 6) * 0.14; rElbX = -0.38;
+      lShX = -0.42; lShZ = -0.26; lElbX = -0.62;
+      blushMat.opacity = 0.68;
       hairStrands.forEach((s) => { s.rotation.z = Math.sin(time * 2.2) * 0.03; });
     } else if (activePose === 'flip') {
-      const wave = Math.sin(time * 4.5);
-      headRotY = wave * 0.42;
-      headRotZ = -wave * 0.18;
-      lArmX = -1.9; lArmZ = 0.5;
-      rArmX = -0.7; rArmZ = -0.4;
-      hairStrands.forEach((s) => { s.rotation.z = -wave * 0.2; });
+      const wave = Math.sin(time * 4.2);
+      headRotY = wave * 0.38;
+      headRotZ = -wave * 0.15;
+      lShX = -0.45; lShZ = -1.05; lElbX = -0.55;
+      rShX = -0.45; rShZ = 0.65; rElbX = -0.55;
+      hairStrands.forEach((s) => { s.rotation.z = -wave * 0.18; });
     } else if (activePose === 'spin') {
-      swivelGroup.rotation.y += dt * 1.4;
-      lArmX = -2.2 + Math.sin(time * 6) * 0.25; lArmZ = 0.55;
-      rArmX = -2.2 - Math.sin(time * 6) * 0.25; rArmZ = -0.55;
+      swivelGroup.rotation.y += dt * 1.45;
+      lShX = -0.45; lShZ = -1.42 + Math.sin(time * 6) * 0.18; lElbX = -0.4;
+      rShX = -0.45; rShZ = 1.42 - Math.sin(time * 6) * 0.18; rElbX = -0.4;
       hairStrands.forEach((s) => { s.rotation.z = 0.14; });
     } else if (activePose === 'shy') {
-      headRotZ = 0.16;
-      headRotY = Math.sin(time * 2) * 0.12;
-      lArmX = -1.55; lArmZ = -0.18;
-      rArmX = -1.55; rArmZ = 0.18;
+      headRotZ = 0.13;
+      headRotY = Math.sin(time * 2.2) * 0.1;
+      lEyeShut = true; rEyeShut = true;
+      lShX = -0.55; lShZ = -0.32; lElbX = -0.75;
+      rShX = -0.55; rShZ = 0.32; rElbX = -0.75;
       blushMat.opacity = 0.85;
       hairStrands.forEach((s) => { s.rotation.z *= 0.88; });
     } else {
@@ -1173,18 +1297,19 @@
       hairStrands.forEach((s) => { s.rotation.z *= 0.86; });
     }
 
-    // Smoothly interpolate head, arms & eyelids
+    setEyeClosed(leftEye, lEyeShut);
+    setEyeClosed(rightEye, rEyeShut);
+
     const k = Math.min(1, dt * 10);
     headGroup.rotation.y += (headRotY - headGroup.rotation.y) * k;
     headGroup.rotation.z += (headRotZ - headGroup.rotation.z) * k;
-    leftArm.rotation.x += (lArmX - leftArm.rotation.x) * k;
-    leftArm.rotation.z += (lArmZ - leftArm.rotation.z) * k;
-    rightArm.rotation.x += (rArmX - rightArm.rotation.x) * k;
-    rightArm.rotation.z += (rArmZ - rightArm.rotation.z) * k;
-    leftEye.lid.rotation.x += (lLid - leftEye.lid.rotation.x) * Math.min(1, dt * 18);
-    rightEye.lid.rotation.x += (rLid - rightEye.lid.rotation.x) * Math.min(1, dt * 18);
+    leftArm.shoulder.rotation.x += (lShX - leftArm.shoulder.rotation.x) * k;
+    leftArm.shoulder.rotation.z += (lShZ - leftArm.shoulder.rotation.z) * k;
+    leftArm.elbow.rotation.x += (lElbX - leftArm.elbow.rotation.x) * k;
+    rightArm.shoulder.rotation.x += (rShX - rightArm.shoulder.rotation.x) * k;
+    rightArm.shoulder.rotation.z += (rShZ - rightArm.shoulder.rotation.z) * k;
+    rightArm.elbow.rotation.x += (rElbX - rightArm.elbow.rotation.x) * k;
 
-    // Update 3D FX particles
     for (let i = fxList.length - 1; i >= 0; i--) {
       const f = fxList[i];
       f.life -= dt;
@@ -1217,7 +1342,7 @@
           if (!rafId) rafId = requestAnimationFrame(animate);
           if (!greeted) {
             greeted = true;
-            setTimeout(() => showSpeech("Today's appointment: Financial damage. Drag me to look around! 💇‍♀️", 3400), 400);
+            showSpeech("Today's appointment: Financial damage. Drag me to look around! 💇‍♀️");
           }
         }
       });
