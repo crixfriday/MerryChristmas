@@ -37,12 +37,11 @@ button {
   touch-action: manipulation;
 }
 
-/* Lock scrolling during Loader or Chapter 0 Intro */
+/* Lock scroll ONLY on Loader or before clicking Catch button in Ch 0.
+   Never lock body height for modals so Safari NEVER jumps back to Ch 0! */
 body.is-loading,
-body.intro-locked,
-body.game-open {
+body.intro-locked {
   overflow: hidden;
-  height: 100dvh;
   overscroll-behavior: none;
 }
 
@@ -76,7 +75,7 @@ body.game-open {
   opacity: 1;
 }
 
-/* Camera Shake Utility */
+/* Safe Local Shake Utility (never jumps page scroll) */
 @keyframes camShake {
   0%, 100% { transform: translate3d(0, 0, 0); }
   20% { transform: translate3d(-6px, 4px, 0); }
@@ -86,7 +85,7 @@ body.game-open {
 }
 
 .shaking {
-  animation: camShake 0.35s ease;
+  animation: camShake 0.34s ease;
 }
 
 /* Floating Top HUD */
@@ -115,7 +114,7 @@ body.game-open {
   align-items: center;
   gap: 6px;
   border: 1px solid rgba(234, 244, 244, 0.22);
-  background: rgba(11, 29, 24, 0.65);
+  background: rgba(11, 29, 24, 0.68);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: var(--snow-white);
@@ -225,7 +224,7 @@ body.game-open {
   overflow: hidden;
 }
 
-/* Placeholders for Chapters 2-8 */
+/* Placeholders for Chapters 3-8 */
 .placeholder-scene {
   display: flex;
   align-items: center;
