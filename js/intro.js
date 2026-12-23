@@ -1,5 +1,9 @@
 (function () {
   const introScene = document.getElementById('ch-0');
+  const forestBgImg = document.getElementById('forest-bg-img');
+  const peekImg = document.getElementById('sth-peek-img');
+  const runImg = document.getElementById('sth-run-img');
+
   const darkCurtain = document.getElementById('intro-dark');
   const whisper = document.getElementById('sound-whisper');
   const line1 = document.getElementById('intro-title-1');
@@ -13,6 +17,31 @@
   const fairyLights = document.getElementById('fairy-lights');
   const leftTree = document.getElementById('left-tree');
   const introBanana = document.getElementById('intro-banana');
+
+  // Reliable image loader (fixes Safari cache & instant-load race)
+  function bindImage(imgEl, onReady) {
+    if (!imgEl) return;
+    if (imgEl.complete && imgEl.naturalWidth > 0) {
+      onReady();
+    } else {
+      imgEl.addEventListener('load', () => {
+        if (imgEl.naturalWidth > 0) onReady();
+      });
+    }
+  }
+
+  bindImage(forestBgImg, () => {
+    forestBgImg.classList.add('loaded');
+    introScene.classList.add('has-forest-photo');
+  });
+
+  bindImage(peekImg, () => {
+    peeker.classList.add('img-loaded');
+  });
+
+  bindImage(runImg, () => {
+    runner.classList.add('img-loaded');
+  });
 
   let timers = [];
   let sequenceFinished = false;
@@ -39,7 +68,7 @@
     peeker.classList.remove('show', 'wave');
     giftBox.classList.remove('stolen');
     runner.classList.remove('sprint');
-    void runner.offsetWidth; // reset CSS animation cleanly
+    void runner.offsetWidth;
   }
 
   function playIntroSequence() {
@@ -85,7 +114,7 @@
     schedule(() => {
       actions.classList.add('show');
       sequenceFinished = true;
-    }, 5750);
+    }, 5900);
   }
 
   // CTA: Catch That Little Idiot -> Chase into Chapter 1
@@ -127,6 +156,5 @@
     window.STH.app.collectBanana('intro', introBanana);
   });
 
-  // Start automatically on page load
   playIntroSequence();
 })();
