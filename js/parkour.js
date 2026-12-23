@@ -1,6 +1,6 @@
 /* ==========================================
-   STH 16-BIT PIXEL ART PARKOUR ENGINE (v2)
-   Fixed cute pixel eyes, reliable jumps, zero iOS zoom!
+   STH 16-BIT PIXEL PARKOUR ENGINE (v3)
+   HD 32x40 Pixel STH + Tap Anywhere to Jump!
    ========================================== */
 (function () {
   const modal = document.getElementById('parkour-modal');
@@ -14,7 +14,6 @@
   const bestEl = document.getElementById('parkour-best');
   const speedEl = document.getElementById('parkour-speed');
   const failsEl = document.getElementById('parkour-fails');
-  const arena = document.getElementById('parkour-arena');
   const canvas = document.getElementById('parkour-canvas');
   const ctx = canvas.getContext('2d');
 
@@ -30,154 +29,232 @@
   if (bestEl) bestEl.textContent = bestScore;
 
   // ==========================================
-  // PIXEL PALETTE & REDESIGNED CUTE STH SPRITES
+  // COLOR PALETTE (RICH 32-BIT SHADING FOR STH)
   // ==========================================
   const PAL = {
-    h: '#151722', // dark black hair
-    H: '#2e344a', // hair shine
-    f: '#7a4b31', // warm brown monkey fur
-    F: '#a16846', // lighter fur / ear rim
-    s: '#f2c3a2', // warm peach skin
-    g: '#101218', // clean black glasses frame
-    w: '#ffffff', // eye highlight & snow
-    e: '#24140d', // big warm dark eyes
-    p: '#f08694', // cute rosy blush
-    b: '#6bb9e8', // STH sky-blue jacket
-    B: '#3c83b8', // jacket shading
-    c: '#fff4dc', // cream fur trim / scarf
-    d: '#e0a54a', // gold scarf pattern
-    l: '#2f3238', // charcoal leggings
-    k: '#d8c3a5', // fur winter boots
-    K: '#8e7559', // boot soles
-    t: '#19543c', // dark pine
-    T: '#2b7a57', // light pine
-    r: '#d94545', // red
-    R: '#992626', // dark red
-    y: '#ffd94a', // gold / banana
-    Y: '#e0a619', // banana shade
-    i: '#b8e1f5', // ice blue
-    o: '#f2852c', // carrot nose
-    m: '#39404d', // iron
-    M: '#5c6678', // iron light
-    u: '#593622'  // wood trunk
+    o: '#0d0f17', // crisp black glasses frame
+    h: '#181b26', // dark black hair base
+    H: '#2e354a', // hair mid-tone
+    a: '#4c5775', // hair glossy shine
+    f: '#6e4129', // warm brown monkey fur
+    F: '#99603f', // lighter fur / ear rim
+    S: '#d69c7a', // nose / smile / skin shadow
+    s: '#f5c9aa', // warm peach face skin
+    p: '#f28593', // cute rosy blush
+    w: '#ffffff', // crisp eye sparkle & snow
+    e: '#180c07', // deep glossy eye pupil
+    E: '#5e321e', // warm brown iris
+    b: '#6bb9e8', // STH sky-blue puffer jacket
+    B: '#4287bd', // puffer quilt shadow
+    v: '#9cd4f5', // puffer top highlight
+    c: '#fff5df', // cream fur trim & scarf
+    C: '#ded0b4', // cream shading / mittens
+    d: '#dba046', // warm gold scarf stripes
+    l: '#2e3138', // charcoal leggings
+    L: '#484d57', // leggings highlight
+    k: '#d9c5a7', // winter boot
+    K: '#8a7156', // boot sole
+    // Obstacles & items
+    t: '#19543c',
+    T: '#2b7a57',
+    r: '#d94545',
+    R: '#992626',
+    y: '#ffd94a',
+    Y: '#e0a619',
+    i: '#b8e1f5',
+    g: '#101218',
+    m: '#39404d',
+    M: '#5c6678',
+    u: '#593622',
+    n: '#f2852c'
   };
 
-  // Clean 16x22 STH with symmetric 2x2 glossy eyes inside black glasses!
+  // ==========================================
+  // HD 32x40 PIXEL STH SPRITES (SCALE = 1)
+  // ==========================================
+  const STH_HEAD_NORMAL = [
+    '..............hhhh.hhhh.........',
+    '............hhHHhhHhhHHhh.......',
+    '...........hhHaHhhhhhhHaHh......',
+    '..........hhhHHhffssffhHHhh.....',
+    '..........hhhffssssssssffhh.....',
+    '..........hhhfssssssssssfhh.....',
+    '..........hhhfsffssssffsfhh.....',
+    '..........hhhoooooosoooooohh....',
+    '........FshhhosweeooosweeohhsF..',
+    '........FshhhoseeEososeeEohhsF..',
+    '.........FhhhosEEsososEEsohhF...',
+    '..........hhhoppssoSossppohh....',
+    '..........hhhfoooosssoooofhh....',
+    '.........hhhhffssssssssffhhh....',
+    '.........hhhhffsssSSsssffhhh....',
+    '.........hhhhhffffffffffhhh.....'
+  ];
+
+  const STH_HEAD_BONK = [
+    '........yy.....d.....yy.........',
+    '............hhHHhhHhhHHhh.......',
+    '...........hhHaHhhhhhhHaHh......',
+    '..........hhhHHhffssffhHHhh.....',
+    '..........hhhffssssssssffhh.....',
+    '..........hhhfssssssssssfhh.....',
+    '..........hhhffssssssssffhh.....',
+    '..........hhhoooooosoooooohh....',
+    '........FshhhowwwwoowwwwwohhF...',
+    '........FshhhowwewosowwewohhsF..',
+    '.........FhhhowwwwosowwwwohhF...',
+    '..........hhhoppssoSossppohh....',
+    '..........hhhfoooosssoooofhh....',
+    '.........hhhhffssrrrrssffhhh....',
+    '.........hhhhffssrrrrssffhhh....',
+    '.........hhhhhffffffffffhhh.....'
+  ];
+
+  // Frame 1: Wide Stride
   const STH_RUN_1 = [
-    '...hhhhhhhhh....',
-    '..hHHhhhhhhhh...',
-    '.hhHhhhhhhhhhh..',
-    '.hhhffssssffhh..',
-    '.FhggggggggghF..',
-    '.shgswegsweghs..',
-    '.FhgseegseeghF..',
-    '..hggggsggggh...',
-    '..hhfpssspfhh...',
-    '..hhcdcdcdchh...',
-    '.cd.bbbbbbbh....',
-    'c..bbbbbbbb.....',
-    '...bbBbbbBcc....',
-    '.f.bbbbbbbs.....',
-    'f..BbbbbBB......',
-    '.ff.llllll......',
-    '...ll....ll.....',
-    '..cc......cc....',
-    '..kk......kk....',
-    '..KK......KK....'
+    ...STH_HEAD_NORMAL,
+    '..........hhhhccddccddccchh.....',
+    '.....ccddcc.hhddccddccddch......',
+    '...ddccddcc...ccddccddccc.......',
+    '..cc..........bbbbccddbb........',
+    '.............bvbbbbccdbbb.......',
+    '............bvvbbbbddcbbbc......',
+    '...........BBBBBBBBccBBBBcc.....',
+    '...........cbbbbbbbddbbbbCC.....',
+    '..ff.......Cbbbbbbbccbbbb.......',
+    '.fFf.......BBBBBBBBddBBBB.......',
+    '.ff........bbbbbbbbccbbbb.......',
+    '..ff.......bbbbbbbbbbbbbb.......',
+    '...ff......BBBBBBBBBBBBBB.......',
+    '....fff....BbbbbbbbbbbbbB.......',
+    '......ffff.lllLllllllLlll.......',
+    '.........fflllL......Llll.......',
+    '..........lllL........Llll......',
+    '.........lllL..........Llll.....',
+    '........cccc............cccc....',
+    '........cCCc............cCCc....',
+    '........kkkk............kkkk....',
+    '.......kkkkk............kkkkk...',
+    '.......KKKKK............KKKKK...',
+    '................................'
   ];
 
+  // Frame 2: Mid-Pass Bob (1px lower)
   const STH_RUN_2 = [
-    '................',
-    '...hhhhhhhhh....',
-    '..hHHhhhhhhhh...',
-    '.hhHhhhhhhhhhh..',
-    '.hhhffssssffhh..',
-    '.FhggggggggghF..',
-    '.shgswegsweghs..',
-    '.FhgseegseeghF..',
-    '..hggggsggggh...',
-    '..hhfpssspfhh...',
-    'cdhhcdcdcdchh...',
-    '...bbbbbbbh.....',
-    '..cbbbbbbbb.....',
-    '..sbbBbbbBB.....',
-    '.f.bbbbbbb......',
-    'f..BbbbbBB......',
-    '.ff..llll.......',
-    '....cc..cc......',
-    '....kk..kk......',
-    '....KK..KK......'
+    '................................',
+    ...STH_HEAD_NORMAL,
+    '......ccddhhhhccddccddccchh.....',
+    '....ddccdd..hhddccddccddch......',
+    '...cc.........ccddccddccc.......',
+    '..............bbbbccddbb........',
+    '.............bvbbbbccdbbb.......',
+    '............bvvbbbbddcbbbc......',
+    '...........BBBBBBBBccBBBBc......',
+    '...ff......bbbcbbbbddbbbbC......',
+    '..fFf......bbbCbbbbccbbbb.......',
+    '..ff.......BBBBBBBBddBBBB.......',
+    '...ff......bbbbbbbbccbbbb.......',
+    '....ff.....bbbbbbbbbbbbbb.......',
+    '.....fff...BBBBBBBBBBBBBB.......',
+    '.......ffffBbbbbbbbbbbbbB.......',
+    '..........f.lllLllllLlll........',
+    '.............lllL..Llll.........',
+    '.............lllL..Llll.........',
+    '............cccc....cccc........',
+    '............cCCc....cCCc........',
+    '............kkkk....kkkk........',
+    '............kkkkk...kkkkk.......',
+    '............KKKKK...KKKKK.......'
   ];
 
+  // Frame 3: Opposite Stride
   const STH_RUN_3 = [
-    '...hhhhhhhhh....',
-    '..hHHhhhhhhhh...',
-    '.hhHhhhhhhhhhh..',
-    '.hhhffssssffhh..',
-    '.FhggggggggghF..',
-    '.shgswegsweghs..',
-    '.FhgseegseeghF..',
-    '..hggggsggggh...',
-    '..hhfpssspfhh...',
-    '..hhcdcdcdchh...',
-    '.dc.bbbbbbbh....',
-    'd..bbbbbbbb.....',
-    '...cbbbbbbB.....',
-    '.f.sbbbbbbB.....',
-    'f..BbbbbBB......',
-    '.ff.llllll......',
-    '....ll..ll......',
-    '....cc..cc......',
-    '....kk..kk......',
-    '....KK..KK......'
+    ...STH_HEAD_NORMAL,
+    '..........hhhhccddccddccchh.....',
+    '....ddccdd..hhddccddccddch......',
+    '..ccddccdd....ccddccddccc.......',
+    '.dd...........bbbbccddbb........',
+    '.............bvbbbbccdbbb.......',
+    '............bvvbbbbddcbbbc......',
+    '..........cBBBBBBBBccBBBB.......',
+    '.........CCbbbbbbbbddbbbb.......',
+    '...ff......bbbbbbbbccbbbb.......',
+    '..fFf......BBBBBBBBddBBBB.......',
+    '..ff.......bbbbbbbbccbbbb.......',
+    '...ff......bbbbbbbbbbbbbb.......',
+    '....ff.....BBBBBBBBBBBBBB.......',
+    '.....fff...BbbbbbbbbbbbbB.......',
+    '.......ffff.lllLllllLlll........',
+    '..........f.lllL....Llll........',
+    '............lllL....Llll........',
+    '...........cccc......cccc.......',
+    '...........cCCc......cCCc.......',
+    '...........kkkk......kkkk.......',
+    '...........kkkkk.....kkkkk......',
+    '...........KKKKK.....KKKKK......',
+    '................................',
+    '................................'
   ];
 
+  // Jump Pose: Arm Raised + Tucked Boots + Flowing Scarf
   const STH_JUMP = [
-    '...hhhhhhhhh....',
-    '..hHHhhhhhhhh...',
-    '.hhHhhhhhhhhhh..',
-    '.hhhffssssffhh..',
-    '.FhggggggggghF..',
-    '.shgswegsweghs..',
-    '.FhgseegseeghF..',
-    '..hggggsggggh...',
-    '..hhfpssspfhh...',
-    '..hhcdcdcdchhs..',
-    '.cd.bbbbbbbbc...',
-    'c..bbbbbbbb.....',
-    '..cbbbbbbbB.....',
-    '..sBbbbbBB......',
-    '.f..llllll......',
-    'f..ll....ll.....',
-    '.f.cc....cc.....',
-    '...kk....kk.....',
-    '...KK....KK.....',
-    '................'
+    ...STH_HEAD_NORMAL,
+    '..........hhhhccddccddccchh..CC.',
+    '......ccdd..hhddccddccddch..ccc.',
+    '....ddccdd....ccddccddccc..bbb..',
+    '...ccdd.......bbbbccddbbbbbbb...',
+    '..cc.........bvbbbbccdbbbbbb....',
+    '............bvvbbbbddcbbbbb.....',
+    '...........cBBBBBBBBccBBBB......',
+    '..........CCbbbbbbbbddbbbb......',
+    '..ff........bbbbbbbbccbbbb......',
+    '.fFf........BBBBBBBBddBBBB......',
+    '.ff.........bbbbbbbbbbbbbb......',
+    '..ff........BbbbbbbbbbbbbB......',
+    '...ffff......lllLllllLlll.......',
+    '......ffff..lllL......Llll......',
+    '..........ffccc........cccc.....',
+    '...........cCCc........cCCc.....',
+    '...........kkkk........kkkk.....',
+    '...........kkkkk.......kkkkk....',
+    '...........KKKKK.......KKKKK....',
+    '................................',
+    '................................',
+    '................................',
+    '................................',
+    '................................'
   ];
 
+  // Crash / Bonk Pose
   const STH_BONK = [
-    '..y...d....y....',
-    '...hhhhhhhhh....',
-    '..hHHhhhhhhhh...',
-    '.hhHhhhhhhhhhh..',
-    '.FhggggggggghF..',
-    '.shgwewgwewghs..',
-    '.FhgwwwgwwwghF..',
-    '..hggggsggggh...',
-    '..hhfsrrrsfhh...',
-    '..hhcdcdcdchh...',
-    '.s.cbbbbbbbc.s..',
-    '...bbbbbbbb.....',
-    '...bbBbbbBB.....',
-    '.f.BbbbbBB......',
-    'f..lllllll......',
-    '.f.ll...ll......',
-    '..cc.....cc.....',
-    '..kk.....kk.....',
-    '..KK.....KK.....',
-    '................'
+    ...STH_HEAD_BONK,
+    '..........hhhhccddccddccchh.....',
+    '.....ccdd...hhddccddccddch......',
+    '....cc........ccddccddccc.......',
+    '.......CC.....bbbbccddbb....CC..',
+    '........ccc..bvbbbbccdbbb..ccc..',
+    '.........bbbbvvbbbbddcbbbbb.....',
+    '...........BBBBBBBBccBBBB.......',
+    '..ff.......bbbbbbbbddbbbb.......',
+    '.fFf.......bbbbbbbbccbbbb.......',
+    '.ff........BBBBBBBBddBBBB.......',
+    '..ff.......bbbbbbbbbbbbbb.......',
+    '...fff.....BBBBBBBBBBBBBB.......',
+    '.....ffff..BbbbbbbbbbbbbB.......',
+    '........fff.lllL....Llll........',
+    '...........lllL......Llll.......',
+    '..........cccc........cccc......',
+    '..........cCCc........cCCc......',
+    '..........kkkk........kkkk......',
+    '.........kkkkk........kkkkk.....',
+    '.........KKKKK........KKKKK.....',
+    '................................',
+    '................................',
+    '................................',
+    '................................'
   ];
 
+  // Obstacles & Bananas (classic crisp pixel scale = 2)
   const SPR_TREE_A = [
     '......yy......',
     '.....yyyy.....',
@@ -227,7 +304,7 @@
     '..hhhhhhhh..',
     '...wwwwww...',
     '..wwgwwgww..',
-    '..wwwwooow..',
+    '..wwwwnnnw..',
     '...iwggwi...',
     '..bbbbbbbb..',
     '..iwwwwwwbb.',
@@ -288,7 +365,7 @@
     '..fY......'
   ];
 
-  function drawSprite(matrix, x, y, scale = 2) {
+  function drawSprite(matrix, x, y, scale = 1) {
     const px = Math.round(x);
     const py = Math.round(y);
     for (let r = 0; r < matrix.length; r++) {
@@ -329,7 +406,7 @@
   let lastTouchTime = 0;
 
   const player = {
-    x: 42,
+    x: 40,
     y: GROUND_Y - 40,
     w: 32,
     h: 40,
@@ -420,23 +497,23 @@
     const onGround = player.y >= GROUND_Y - player.h - 2 || player.coyote > 0;
     if (onGround && player.jumps === 0) {
       player.y = Math.min(player.y, GROUND_Y - player.h - 2);
-      player.vy = -300;
+      player.vy = -305;
       player.jumps = 1;
       player.coyote = 0;
       player.jumpBuffer = 0;
-      player.squashX = 0.82;
-      player.squashY = 1.22;
-      spawnParticles(player.x + 14, GROUND_Y - 2, 7, ['#ffffff', '#b8e1f5', '#dceef2'], 55, 58);
+      player.squashX = 0.84;
+      player.squashY = 1.2;
+      spawnParticles(player.x + 18, GROUND_Y - 2, 7, ['#ffffff', '#b8e1f5', '#dceef2'], 55, 58);
       window.STH.audio.play('pxJump');
       return true;
     } else if (player.jumps < 2) {
-      player.vy = -255;
+      player.vy = -260;
       player.jumps = 2;
       player.jumpBuffer = 0;
       player.spinAngle = 0.01;
-      player.squashX = 0.84;
-      player.squashY = 1.18;
-      spawnParticles(player.x + 16, player.y + 34, 10, ['#6bb9e8', '#ffffff', '#ffd94a'], 75, 62);
+      player.squashX = 0.86;
+      player.squashY = 1.16;
+      spawnParticles(player.x + 18, player.y + 34, 10, ['#6bb9e8', '#ffffff', '#ffd94a'], 75, 62);
       window.STH.audio.play('pxDoubleJump');
       return true;
     }
@@ -445,7 +522,6 @@
 
   function requestJump() {
     if (!running || player.crashed) return;
-    // Try immediate jump first so zero frames are wasted; otherwise buffer it
     if (!performJump()) {
       player.jumpBuffer = 0.14;
     }
@@ -617,14 +693,14 @@
 
   function drawPlayer() {
     const heightAboveGround = Math.max(0, GROUND_Y - player.h - player.y);
-    const shadowW = Math.max(10, Math.round(26 - heightAboveGround * 0.16));
+    const shadowW = Math.max(10, Math.round(24 - heightAboveGround * 0.16));
     ctx.fillStyle = 'rgba(15, 38, 56, 0.35)';
-    ctx.fillRect(Math.round(player.x + 16 - shadowW / 2), GROUND_Y - 2, shadowW, 3);
+    ctx.fillRect(Math.round(player.x + 18 - shadowW / 2), GROUND_Y - 2, shadowW, 3);
 
     for (const tr of trails) {
       ctx.save();
-      ctx.globalAlpha = tr.alpha * 0.45;
-      drawSprite(tr.sprite, tr.x, tr.y, 2);
+      ctx.globalAlpha = tr.alpha * 0.4;
+      drawSprite(tr.sprite, tr.x, tr.y, 1);
       ctx.restore();
     }
 
@@ -648,7 +724,7 @@
       ctx.translate(0, player.h / 2);
     }
     ctx.scale(player.squashX, player.squashY);
-    drawSprite(sprite, -player.w / 2, -player.h, 2);
+    drawSprite(sprite, -player.w / 2, -player.h, 1);
     ctx.restore();
   }
 
@@ -740,8 +816,6 @@
     player.vy += 840 * dt;
     player.y += player.vy * dt;
 
-    // IMPORTANT FIX: Only snap to ground when falling (player.vy >= 0)!
-    // Prevents an upward jump from ever getting cancelled on frame 0!
     if (player.y >= GROUND_Y - player.h && player.vy >= 0) {
       player.y = GROUND_Y - player.h;
       player.vy = 0;
@@ -749,13 +823,13 @@
       player.coyote = 0.09;
       player.spinAngle = 0;
       if (wasInAir) {
-        player.squashX = 1.2;
-        player.squashY = 0.82;
-        spawnParticles(player.x + 14, GROUND_Y - 2, 5, ['#ffffff', '#c2e3f2'], 45, 35);
+        player.squashX = 1.18;
+        player.squashY = 0.84;
+        spawnParticles(player.x + 16, GROUND_Y - 2, 5, ['#ffffff', '#c2e3f2'], 45, 35);
       }
       player.runTimer += dt * (8.5 * mult);
       if (Math.random() < 0.25) {
-        spawnParticles(player.x + 6, GROUND_Y - 2, 1, ['#ffffff'], 18, 22);
+        spawnParticles(player.x + 10, GROUND_Y - 2, 1, ['#ffffff'], 18, 22);
       }
     } else {
       player.coyote = Math.max(0, player.coyote - dt);
@@ -782,17 +856,18 @@
       const ob = obstacles[i];
       ob.x -= speed * dt;
 
-      if (!ob.passed && ob.x + ob.w < player.x) {
+      if (!ob.passed && ob.x + ob.w < player.x + 6) {
         ob.passed = true;
         score += 1;
         scoreEl.textContent = score;
-        addPopup(player.x + 12, player.y - 4, '+1', '#bdf4ff');
+        addPopup(player.x + 14, player.y - 4, '+1', '#bdf4ff');
         window.STH.audio.play('chime');
       }
 
-      const px1 = player.x + 8;
+      // Fair hitbox centered on STH's body (ignores fluttering tail/scarf!)
+      const px1 = player.x + 11;
       const py1 = player.y + 8;
-      const px2 = player.x + player.w - 8;
+      const px2 = player.x + player.w - 6;
       const py2 = player.y + player.h - 4;
 
       const ox1 = ob.x + ob.padX;
@@ -814,7 +889,7 @@
       bn.y = bn.baseY + Math.sin(elapsed * 6 + bn.phase) * 4;
 
       const hit =
-        player.x + 4 < bn.x + bn.w &&
+        player.x + 8 < bn.x + bn.w &&
         player.x + player.w - 4 > bn.x &&
         player.y + 4 < bn.y + bn.h &&
         player.y + player.h > bn.y;
@@ -911,7 +986,7 @@
     document.body.classList.add('game-open');
     drawPreview();
     overlayTitle.textContent = 'STH PIXEL PARKOUR';
-    overlaySub.textContent = 'Jump over obstacles & grab pixel bananas! Speed rises the longer you survive.';
+    overlaySub.textContent = 'Tap ANYWHERE on screen to jump & double-jump!';
     startBtn.textContent = 'START GAME ▶';
     overlay.classList.remove('hidden');
   });
@@ -934,11 +1009,21 @@
     rafId = requestAnimationFrame(frameLoop);
   });
 
-  // 100% Block iPhone Safari Double-Tap Zoom inside Game Arena!
-  arena.addEventListener(
+  // ==========================================
+  // FULL-SCREEN TAP CONTROLS (ANYWHERE EXCEPT ✕ & START)
+  // ==========================================
+  function isExcludedButton(target) {
+    return Boolean(
+      target &&
+      target.closest &&
+      (target.closest('#parkour-close-btn') || target.closest('#parkour-start-btn'))
+    );
+  }
+
+  modal.addEventListener(
     'touchstart',
     (e) => {
-      if (e.target === startBtn) return;
+      if (!running || isExcludedButton(e.target)) return;
       e.preventDefault();
       lastTouchTime = Date.now();
       requestJump();
@@ -946,23 +1031,21 @@
     { passive: false }
   );
 
-  arena.addEventListener(
+  modal.addEventListener(
     'touchend',
     (e) => {
-      if (e.target === startBtn) return;
+      if (!running || isExcludedButton(e.target)) return;
       e.preventDefault();
     },
     { passive: false }
   );
 
-  // Desktop mouse support (ignores phantom click after mobile touch)
-  arena.addEventListener('mousedown', (e) => {
-    if (e.target === startBtn) return;
+  modal.addEventListener('mousedown', (e) => {
+    if (!running || isExcludedButton(e.target)) return;
     if (Date.now() - lastTouchTime < 500) return;
     requestJump();
   });
 
-  // Block double-tap zoom anywhere on the modal cabinet while playing
   modal.addEventListener(
     'dblclick',
     (e) => {
