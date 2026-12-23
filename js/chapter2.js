@@ -1,6 +1,5 @@
 /* ==========================================
-   CHAPTER 2 — 3D PREMIUM LUXURY HAIR STUDIO (v13)
-   Pre-warms during Loading Screen + runs strictly when Chapter 2 is active!
+   CHAPTER 2 — 3D PREMIUM LUXURY HAIR STUDIO (v15)
    ========================================== */
 (function () {
   const mount = document.getElementById('ch2-canvas-mount');
@@ -53,9 +52,6 @@
 
   const THREE = window.THREE;
 
-  // ==========================================
-  // 1. RENDERER & PREMIUM WARM STUDIO LIGHTING
-  // ==========================================
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x634f41);
   scene.fog = new THREE.FogExp2(0x634f41, 0.024);
@@ -112,9 +108,6 @@
   divaSpot.position.set(0, 3.5, 2.9);
   scene.add(divaSpot);
 
-  // ==========================================
-  // 2. ALIVE PREMIUM 3D SALON ROOM
-  // ==========================================
   const roomGroup = new THREE.Group();
   scene.add(roomGroup);
 
@@ -353,7 +346,6 @@
     dustMotes.push({ mesh: m, base });
   }
 
-  // 3D Swivel Luxury Chair
   const chairGroup = new THREE.Group();
   scene.add(chairGroup);
 
@@ -390,9 +382,6 @@
     swivelGroup.add(post);
   });
 
-  // ==========================================
-  // 3. 3D CUTE STH SITTING IN CHAIR
-  // ==========================================
   const sthRoot = new THREE.Group();
   sthRoot.position.set(0, 0.11, 0.02);
   swivelGroup.add(sthRoot);
@@ -503,9 +492,6 @@
   tailTip.position.set(0.68, 0.85, -0.1);
   tailPivot.add(tailTip);
 
-  // ==========================================
-  // 4. EXPRESSIVE 3D HEAD
-  // ==========================================
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 0.84, 0.05);
   bodyGroup.add(headGroup);
@@ -610,9 +596,6 @@
   shockMouth.visible = false;
   headGroup.add(shockMouth);
 
-  // ==========================================
-  // 5. CUSTOMIZABLE 3D HAIR
-  // ==========================================
   const hairContainer = new THREE.Group();
   headGroup.add(hairContainer);
 
@@ -763,9 +746,6 @@
     }
   }
 
-  // ==========================================
-  // 6. GLASSES & ACCESSORIES
-  // ==========================================
   const glassesGroup = new THREE.Group();
   glassesGroup.position.set(0, 0.045, 0.515);
   headGroup.add(glassesGroup);
@@ -850,9 +830,6 @@
     }
   }
 
-  // ==========================================
-  // 7. 3D FLOATING PARTICLE FX
-  // ==========================================
   const fxList = [];
 
   function spawn3DFx(kind) {
@@ -894,9 +871,6 @@
   rebuildGlasses();
   rebuildExtra();
 
-  // ==========================================
-  // 8. SWIVEL CHAIR TURNTABLE
-  // ==========================================
   let targetSwivel = 0;
   let currentSwivel = 0;
   let targetPitch = 0.1;
@@ -960,9 +934,6 @@
     });
   });
 
-  // ==========================================
-  // 9. SALON CUSTOMIZER & POSE UI
-  // ==========================================
   const tabs = document.querySelectorAll('.salon-tab');
   const panels = document.querySelectorAll('.salon-tab-panel');
   tabs.forEach((tab) => {
@@ -988,13 +959,13 @@
       addBill(85);
       window.STH.audio.play('dye');
       const msgs = {
-        signature: 'Classic STH perfection! 💇‍♀️',
-        bob: 'Wait… this fluffy bob is kinda cute?!',
-        buns: 'Double monkey buns unlocked! 🐵',
-        wavy: 'Main character energy activated ✨',
-        wild: 'WHO TURNED ON THE TORNADO?! 💨'
+        signature: 'Classic STH perfection.',
+        bob: 'Wait... this fluffy bob is actually cute.',
+        buns: 'Double monkey buns unlocked.',
+        wavy: 'Main character energy activated.',
+        wild: 'WHO TURNED ON THE TORNADO?!'
       };
-      showSpeech(msgs[currentStyle] || 'New hairstyle!');
+      showSpeech(msgs[currentStyle] || 'New hairstyle applied.');
     });
   });
 
@@ -1008,7 +979,7 @@
       spawn3DFx('sparkle');
       addBill(120);
       window.STH.audio.play('dye');
-      showSpeech(currentColor === 'rainbow' ? 'Expensive? Yes. Worth it? 100%! 🌈' : 'Ooh, love this color! ✨');
+      showSpeech(currentColor === 'rainbow' ? 'Expensive? Yes. Worth it? 100%.' : 'Love this new color.');
     });
   });
 
@@ -1020,7 +991,7 @@
       btn.classList.add('active');
       rebuildGlasses();
       window.STH.audio.play('chime');
-      showSpeech(currentGlasses === 'none' ? 'Wait… I cannot see anything now 👀' : 'Stylish frames secured 😎');
+      showSpeech(currentGlasses === 'none' ? 'Wait... I cannot see anything now.' : 'Stylish frames secured.');
     });
   });
 
@@ -1034,7 +1005,7 @@
       spawn3DFx('sparkle');
       addBill(currentExtra === 'none' ? 0 : 45);
       window.STH.audio.play('chime');
-      showSpeech(currentExtra === 'santa' ? 'Christmas Queen mode 🎅✨' : currentExtra === 'tiara' ? 'Bow down to Princess STH 👑' : 'Cute upgrade!');
+      showSpeech(currentExtra === 'santa' ? 'Christmas Queen mode.' : currentExtra === 'tiara' ? 'Bow down to Princess STH.' : 'Cute upgrade.');
     });
   });
 
@@ -1051,7 +1022,7 @@
         addBill(65);
         window.STH.audio.play('dryer');
         window.STH.app.shakeScreen(wrap3d);
-        showSpeech('MY GLASSES!! TURN IT DOWN!! 💨');
+        showSpeech('MY GLASSES! TURN IT DOWN!');
       } else if (tool === 'cut') {
         const order = ['signature', 'bob', 'wild'];
         currentStyle = order[(order.indexOf(currentStyle) + 1) % order.length];
@@ -1063,14 +1034,14 @@
         addBill(145);
         window.STH.audio.play('snip');
         window.STH.app.shakeScreen(wrap3d);
-        showSpeech('I SAID JUST A TINY TRIM!! ✂️😱');
+        showSpeech('I SAID JUST A TINY TRIM!');
       } else if (tool === 'shine') {
         hairGlossy = true;
         rebuildHair();
         spawn3DFx('sparkle');
         addBill(40);
         window.STH.audio.play('brush');
-        showSpeech('Silky luxury shine restored! ✨');
+        showSpeech('Silky luxury shine restored.');
       } else if (tool === 'random') {
         const styles = ['signature', 'bob', 'buns', 'wavy', 'wild'];
         const colors = ['black', 'blue', 'pink', 'lavender', 'gold', 'rainbow'];
@@ -1092,7 +1063,7 @@
         spawn3DFx('sparkle');
         addBill(150);
         window.STH.audio.play('dye');
-        showSpeech("Today's appointment: Total chaos! 🎲✨");
+        showSpeech("Today's appointment: Total chaos.");
       }
     });
   });
@@ -1111,21 +1082,21 @@
       autoSpin = false; setSwivelTarget(-0.1); targetPitch = 0.08;
       triggerFlash(); spawn3DFx('sparkle');
       window.STH.audio.play('camera');
-      showSpeech('Bad hair day? Not my problem. 😉📸');
+      showSpeech('Bad hair day? Not my problem.');
     } else if (poseName === 'flip') {
       autoSpin = false; setSwivelTarget(0.24); targetPitch = 0.09;
       spawn3DFx('sparkle');
       window.STH.audio.play('brush');
-      showSpeech('Slow-mo shampoo commercial moment 💁‍♀️✨');
+      showSpeech('Slow-mo shampoo commercial moment.');
     } else if (poseName === 'spin') {
       autoSpin = true;
       spawn3DFx('sparkle');
       window.STH.audio.play('chime');
-      showSpeech('Look at it from EVERY angle! 💃');
+      showSpeech('Look at it from every angle.');
     } else if (poseName === 'shy') {
       autoSpin = false; setSwivelTarget(0); targetPitch = 0.1;
       window.STH.audio.play('peek');
-      showSpeech('Okay stop staring… I know I look good 🙈');
+      showSpeech('Okay stop staring... I know I look good.');
     }
   }
 
@@ -1145,7 +1116,7 @@
     divaSpot.intensity = 0;
     activePose = 'idle';
     setSwivelTarget(0);
-    showSpeech('Back to the chair! Change anything you want 💇‍♀️');
+    showSpeech('Back to the chair — change anything you want.');
   });
 
   poseBtns.forEach((btn) => {
@@ -1158,16 +1129,13 @@
     renderer.render(scene, camera);
     try {
       polaroidImg.src = renderer.domElement.toDataURL('image/png');
-      polaroidCaption.textContent = `STH's VIP Makeover • Bill: $${billTotal} 💅✨`;
+      polaroidCaption.textContent = `STH's VIP Makeover • Bill: $${billTotal}`;
       polaroidModal.classList.add('open');
     } catch (e) {
-      showSpeech('Photo snapped! 📸');
+      showSpeech('Photo snapped!');
     }
   });
 
-  // ==========================================
-  // 10. 60FPS ANIMATION LOOP & PRELOADER WARMUP
-  // ==========================================
   let isActive = false;
   let rafId = null;
   let lastTs = 0;
@@ -1316,7 +1284,6 @@
     rafId = requestAnimationFrame(animate);
   }
 
-  // Register 3D warmup hook for the Preloader!
   window.STH.warmup3D = function () {
     resize3D();
     renderOneFrame(0.016);
@@ -1332,7 +1299,7 @@
     });
     if (!greeted) {
       greeted = true;
-      showSpeech("Today's appointment: Financial damage. Drag me to spin the chair! 💇‍♀️");
+      showSpeech("Today's appointment: Financial damage. Drag to spin the chair.");
     }
   });
 
