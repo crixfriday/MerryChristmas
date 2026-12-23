@@ -30,6 +30,20 @@ html, body {
   font-family: var(--font-body);
   overflow-x: clip;
   scroll-behavior: smooth;
+  touch-action: manipulation;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+/* Lock scrolling during Loader or Chapter 0 Intro */
+body.is-loading,
+body.intro-locked,
+body.game-open {
+  overflow: hidden;
+  height: 100dvh;
+  overscroll-behavior: none;
 }
 
 .myanmar {
@@ -113,9 +127,7 @@ html, body {
   transition: transform 0.15s ease, background 0.2s ease;
 }
 
-.hud-pill {
-  padding: 8px 12px;
-}
+.hud-pill { padding: 8px 12px; }
 
 .hud-icon-btn {
   width: 36px;
@@ -124,9 +136,7 @@ html, body {
   font-size: 15px;
 }
 
-.hud-pill:active, .hud-icon-btn:active {
-  transform: scale(0.92);
-}
+.hud-pill:active, .hud-icon-btn:active { transform: scale(0.92); }
 
 .banana-pill.pop {
   transform: scale(1.18);
@@ -165,9 +175,7 @@ html, body {
   overflow-y: auto;
 }
 
-.drawer.open {
-  transform: translateY(0);
-}
+.drawer.open { transform: translateY(0); }
 
 .drawer-handle {
   width: 42px;
@@ -217,7 +225,7 @@ html, body {
   overflow: hidden;
 }
 
-/* Placeholders for Chapters 1-8 */
+/* Placeholders for Chapters 2-8 */
 .placeholder-scene {
   display: flex;
   align-items: center;
@@ -260,13 +268,6 @@ html, body {
   line-height: 1.5;
 }
 
-.myanmar-sample {
-  margin-top: 14px;
-  color: var(--warm-gold) !important;
-  font-weight: 700;
-}
-
-/* Reduced Motion Mode */
 body.reduced-motion *,
 body.reduced-motion *::before,
 body.reduced-motion *::after {
