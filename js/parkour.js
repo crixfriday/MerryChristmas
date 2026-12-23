@@ -1,6 +1,6 @@
 /* ==========================================
-   STH 16-BIT PIXEL PARKOUR ENGINE (v4)
-   Never resets scroll back to Chapter 0!
+   STH 16-BIT PIXEL PARKOUR ENGINE (v5)
+   Clean centered Game Over screen — zero emojis!
    ========================================== */
 (function () {
   const modal = document.getElementById('parkour-modal');
@@ -436,9 +436,9 @@
 
     setTimeout(() => {
       running = false;
-      overlayTitle.textContent = 'BONK! 💥';
+      overlayTitle.textContent = 'BONK!';
       overlaySub.textContent = `${FAIL_LINES[fails % FAIL_LINES.length]} • Score: ${score} (Best: ${bestScore})`;
-      startBtn.textContent = 'RUN AGAIN 🐵';
+      startBtn.textContent = 'RUN AGAIN';
       overlay.classList.remove('hidden');
     }, 520);
   }
@@ -748,13 +748,12 @@
     render();
   }
 
-  // Open/Close modal WITHOUT touching body overflow/height (keeps exact Chapter 1 scroll!)
   openBtn.addEventListener('click', () => {
     modal.classList.add('open');
     drawPreview();
     overlayTitle.textContent = 'STH PIXEL PARKOUR';
     overlaySub.textContent = 'Tap ANYWHERE on screen to jump & double-jump!';
-    startBtn.textContent = 'START GAME ▶';
+    startBtn.textContent = 'START GAME';
     overlay.classList.remove('hidden');
   });
 
@@ -783,7 +782,6 @@
     );
   }
 
-  // Block background page scroll while modal is open without breaking scrollY
   modal.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 
   modal.addEventListener(
