@@ -6,16 +6,9 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(74px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: calc(74px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));
 }
 
-/* Dramatic Camera Zoom-In on Impact */
-.village-scene.impact-zoom {
-  transform: scale(1.045);
-}
-
-/* Real 3D Village Photo */
 .village-bg-img {
   position: absolute;
   inset: 0;
@@ -29,9 +22,7 @@
   pointer-events: none;
 }
 
-.village-bg-img.loaded {
-  opacity: 1;
-}
+.village-bg-img.loaded { opacity: 1; }
 
 .ch1-scrim {
   position: absolute;
@@ -40,20 +31,20 @@
   background: linear-gradient(
     180deg,
     rgba(6, 16, 24, 0.72) 0%,
-    rgba(6, 16, 24, 0.22) 38%,
-    rgba(6, 16, 24, 0.35) 68%,
+    rgba(6, 16, 24, 0.2) 38%,
+    rgba(6, 16, 24, 0.32) 68%,
     rgba(6, 16, 24, 0.9) 100%
   );
   pointer-events: none;
 }
 
-/* Top Header Copy */
 .ch1-header {
   position: relative;
   z-index: 15;
   text-align: center;
   max-width: 390px;
   margin: 0 auto;
+  flex-shrink: 0;
 }
 
 .ch1-kicker {
@@ -66,23 +57,23 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .ch1-title {
   font-family: var(--font-display);
-  font-size: clamp(26px, 7.5vw, 34px);
-  line-height: 1.12;
+  font-size: clamp(24px, 7vw, 32px);
+  line-height: 1.1;
   color: var(--soft-cream);
   text-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .ch1-subtitle {
-  font-size: 13px;
+  font-size: 12px;
   color: rgba(234, 244, 244, 0.9);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .ch1-enemy-banner {
@@ -90,26 +81,28 @@
   background: rgba(200, 75, 75, 0.88);
   color: #fff8eb;
   font-family: var(--font-playful);
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.04em;
-  padding: 6px 12px;
+  padding: 5px 11px;
   border-radius: 10px;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
 }
 
-/* Interactive Village Street Stage */
+/* Flexible Center Street Stage (Always Fits Any iPhone!) */
 .ch1-stage {
   position: relative;
   z-index: 16;
   width: 100%;
   max-width: 420px;
-  height: 290px;
-  margin: 8px auto;
+  flex: 1;
+  min-height: 210px;
+  max-height: 310px;
+  margin: 6px auto;
 }
 
 .bonk-score-pill {
   position: absolute;
-  top: 0;
+  top: 2px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(7, 19, 17, 0.72);
@@ -124,18 +117,17 @@
   white-space: nowrap;
 }
 
-/* Stationary Enemy Targets */
 .ch1-target-display {
   position: absolute;
   right: 12px;
-  bottom: 24px;
-  width: 96px;
-  height: 118px;
+  bottom: 18px;
+  width: 92px;
+  height: 112px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  font-size: 74px;
+  font-size: 70px;
   line-height: 1;
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
   transition: transform 0.15s ease;
@@ -155,26 +147,24 @@
   80% { transform: rotate(6deg); }
 }
 
-/* STH 4-Pose Character Rig */
 .ch1-sth {
   position: absolute;
-  bottom: 18px;
+  bottom: 14px;
   left: 16px;
-  width: 170px;
-  height: 170px;
+  width: 162px;
+  height: 162px;
   z-index: 18;
   transition: left 0.72s cubic-bezier(0.25, 0.85, 0.35, 1), transform 0.25s ease;
   cursor: pointer;
 }
 
-/* Ground Contact Shadow (grounds her in the 3D street) */
 .sth-ground-shadow {
   position: absolute;
   bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
-  width: 84px;
-  height: 16px;
+  width: 80px;
+  height: 15px;
   border-radius: 50%;
   background: radial-gradient(ellipse, rgba(6, 15, 22, 0.65) 0%, transparent 72%);
   transition: transform 0.25s ease, opacity 0.25s ease;
@@ -204,10 +194,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 78px;
+  font-size: 74px;
 }
 
-/* 4-Pose Visibility Rules */
 .ch1-sth.walk-loaded .img-walk { opacity: 1; }
 .ch1-sth.walk-loaded .sth-fallback-emoji { display: none; }
 
@@ -219,7 +208,6 @@
 .ch1-sth.bonk-loaded.is-bonked .img-bonk { opacity: 1; }
 .ch1-sth.shy-loaded.is-shy .img-shy { opacity: 1; }
 
-/* Pose 2: Mid-Air Trip Arc */
 .ch1-sth.is-tripping .img-trip {
   animation: midAirTrip 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -230,12 +218,10 @@
   100% { transform: translate(-28px, -10px) rotate(-12deg) scale(1); }
 }
 
-/* Pose 3: Dizzy Landing */
 .ch1-sth.is-bonked {
   transform: translateX(-22px) translateY(8px);
 }
 
-/* Pose 4: Shyly Fixing Glasses & Glancing Around */
 .ch1-sth.is-shy .img-shy {
   animation: shyPeekAround 1.3s ease-in-out;
 }
@@ -248,7 +234,6 @@
   100% { transform: scale(1); }
 }
 
-/* Speech Bubble */
 .ch1-speech {
   position: absolute;
   top: -18px;
@@ -274,11 +259,10 @@
   transform: translateX(-50%) scale(1);
 }
 
-/* Comic BONK! Burst */
 .bonk-burst {
   position: absolute;
   right: 78px;
-  bottom: 128px;
+  bottom: 120px;
   z-index: 24;
   background: var(--warm-gold);
   color: #21100a;
@@ -300,11 +284,10 @@
   transform: scale(1.12) rotate(-8deg);
 }
 
-/* Hidden Banana #2 */
 .ch1-banana {
   position: absolute;
   left: 14px;
-  bottom: 128px;
+  bottom: 122px;
   z-index: 25;
   background: none;
   border: none;
@@ -321,7 +304,6 @@
   pointer-events: none;
 }
 
-/* Bottom Controls */
 .ch1-controls {
   position: relative;
   z-index: 20;
@@ -330,7 +312,8 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
+  flex-shrink: 0;
 }
 
 .ch1-hint {
@@ -363,7 +346,7 @@
   transition: transform 0.12s ease, border-color 0.2s ease;
 }
 
-.enemy-btn span:first-child { font-size: 22px; }
+.enemy-btn span:first-child { font-size: 21px; }
 .enemy-btn:active { transform: scale(0.92); border-color: var(--sky-blue); }
 
 .ch1-action-row {
