@@ -1,10 +1,8 @@
 /* ==========================================
-   CHAPTER 2 — 3D PREMIUM LUXURY HAIR STUDIO (v12)
-   Swivel Chair Rotation: Rotating Front/Side/Back/360 spins STH's
-   chair smoothly inside the room so walls/bottles NEVER block the view!
+   CHAPTER 2 — 3D PREMIUM LUXURY HAIR STUDIO (v13)
+   Pre-warms during Loading Screen + runs strictly when Chapter 2 is active!
    ========================================== */
 (function () {
-  const ch2Scene = document.getElementById('ch-2');
   const mount = document.getElementById('ch2-canvas-mount');
   const wrap3d = document.getElementById('ch2-3d-wrap');
   const speechEl = document.getElementById('ch2-speech');
@@ -82,7 +80,7 @@
 
   function resize3D() {
     const w = mount.clientWidth || 360;
-    const h = mount.clientHeight || 400;
+    const h = mount.clientHeight || 380;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
@@ -115,7 +113,7 @@
   scene.add(divaSpot);
 
   // ==========================================
-  // 2. ALIVE PREMIUM 3D SALON ROOM (SPACIOUS DEPTH)
+  // 2. ALIVE PREMIUM 3D SALON ROOM
   // ==========================================
   const roomGroup = new THREE.Group();
   scene.add(roomGroup);
@@ -133,7 +131,6 @@
   const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x5c473a, roughness: 0.72 });
   const marbleMat = new THREE.MeshStandardMaterial({ color: 0xf7f0e6, roughness: 0.2, metalness: 0.05 });
 
-  // Warm Oak Floor + Cream Rug
   const floor = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 6.6, 0.1, 36), warmWoodMat);
   floor.position.y = -0.05;
   floor.receiveShadow = true;
@@ -147,7 +144,6 @@
   rug.receiveShadow = true;
   roomGroup.add(rug);
 
-  // Boutique Wall pushed slightly farther back for clean spacious depth
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(13, 7.2), creamWallMat);
   wall.position.set(0, 3.5, -2.95);
   roomGroup.add(wall);
@@ -160,7 +156,6 @@
   wallTrim.position.set(0, 1.36, -2.89);
   roomGroup.add(wallTrim);
 
-  // Bright Glowing Arched Mirror
   const archGroup = new THREE.Group();
   archGroup.position.set(0, 1.92, -2.85);
   roomGroup.add(archGroup);
@@ -188,7 +183,6 @@
   rimRight.position.x = 1.03;
   archGroup.add(rimRight);
 
-  // Marble Vanity Counter
   const counter = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.12, 0.64), marbleMat);
   counter.position.set(0, 0.92, -2.62);
   roomGroup.add(counter);
@@ -197,7 +191,6 @@
   counterDrawer.position.set(0, 0.74, -2.64);
   roomGroup.add(counterDrawer);
 
-  // Warm Wall Sconces
   [-1.38, 1.38].forEach((sx) => {
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.34, 12), goldMat);
     base.position.set(sx, 2.4, -2.84);
@@ -207,7 +200,6 @@
     roomGroup.add(bulb);
   });
 
-  // Overhead Pendant Glow Lamp
   const pendantCord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.8, 8), goldMat);
   pendantCord.position.set(0, 3.7, -0.45);
   roomGroup.add(pendantCord);
@@ -215,7 +207,6 @@
   pendantGlobe.position.set(0, 3.3, -0.45);
   roomGroup.add(pendantGlobe);
 
-  // Framed Art (Left Wall)
   const artFrame = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.92, 0.05), goldMat);
   artFrame.position.set(-2.15, 2.45, -2.89);
   roomGroup.add(artFrame);
@@ -232,7 +223,6 @@
   artCircle.position.set(-2.15, 2.48, -2.85);
   roomGroup.add(artCircle);
 
-  // Twinkling Christmas Fairy Lights
   const fairyBulbs = [];
   const fairyPalette = [0xffdf80, 0x7fd2ff, 0xffa8c5, 0xfff5db];
   for (let i = 0; i < 11; i++) {
@@ -250,7 +240,6 @@
     fairyBulbs.push({ mat: bMat, phase: i * 0.8 });
   }
 
-  // Right Wall: Luxury Floating Shelves + Bottles
   const bottleCols = [0xfff6e8, 0x6bb9e8, 0xf2b3c6, 0xe8c47a];
   [2.56, 1.86].forEach((sy, sIdx) => {
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.07, 0.34), darkWalnutMat);
@@ -269,7 +258,6 @@
     }
   });
 
-  // Potted Salon Plant (Right Corner)
   const plantGroup = new THREE.Group();
   plantGroup.position.set(2.05, 0, -1.95);
   roomGroup.add(plantGroup);
@@ -286,7 +274,6 @@
     plantGroup.add(leaf);
   }
 
-  // Rolling Styling Trolley (Left Side)
   const trolley = new THREE.Group();
   trolley.position.set(-1.55, 0, -0.75);
   roomGroup.add(trolley);
@@ -314,7 +301,6 @@
   dyeBowl.position.set(0.11, 1.04, 0.04);
   trolley.add(dyeBowl);
 
-  // Decorated Christmas Tree (Left Back Corner)
   const treeGroup = new THREE.Group();
   treeGroup.position.set(-1.95, 0, -2.15);
   roomGroup.add(treeGroup);
@@ -351,7 +337,6 @@
   miniGift.rotation.y = 0.4;
   treeGroup.add(miniGift);
 
-  // Floating Golden Light Motes
   const dustMotes = [];
   const moteGeo = new THREE.SphereGeometry(0.018, 6, 6);
   const moteMat = new THREE.MeshBasicMaterial({ color: 0xffecc0, transparent: true, opacity: 0.68 });
@@ -368,7 +353,7 @@
     dustMotes.push({ mesh: m, base });
   }
 
-  // 3D Swivel Luxury Chair (Low-Profile Backrest so Back of Hair is 100% Visible!)
+  // 3D Swivel Luxury Chair
   const chairGroup = new THREE.Group();
   scene.add(chairGroup);
 
@@ -391,7 +376,6 @@
   seatCushion.receiveShadow = true;
   swivelGroup.add(seatCushion);
 
-  // Lower sleek salon backrest so long/bob hair is completely visible from behind!
   const chairBack = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.72, 0.16), leatherMat);
   chairBack.position.set(0, 0.38, -0.45);
   chairBack.rotation.x = -0.1;
@@ -780,7 +764,7 @@
   }
 
   // ==========================================
-  // 6. CUSTOMIZABLE 3D GLASSES & ACCESSORIES
+  // 6. GLASSES & ACCESSORIES
   // ==========================================
   const glassesGroup = new THREE.Group();
   glassesGroup.position.set(0, 0.045, 0.515);
@@ -911,7 +895,7 @@
   rebuildExtra();
 
   // ==========================================
-  // 8. SWIVEL CHAIR TURNTABLE (ZERO WALL CLIPPING!)
+  // 8. SWIVEL CHAIR TURNTABLE
   // ==========================================
   let targetSwivel = 0;
   let currentSwivel = 0;
@@ -928,7 +912,6 @@
   let nextBlink = 2.4;
   let blinkTime = 0;
 
-  // Shortest-arc helper so Front/Side/Back always swivel smoothly
   function setSwivelTarget(angle) {
     const twoPi = Math.PI * 2;
     const diff = (((angle - currentSwivel) + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
@@ -953,7 +936,6 @@
     const dy = e.clientY - lastY;
     lastX = e.clientX;
     lastY = e.clientY;
-    // Dragging left/right smoothly swivels STH's salon chair 360°!
     targetSwivel += dx * 0.012;
     targetPitch = Math.max(-0.08, Math.min(0.45, targetPitch + dy * 0.004));
   });
@@ -979,7 +961,7 @@
   });
 
   // ==========================================
-  // 9. SALON TABS, CUSTOMIZATION & POSE MODE UI
+  // 9. SALON CUSTOMIZER & POSE UI
   // ==========================================
   const tabs = document.querySelectorAll('.salon-tab');
   const panels = document.querySelectorAll('.salon-tab-panel');
@@ -1184,17 +1166,13 @@
   });
 
   // ==========================================
-  // 10. 60FPS ANIMATION LOOP
+  // 10. 60FPS ANIMATION LOOP & PRELOADER WARMUP
   // ==========================================
-  let isVisible = false;
+  let isActive = false;
   let rafId = null;
   let lastTs = 0;
 
-  function animate(ts) {
-    if (!isVisible) { rafId = null; return; }
-    if (!lastTs) lastTs = ts;
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
-    lastTs = ts;
+  function renderOneFrame(dt) {
     time += dt;
 
     if (!isPoseMode && actionTimer > 0) {
@@ -1202,7 +1180,6 @@
       if (actionTimer <= 0) activePose = 'idle';
     }
 
-    // Smooth swivel chair rotation (Camera ALWAYS stays safely in front of salon!)
     if (autoSpin) targetSwivel += dt * 1.35;
     currentSwivel += (targetSwivel - currentSwivel) * Math.min(1, dt * 8);
     currentPitch += (targetPitch - currentPitch) * Math.min(1, dt * 8);
@@ -1218,7 +1195,6 @@
     );
     camera.lookAt(0, lookY, 0);
 
-    // Living Room Details
     fairyBulbs.forEach((fb) => {
       fb.mat.emissiveIntensity = 0.55 + Math.sin(time * 3.2 + fb.phase) * 0.45;
     });
@@ -1228,12 +1204,10 @@
     });
     treeStar.rotation.y = time * 1.4;
 
-    // STH Breathing & Tail Wag
     bodyGroup.position.y = 0.48 + Math.sin(time * 2.5) * 0.014;
     tailPivot.rotation.z = Math.sin(time * 3.4) * 0.14;
     tailPivot.rotation.y = Math.cos(time * 2.2) * 0.1;
 
-    // Natural Blinking
     nextBlink -= dt;
     if (nextBlink <= 0) {
       blinkTime = 0.14;
@@ -1331,26 +1305,42 @@
     }
 
     renderer.render(scene, camera);
+  }
+
+  function animate(ts) {
+    if (!isActive) { rafId = null; return; }
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    renderOneFrame(dt);
     rafId = requestAnimationFrame(animate);
   }
 
+  // Register 3D warmup hook for the Preloader!
+  window.STH.warmup3D = function () {
+    resize3D();
+    renderOneFrame(0.016);
+  };
+
   let greeted = false;
-  const visObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        isVisible = entry.isIntersecting;
-        if (isVisible) {
-          resize3D();
-          lastTs = 0;
-          if (!rafId) rafId = requestAnimationFrame(animate);
-          if (!greeted) {
-            greeted = true;
-            showSpeech("Today's appointment: Financial damage. Drag me to spin the chair! 💇‍♀️");
-          }
-        }
-      });
-    },
-    { threshold: 0.15 }
-  );
-  visObserver.observe(ch2Scene);
+  window.STH.app.onSceneEnter('ch-2', () => {
+    isActive = true;
+    requestAnimationFrame(() => {
+      resize3D();
+      lastTs = 0;
+      if (!rafId) rafId = requestAnimationFrame(animate);
+    });
+    if (!greeted) {
+      greeted = true;
+      showSpeech("Today's appointment: Financial damage. Drag me to spin the chair! 💇‍♀️");
+    }
+  });
+
+  window.STH.app.onSceneLeave('ch-2', () => {
+    isActive = false;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  });
 })();
