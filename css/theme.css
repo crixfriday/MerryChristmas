@@ -47,6 +47,155 @@ button {
   line-height: 1.7;
 }
 
+/* ==========================================
+   CUSTOM VECTOR ICON & PROP STYLING
+   ========================================== */
+i[data-icon] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+  font-style: normal;
+}
+
+.ui-icon {
+  width: 1.15em;
+  height: 1.15em;
+  display: block;
+}
+
+.prop-svg {
+  width: 1.25em;
+  height: 1.25em;
+  display: block;
+}
+
+/* Consistent Flex Alignment for Buttons with Icons */
+.cta-btn,
+.replay-btn,
+.loader-enter-btn,
+.parkour-open-btn,
+.next-ch-btn,
+.salon-done-btn,
+.snap-btn,
+.edit-again-btn,
+.ch2-next-btn,
+.step-out-btn,
+.ch3-next-btn,
+.nav-pill-btn,
+.salon-tab,
+.task-chip,
+.bonk-score-pill,
+.orbit-hint,
+.slip-puddle-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.cta-btn,
+.loader-enter-btn,
+.parkour-open-btn,
+.salon-done-btn,
+.step-out-btn {
+  display: flex;
+}
+
+/* Crisp Sizing for Dock Tool Icons */
+.enemy-btn i[data-icon] .ui-icon,
+.opt-btn i[data-icon] .ui-icon,
+.bath-btn i[data-icon] .ui-icon {
+  width: 21px;
+  height: 21px;
+  color: var(--icy-blue);
+}
+
+.opt-btn i[data-icon] .ui-icon {
+  color: var(--warm-gold);
+}
+
+.opt-btn.active i[data-icon] .ui-icon {
+  color: #ffffff;
+}
+
+.hud-icon-btn .ui-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.banana-pill .prop-svg {
+  width: 17px;
+  height: 17px;
+}
+
+.loader-emblem .prop-svg {
+  width: 56px;
+  height: 56px;
+}
+
+.gift-box .prop-svg {
+  width: 58px;
+  height: 58px;
+}
+
+.ch1-target-display .prop-svg {
+  width: 84px;
+  height: 92px;
+}
+
+.flying-duck .prop-svg {
+  width: 44px;
+  height: 44px;
+}
+
+.hidden-banana .prop-svg,
+.ch1-banana .prop-svg,
+.ch2-banana .prop-svg,
+.ch3-banana .prop-svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ch2-banana,
+.ch3-banana {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fx-sweat .prop-svg {
+  width: 22px;
+  height: 22px;
+}
+
+.fx-star .prop-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.shower-notes .ui-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.parkour-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.swatch-dot-mini {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
 /* App Stage stays hidden while Preloader processes everything */
 #app-stage {
   position: fixed;
@@ -146,7 +295,7 @@ body.is-loading .hud {
   align-items: center;
   gap: 6px;
   border: 1px solid rgba(234, 244, 244, 0.22);
-  background: rgba(11, 29, 24, 0.7);
+  background: rgba(11, 29, 24, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: var(--snow-white);
@@ -164,12 +313,6 @@ body.is-loading .hud {
   width: 36px;
   height: 36px;
   justify-content: center;
-  font-size: 15px;
-}
-
-.hud-back-btn {
-  font-size: 16px;
-  font-weight: 800;
 }
 
 .hud-back-btn.hidden {
@@ -262,7 +405,7 @@ body.is-loading .hud {
   background: rgba(107, 185, 232, 0.22);
 }
 
-/* Placeholders for Chapters 3-8 */
+/* Placeholders for Chapters 4-8 */
 .placeholder-scene {
   display: flex;
   align-items: center;
