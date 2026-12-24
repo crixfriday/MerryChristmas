@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/chapter2.css?v=17" />
   <link rel="stylesheet" href="css/chapter3.css?v=17" />
   <link rel="stylesheet" href="css/chapter4.css?v=19" />
-  <link rel="stylesheet" href="css/chapter5.css?v=20" />
+  <link rel="stylesheet" href="css/chapter5.css?v=21" />
   <link rel="stylesheet" href="css/loader.css?v=17" />
 </head>
 <body class="is-loading">
@@ -488,7 +488,7 @@
     </section>
 
     <!-- ==========================================
-         CHAPTER 4 — THE SLEEPING KINGDOM (6-POSE PRO)
+         CHAPTER 4 — THE SLEEPING KINGDOM
          ========================================== -->
     <section id="ch-4" class="scene sleep-scene" data-chapter="CH 4 · SLEEP">
       <img id="bedroom-bg-img" class="bedroom-bg-img" src="assets/bedroom.jpg?v=17" alt="Cozy Christmas bedroom at night" />
@@ -569,10 +569,9 @@
     </section>
 
     <!-- ==========================================
-         CHAPTER 5 — THE SWITZERLAND DREAM (10-ASSET PRO)
+         CHAPTER 5 — THE SWITZERLAND DREAM (PRO CAMERA MODE)
          ========================================== -->
     <section id="ch-5" class="scene swiss-scene" data-chapter="CH 5 · SWITZERLAND" data-time="day">
-      <!-- 3 Seamless Lighting Backdrops (Day / Golden Sunset / Starry Aurora Night) -->
       <div id="ch5-bg-wrap" class="swiss-bg-wrap">
         <img id="swiss-day-img" class="swiss-bg-img bg-day" src="assets/swiss-day.jpg?v=20" alt="Sunny Swiss Alps landscape" />
         <img id="swiss-sunset-img" class="swiss-bg-img bg-sunset" src="assets/swiss-sunset.jpg?v=20" alt="Golden hour sunset in Switzerland" />
@@ -582,7 +581,6 @@
       <div class="ch5-scrim"></div>
       <div id="ch5-flash" class="ch5-flash" aria-hidden="true"></div>
 
-      <!-- 60FPS Alpine Weather, Train Steam, Petals, Snow & Fireflies Canvas -->
       <canvas id="ch5-fx-canvas"></canvas>
 
       <div class="ch5-header">
@@ -601,10 +599,27 @@
       </div>
 
       <div id="ch5-stage" class="ch5-stage">
+        <!-- Camera Viewfinder Overlay (Shows in Camera Mode) -->
+        <div id="ch5-viewfinder" class="ch5-viewfinder" aria-hidden="true">
+          <span class="vf-corner vf-tl"></span>
+          <span class="vf-corner vf-tr"></span>
+          <span class="vf-corner vf-bl"></span>
+          <span class="vf-corner vf-br"></span>
+          <div class="vf-hud-top">
+            <span class="vf-rec-dot"></span>
+            <span id="ch5-vf-meta">SWISS CAM • DAY · AWE</span>
+          </div>
+        </div>
+
         <!-- Interactive Viaduct Train Whistle -->
         <button id="ch5-train-btn" class="swiss-train-btn" aria-label="Blow Swiss train whistle">
           <i data-icon="train"></i>
           <span>Whistle</span>
+        </button>
+
+        <!-- Always-Ready Quick-Snap Button (Captures Current Pose Anytime!) -->
+        <button id="ch5-quick-snap-btn" class="ch5-quick-snap-btn" aria-label="Snap photo of current pose" title="Quick Snap">
+          <i data-icon="camera"></i>
         </button>
 
         <!-- Hidden Banana #6 -->
@@ -633,28 +648,56 @@
         </div>
       </div>
 
-      <div class="ch5-bottom">
+      <div id="ch5-dock" class="ch5-bottom">
         <div id="ch5-speech" class="ch5-speech-bar">
-          Welcome to Switzerland! Tap LIVE THE SWISS DREAM or explore poses.
+          Welcome to Switzerland! Pick any pose & tap Camera or Quick Snap.
         </div>
 
-        <div class="swiss-tools">
-          <button class="swiss-btn" data-swiss-pose="twirl"><i data-icon="wind"></i><span>Twirl</span></button>
-          <button class="swiss-btn" data-swiss-pose="snow"><i data-icon="snowflake"></i><span>Snow</span></button>
-          <button class="swiss-btn" data-swiss-pose="camera"><i data-icon="camera"></i><span>Photo</span></button>
-          <button class="swiss-btn" data-swiss-pose="cocoa"><i data-icon="mug"></i><span>Cocoa</span></button>
-          <button class="swiss-btn" data-swiss-pose="nap"><i data-icon="moon"></i><span>Nap</span></button>
+        <!-- EXPLORE MODE PANEL -->
+        <div class="ch5-explore-panel">
+          <div class="swiss-tools">
+            <button class="swiss-btn" data-swiss-pose="twirl"><i data-icon="wind"></i><span>Twirl</span></button>
+            <button class="swiss-btn" data-swiss-pose="snow"><i data-icon="snowflake"></i><span>Snow</span></button>
+            <button class="swiss-btn" data-swiss-pose="camera"><i data-icon="camera"></i><span>Camera</span></button>
+            <button class="swiss-btn" data-swiss-pose="cocoa"><i data-icon="mug"></i><span>Cocoa</span></button>
+            <button class="swiss-btn" data-swiss-pose="nap"><i data-icon="moon"></i><span>Nap</span></button>
+          </div>
+
+          <div class="ch5-action-row">
+            <button id="ch5-story-btn" class="swiss-story-btn">
+              <i data-icon="sparkles"></i>
+              <span>LIVE THE SWISS DREAM</span>
+            </button>
+            <button id="to-ch6-btn" class="ch5-next-btn">
+              <span>Ch 6</span>
+              <i data-icon="arrowRight"></i>
+            </button>
+          </div>
         </div>
 
-        <div class="ch5-action-row">
-          <button id="ch5-story-btn" class="swiss-story-btn">
-            <i data-icon="sparkles"></i>
-            <span>LIVE THE SWISS DREAM</span>
-          </button>
-          <button id="to-ch6-btn" class="ch5-next-btn">
-            <span>Ch 6</span>
-            <i data-icon="arrowRight"></i>
-          </button>
+        <!-- CAMERA STUDIO MODE PANEL (PICK ANY OF THE 7 POSES + SNAP!) -->
+        <div class="ch5-cam-panel">
+          <div class="cam-pose-label">PICK ANY POSE & TAP SHUTTER</div>
+          <div class="cam-pose-strip">
+            <button class="cam-pose-pill active" data-cam-pose="awe">Awe</button>
+            <button class="cam-pose-pill" data-cam-pose="twirl">Twirl</button>
+            <button class="cam-pose-pill" data-cam-pose="snow">Snow</button>
+            <button class="cam-pose-pill" data-cam-pose="camera">Selfie</button>
+            <button class="cam-pose-pill" data-cam-pose="cocoa">Cocoa</button>
+            <button class="cam-pose-pill" data-cam-pose="yawn">Yawn</button>
+            <button class="cam-pose-pill" data-cam-pose="nap">Nap</button>
+          </div>
+          <div class="cam-shutter-row">
+            <button id="ch5-cam-exit-btn" class="cam-side-btn">
+              <i data-icon="close"></i><span>Exit</span>
+            </button>
+            <button id="ch5-shutter-btn" class="cam-shutter-btn" aria-label="Capture photo">
+              <span class="cam-shutter-inner"><i data-icon="camera"></i></span>
+            </button>
+            <button id="ch5-cam-rand-btn" class="cam-side-btn">
+              <i data-icon="dice"></i><span>Random</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -721,17 +764,20 @@
     </div>
   </div>
 
-  <!-- Swiss Postcard Souvenir Modal (Chapter 5) -->
+  <!-- Dynamic Swiss Postcard Souvenir Modal (Chapter 5) -->
   <div id="postcard-modal" class="postcard-modal" role="dialog" aria-modal="true" aria-label="Greetings from Switzerland Postcard">
     <div class="postcard-card">
-      <div class="postcard-photo-frame">
+      <div id="postcard-frame" class="postcard-photo-frame" data-time="day">
         <img id="postcard-bg" class="postcard-bg" src="assets/swiss-day.jpg?v=20" alt="Swiss Alps postcard backdrop" />
-        <img class="postcard-sth" src="assets/sth-swiss-camera.png?v=20" alt="STH smiling with vintage camera" />
+        <img id="postcard-sth" class="postcard-sth" src="assets/sth-swiss-awe.png?v=20" alt="STH in Switzerland" />
         <span class="postcard-stamp">SWISS ALPS</span>
       </div>
-      <div class="postcard-caption">Greetings from Switzerland!</div>
-      <p id="postcard-sub" class="postcard-sub">Sunny Alps • 0% stress, 100% main character</p>
-      <button id="postcard-close" class="postcard-close">Back to Alps</button>
+      <div id="postcard-caption" class="postcard-caption">Greetings from Switzerland!</div>
+      <p id="postcard-sub" class="postcard-sub">Sunny Matterhorn • Pose: AWE</p>
+      <div class="postcard-actions">
+        <button id="postcard-save" class="postcard-save">Save Photo</button>
+        <button id="postcard-close" class="postcard-close">Snap More</button>
+      </div>
     </div>
   </div>
 
@@ -775,6 +821,6 @@
   <script src="js/chapter2.js?v=17"></script>
   <script src="js/chapter3.js?v=17"></script>
   <script src="js/chapter4.js?v=19"></script>
-  <script src="js/chapter5.js?v=20"></script>
+  <script src="js/chapter5.js?v=21"></script>
 </body>
 </html>
