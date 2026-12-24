@@ -43,7 +43,15 @@ window.STH.app = (function () {
     'assets/sth-swiss-camera.png?v=20',
     'assets/sth-swiss-cocoa.png?v=20',
     'assets/sth-swiss-yawn.png?v=20',
-    'assets/sth-swiss-nap.png?v=20'
+    'assets/sth-swiss-nap.png?v=20',
+    'assets/mall.jpg?v=22',
+    'assets/sth-shop-ready.png?v=22',
+    'assets/sth-shop-stars.png?v=22',
+    'assets/sth-shop-swipe.png?v=22',
+    'assets/sth-shop-bags.png?v=22',
+    'assets/sth-shop-buried.png?v=22',
+    'assets/sth-shop-broke.png?v=22',
+    'assets/sth-shop-proud.png?v=22'
   ];
 
   const appStage = document.getElementById('app-stage');
@@ -135,9 +143,11 @@ window.STH.app = (function () {
       'Booking flights to Switzerland...',
       'Painting golden alpine sunset...',
       'Turning on the Northern Lights...',
-      'Packing STH winter scarf...',
       'Warming Swiss hot chocolate...',
-      'Checking the Glacier Express...'
+      'Lighting up the Christmas Mall...',
+      'Polishing STH’s gold credit card...',
+      'Stacking luxury shopping bags...',
+      'Checking wallet balance ($0.00)...'
     ];
 
     setLoaderProgress(5, 'Preparing STH Christmas world...');
