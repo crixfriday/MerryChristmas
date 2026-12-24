@@ -9,7 +9,6 @@ window.STH.icons = (function () {
   const PROP_OPEN = '<svg class="prop-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">';
 
   const MAP = {
-    // --- Minimalist Luxury UI Icons ---
     menu: `${UI_OPEN}<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="15" y2="17"/></svg>`,
     arrowLeft: `${UI_OPEN}<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
     arrowRight: `${UI_OPEN}<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
@@ -38,13 +37,11 @@ window.STH.icons = (function () {
     edit: `${UI_OPEN}<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>`,
     smile: `${UI_OPEN}<circle cx="12" cy="12" r="9.5"/><path d="M8.5 14.5a4 4 0 0 0 7 0"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><path d="M13.8 10.2c.6-.7 1.8-.7 2.4 0"/></svg>`,
     heart: `${UI_OPEN}<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>`,
-    // Salon Hair Silhouettes
     hairClassic: `${UI_OPEN}<path d="M6 19c-1.5-2-2-6-1.5-9.5C5 5.5 8 3 12 3s7 2.5 7.5 6.5C20 13 19.5 17 18 19"/><path d="M8.5 19c-.8-2-.5-6.5.5-9.5L12 6.5l3 3c1 3 1.3 7.5.5 9.5"/></svg>`,
     hairBob: `${UI_OPEN}<path d="M5 15c-.8-6.5 2.5-11 7-11s7.8 4.5 7 11c-.3 1.6-2 2.5-3.5 2h-7C7 17.5 5.3 16.6 5 15z"/><path d="M9 12c1.5-.8 4.5-.8 6 0"/></svg>`,
     hairBuns: `${UI_OPEN}<circle cx="6.2" cy="6.5" r="3"/><circle cx="17.8" cy="6.5" r="3"/><path d="M6.5 14a5.5 5.5 0 0 1 11 0v4.5H6.5V14z"/></svg>`,
     hairWavy: `${UI_OPEN}<path d="M5 20c1-2.5-.5-4.5.5-7s-1-4.5 1-7C8 4 10 3 12 3s4 1 5.5 3c2 2.5 0 4.5 1 7s-.5 4.5.5 7"/><path d="M9 10c1-2 5-2 6 0"/></svg>`,
     hairWild: `${UI_OPEN}<path d="M4 13l3-3-2-4 4.5 1.5L12 3l2.5 4.5L19 6l-2 4 3 3-3.5 2 1 4-5.5-2-5.5 2 1-4L4 13z"/></svg>`,
-    // Chapter 3 Bathroom Icons
     shower: `${UI_OPEN}<path d="M4 4h4a5 5 0 0 1 5 5v1"/><path d="M8 10h10a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2z"/><line x1="9" y1="15.5" x2="8.5" y2="18"/><line x1="13" y1="15.5" x2="13" y2="19.5"/><line x1="17" y1="15.5" x2="17.5" y2="18"/></svg>`,
     bubbles: `${UI_OPEN}<circle cx="9.5" cy="14.5" r="5"/><circle cx="17" cy="8" r="3.2"/><circle cx="17.5" cy="16.5" r="1.8"/></svg>`,
     duck: `${UI_OPEN}<path d="M6 15.5C6 12.5 8.5 11 11 11h3.5c2.2 0 4.5 1.5 4.5 4.2 0 2.5-2 3.8-5 3.8H9.5C7 19 6 17.5 6 15.5z"/><circle cx="10.2" cy="8" r="2.8"/><path d="M7.5 8.2L5 9l2.6.8"/></svg>`,
@@ -52,25 +49,23 @@ window.STH.icons = (function () {
     towel: `${UI_OPEN}<line x1="3" y1="6" x2="21" y2="6"/><path d="M6 6v13a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V6"/><line x1="6" y1="16" x2="18" y2="16"/></svg>`,
     alert: `${UI_OPEN}<path d="M10.3 3.8L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="16.5" r=".7" fill="currentColor"/></svg>`,
     musicNotes: `${UI_OPEN}<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
-    // Chapter 4 Bedroom Icons
     moon: `${UI_OPEN}<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`,
     alarm: `${UI_OPEN}<circle cx="12" cy="13" r="7.5"/><polyline points="12 9.5 12 13 14.5 14.5"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><line x1="6.5" y1="19" x2="5" y2="21"/><line x1="17.5" y1="19" x2="19" y2="21"/></svg>`,
     pillow: `${UI_OPEN}<path d="M4 9c0-2 2-3.5 8-3.5s8 1.5 8 3.5c1 2 1 4 0 6 0 2-2 3.5-8 3.5s-8-1.5-8-3.5c-1-2-1-4 0-6z"/><path d="M7.5 12c2.5 1 6.5 1 9 0"/></svg>`,
     blanket: `${UI_OPEN}<path d="M3 16V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M3 14h18"/><path d="M6 11h12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
     sun: `${UI_OPEN}<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="19.1" x2="7.1" y2="16.9"/><line x1="16.9" y1="7.1" x2="19.1" y2="4.9"/></svg>`,
-    // Chapter 5 Switzerland Icons
     sunset: `${UI_OPEN}<path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.2" y1="10.2" x2="5.6" y2="11.6"/><line x1="18.4" y1="11.6" x2="19.8" y2="10.2"/><line x1="2" y1="18" x2="22" y2="18"/><line x1="6" y1="21" x2="18" y2="21"/></svg>`,
     snowflake: `${UI_OPEN}<line x1="12" y1="2" x2="12" y2="22"/><line x1="3.3" y1="7" x2="20.7" y2="17"/><line x1="20.7" y1="7" x2="3.3" y2="17"/><polyline points="9.5 4.5 12 7 14.5 4.5"/><polyline points="9.5 19.5 12 17 14.5 19.5"/></svg>`,
     mug: `${UI_OPEN}<path d="M17 8h1.5a3.5 3.5 0 0 1 0 7H17"/><path d="M4 8h13v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="12" y1="2" x2="12" y2="5"/></svg>`,
     train: `${UI_OPEN}<rect x="4" y="4" width="16" height="13" rx="3"/><line x1="4" y1="11" x2="20" y2="11"/><circle cx="8.5" cy="14" r="1" fill="currentColor"/><circle cx="15.5" cy="14" r="1" fill="currentColor"/><line x1="8" y1="17" x2="6" y2="21"/><line x1="16" y1="17" x2="18" y2="21"/></svg>`,
-    // Chapter 6 Shopping Mall Icons
     bag: `${UI_OPEN}<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
     receipt: `${UI_OPEN}<path d="M5 3v18l2.5-1.5L10 21l2-1.5L14 21l2.5-1.5L19 21V3H5z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>`,
     wallet: `${UI_OPEN}<path d="M3 7a2 2 0 0 1 2-2h14v14H5a2 2 0 0 1-2-2V7z"/><path d="M15 11h6v4h-6a2 2 0 0 1 0-4z"/></svg>`,
     diamond: `${UI_OPEN}<polygon points="6 4 18 4 22 9 12 20 2 9 6 4"/><line x1="2" y1="9" x2="22" y2="9"/><polyline points="12 20 8.5 9 12 4 15.5 9 12 20"/></svg>`,
     boot: `${UI_OPEN}<path d="M7 4h6v9l5 2a2 2 0 0 1 1 1.7V20H6V5a1 1 0 0 1 1-1z"/><line x1="6" y1="17" x2="19" y2="17"/></svg>`,
+    hanger: `${UI_OPEN}<path d="M12 6a2 2 0 1 0-2-2"/><path d="M12 6v2l8.5 5.5A1.5 1.5 0 0 1 19.7 16H4.3a1.5 1.5 0 0 1-.8-2.5L12 8"/></svg>`,
+    tag: `${UI_OPEN}<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/></svg>`,
 
-    // --- Rich Multi-Color Illustrated Vector Props ---
     banana: `${PROP_OPEN}
       <path d="M14 48c14 6 33-4 40-26 1.5-4.5 1-8-1-9.5-1.5 9-9 21-22 26-7.5 2.8-14 2.8-18 1.5-2.5 2-2 6.5 1 8z" fill="#FFD447" stroke="#A66E12" stroke-width="2.5" stroke-linejoin="round"/>
       <path d="M18 46c13 3 27-6 33-23" stroke="#FFF6B8" stroke-width="2.6" stroke-linecap="round"/>
