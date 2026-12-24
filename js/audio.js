@@ -238,7 +238,6 @@ window.STH.audio = (function () {
         tone(1318, 1318, 0.35, 'sine', 0.09, 0.27);
         break;
       case 'trainWhistle':
-        // Warm nostalgic Swiss alpine harmonic train horn!
         tone(392, 392, 0.36, 'triangle', 0.09, 0);
         tone(494, 494, 0.36, 'triangle', 0.08, 0);
         tone(392, 392, 0.48, 'triangle', 0.09, 0.44);
@@ -257,6 +256,30 @@ window.STH.audio = (function () {
       case 'yawn':
         tone(440, 290, 0.48, 'sine', 0.08, 0);
         tone(290, 185, 0.42, 'sine', 0.06, 0.46);
+        break;
+      // Chapter 6 Christmas Shopping SFX
+      case 'cardTap':
+        tone(1174, 1174, 0.07, 'sine', 0.1, 0);
+        tone(1760, 1760, 0.12, 'sine', 0.1, 0.07);
+        break;
+      case 'chaChing':
+        noiseBurst(0.08, 2600, 0.09, 0.04);
+        tone(1318, 1318, 0.14, 'triangle', 0.11, 0.08);
+        tone(2093, 2093, 0.28, 'sine', 0.12, 0.14);
+        break;
+      case 'cardDeclined':
+        tone(220, 195, 0.16, 'sawtooth', 0.12, 0);
+        tone(165, 130, 0.26, 'sawtooth', 0.13, 0.18);
+        break;
+      case 'bagRustle':
+        noiseBurst(0.24, 1950, 0.1, 0);
+        break;
+      case 'confettiPop':
+        noiseBurst(0.14, 1600, 0.18, 0);
+        tone(523, 523, 0.09, 'sine', 0.1, 0.04);
+        tone(659, 659, 0.09, 'sine', 0.1, 0.11);
+        tone(784, 784, 0.12, 'sine', 0.11, 0.18);
+        tone(1046, 1046, 0.26, 'sine', 0.12, 0.26);
         break;
     }
   }
