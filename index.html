@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>STH — The Christmas Incident</title>
 
+  <!-- Priority preload ONLY Chapter 0's hero background -->
+  <link rel="preload" as="image" href="assets/forest.jpg?v=9" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -19,6 +22,27 @@
   <link rel="stylesheet" href="css/chapter6.css?v=23" />
   <link rel="stylesheet" href="css/chapter7.css?v=24" />
   <link rel="stylesheet" href="css/loader.css?v=17" />
+
+  <style>
+    .snow-wipe { display: flex; align-items: center; justify-content: center; }
+    .wipe-loader {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 18px; border-radius: 999px;
+      background: rgba(11, 22, 34, 0.88);
+      border: 1px solid rgba(244, 201, 122, 0.55);
+      color: #fff6df; font-family: var(--font-playful); font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0; transform: scale(0.92); transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .wipe-loader.show { opacity: 1; transform: scale(1); }
+    .wipe-spin {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 2px solid rgba(244, 201, 122, 0.25);
+      border-top-color: #f4c97a;
+      animation: wipeRot 0.7s linear infinite;
+    }
+    @keyframes wipeRot { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body class="is-loading">
 
@@ -52,7 +76,7 @@
       <div class="loader-tasks">
         <span id="task-art" class="task-chip"><i data-icon="palette"></i> Art</span>
         <span id="task-fonts" class="task-chip"><i data-icon="type"></i> Fonts</span>
-        <span id="task-3d" class="task-chip"><i data-icon="cube"></i> 3D Studio</span>
+        <span id="task-3d" class="task-chip"><i data-icon="cube"></i> Ready</span>
       </div>
       <button id="loader-enter-btn" class="loader-enter-btn">
         <i data-icon="gift"></i>
@@ -63,7 +87,12 @@
   </div>
 
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
-  <div id="snow-wipe" class="snow-wipe" aria-hidden="true"></div>
+  <div id="snow-wipe" class="snow-wipe" aria-hidden="true">
+    <div id="wipe-loader" class="wipe-loader">
+      <span class="wipe-spin"></span>
+      <span id="wipe-loader-text">Loading chapter...</span>
+    </div>
+  </div>
 
   <!-- Floating Top HUD -->
   <header class="hud">
@@ -111,7 +140,7 @@
   <!-- Full-Screen Single-Scene Stage -->
   <main id="app-stage" class="stage-hidden">
 
-    <!-- CHAPTER 0 — INTRO -->
+    <!-- CHAPTER 0 — INTRO (Loaded immediately — only 3 images!) -->
     <section id="ch-0" class="scene intro-scene active" data-chapter="CH 0 · INTRO">
       <img id="forest-bg-img" class="forest-bg-img" src="assets/forest.jpg?v=9" alt="Snowy Christmas forest" />
       <div class="moon-rays"></div>
@@ -164,9 +193,9 @@
       <div id="intro-dark" class="intro-dark"></div>
     </section>
 
-    <!-- CHAPTER 1 — VILLAGE -->
+    <!-- CHAPTER 1 — VILLAGE (Background loaded first while watching Intro!) -->
     <section id="ch-1" class="scene village-scene" data-chapter="CH 1 · VILLAGE">
-      <img id="village-bg-img" class="village-bg-img" src="assets/village.jpg?v=9" alt="Snowy Christmas village" />
+      <img id="village-bg-img" class="village-bg-img" data-src="assets/village.jpg?v=9" alt="Snowy Christmas village" />
       <div class="ch1-scrim"></div>
       <div class="ch1-header">
         <span class="ch1-kicker">CHAPTER 1 · CHRISTMAS VILLAGE</span>
@@ -182,10 +211,10 @@
           <div id="ch1-speech" class="ch1-speech">Nobody saw that.</div>
           <span class="fx-sweat" aria-hidden="true"><i data-icon="sweat"></i></span>
           <div class="sth-ground-shadow"></div>
-          <img id="ch1-walk-img" class="ch1-sth-img img-walk" src="assets/sth-walk.png?v=9" alt="STH walking confidently" />
-          <img id="ch1-trip-img" class="ch1-sth-img img-trip" src="assets/sth-trip.png?v=9" alt="STH tripping mid-air" />
-          <img id="ch1-bonk-img" class="ch1-sth-img img-bonk" src="assets/sth-bonk.png?v=9" alt="STH dizzy after bonk" />
-          <img id="ch1-shy-img" class="ch1-sth-img img-shy" src="assets/sth-shy.png?v=9" alt="STH shyly fixing glasses" />
+          <img id="ch1-walk-img" class="ch1-sth-img img-walk" data-src="assets/sth-walk.png?v=9" alt="STH walking confidently" />
+          <img id="ch1-trip-img" class="ch1-sth-img img-trip" data-src="assets/sth-trip.png?v=9" alt="STH tripping mid-air" />
+          <img id="ch1-bonk-img" class="ch1-sth-img img-bonk" data-src="assets/sth-bonk.png?v=9" alt="STH dizzy after bonk" />
+          <img id="ch1-shy-img" class="ch1-sth-img img-shy" data-src="assets/sth-shy.png?v=9" alt="STH shyly fixing glasses" />
           <div class="sth-fallback-emoji"><i data-icon="monkeyBadge"></i></div>
         </div>
         <div id="bonk-burst" class="bonk-burst">BONK!</div>
@@ -305,7 +334,7 @@
 
     <!-- CHAPTER 3 — SHOWER -->
     <section id="ch-3" class="scene shower-scene" data-chapter="CH 3 · SHOWER">
-      <img id="bathroom-bg-img" class="bathroom-bg-img" src="assets/bathroom.jpg?v=14" alt="Luxury modern spa bathroom" />
+      <img id="bathroom-bg-img" class="bathroom-bg-img" data-src="assets/bathroom.jpg?v=14" alt="Luxury modern spa bathroom" />
       <div class="ch3-scrim"></div>
       <canvas id="ch3-fx-canvas"></canvas>
       <div class="ch3-header">
@@ -330,9 +359,9 @@
         </div>
         <div id="ch3-sth" class="ch3-sth in-shower" role="button" aria-label="Tap STH">
           <div class="ch3-ground-shadow"></div>
-          <img id="ch3-robe-img" class="ch3-sth-img pose-robe" src="assets/sth-robe.png?v=14" alt="STH in sky-blue bathrobe" />
-          <img id="ch3-slip-img" class="ch3-sth-img pose-slip" src="assets/sth-slip.png?v=15" alt="STH slipping mid-air" />
-          <img id="ch3-splat-img" class="ch3-sth-img pose-splat" src="assets/sth-splat.png?v=15" alt="STH sitting grumpy on floor after slipping" />
+          <img id="ch3-robe-img" class="ch3-sth-img pose-robe" data-src="assets/sth-robe.png?v=14" alt="STH in sky-blue bathrobe" />
+          <img id="ch3-slip-img" class="ch3-sth-img pose-slip" data-src="assets/sth-slip.png?v=15" alt="STH slipping mid-air" />
+          <img id="ch3-splat-img" class="ch3-sth-img pose-splat" data-src="assets/sth-splat.png?v=15" alt="STH sitting grumpy on floor after slipping" />
           <div class="ch3-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
         <div id="flying-duck" class="flying-duck" aria-hidden="true"><i data-icon="propDuck"></i></div>
@@ -355,7 +384,7 @@
 
     <!-- CHAPTER 4 — SLEEPING KINGDOM -->
     <section id="ch-4" class="scene sleep-scene" data-chapter="CH 4 · SLEEP">
-      <img id="bedroom-bg-img" class="bedroom-bg-img" src="assets/bedroom.jpg?v=17" alt="Cozy Christmas bedroom at night" />
+      <img id="bedroom-bg-img" class="bedroom-bg-img" data-src="assets/bedroom.jpg?v=17" alt="Cozy Christmas bedroom at night" />
       <div class="ch4-scrim"></div>
       <div class="ch4-light-overlay" aria-hidden="true"></div>
       <div class="ch4-sunbeams" aria-hidden="true"></div>
@@ -386,12 +415,12 @@
         </button>
         <div id="ch4-sth" class="ch4-sth" data-pose="sleep" role="button" aria-label="Tap STH">
           <div class="ch4-bed-shadow"></div>
-          <img id="ch4-sleep-img" class="ch4-sth-img pose-sleep" src="assets/sth-sleep.png?v=17" alt="STH fast asleep in snowflake pajamas" />
-          <img id="ch4-blinded-img" class="ch4-sth-img pose-blinded" src="assets/sth-blinded.png?v=18" alt="STH shielding her eyes from bright bedroom lights" />
-          <img id="ch4-grumpy-img" class="ch4-sth-img pose-grumpy" src="assets/sth-grumpy.png?v=17" alt="STH grumpy with bedhead winding up to throw" />
-          <img id="ch4-throw-img" class="ch4-sth-img pose-throw" src="assets/sth-throw.png?v=18" alt="STH throwing the alarm clock across the bedroom" />
-          <img id="ch4-burrito-img" class="ch4-sth-img pose-burrito" src="assets/sth-burrito.png?v=17" alt="STH rolled in a blanket burrito refusing to wake up" />
-          <img id="ch4-burrito-hide-img" class="ch4-sth-img pose-burrito-hide" src="assets/sth-burrito-hide.png?v=19" alt="STH hiding completely inside the blanket from the bright lights" />
+          <img id="ch4-sleep-img" class="ch4-sth-img pose-sleep" data-src="assets/sth-sleep.png?v=17" alt="STH fast asleep in snowflake pajamas" />
+          <img id="ch4-blinded-img" class="ch4-sth-img pose-blinded" data-src="assets/sth-blinded.png?v=18" alt="STH shielding her eyes from bright bedroom lights" />
+          <img id="ch4-grumpy-img" class="ch4-sth-img pose-grumpy" data-src="assets/sth-grumpy.png?v=17" alt="STH grumpy with bedhead winding up to throw" />
+          <img id="ch4-throw-img" class="ch4-sth-img pose-throw" data-src="assets/sth-throw.png?v=18" alt="STH throwing the alarm clock across the bedroom" />
+          <img id="ch4-burrito-img" class="ch4-sth-img pose-burrito" data-src="assets/sth-burrito.png?v=17" alt="STH rolled in a blanket burrito refusing to wake up" />
+          <img id="ch4-burrito-hide-img" class="ch4-sth-img pose-burrito-hide" data-src="assets/sth-burrito-hide.png?v=19" alt="STH hiding completely inside the blanket from the bright lights" />
           <div class="ch4-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
       </div>
@@ -413,9 +442,9 @@
     <!-- CHAPTER 5 — SWITZERLAND -->
     <section id="ch-5" class="scene swiss-scene" data-chapter="CH 5 · SWITZERLAND" data-time="day">
       <div id="ch5-bg-wrap" class="swiss-bg-wrap">
-        <img id="swiss-day-img" class="swiss-bg-img bg-day" src="assets/swiss-day.jpg?v=20" alt="Sunny Swiss Alps landscape" />
-        <img id="swiss-sunset-img" class="swiss-bg-img bg-sunset" src="assets/swiss-sunset.jpg?v=20" alt="Golden hour sunset in Switzerland" />
-        <img id="swiss-night-img" class="swiss-bg-img bg-night" src="assets/swiss-night.jpg?v=20" alt="Starry aurora night over the Swiss Alps" />
+        <img id="swiss-day-img" class="swiss-bg-img bg-day" data-src="assets/swiss-day.jpg?v=20" alt="Sunny Swiss Alps landscape" />
+        <img id="swiss-sunset-img" class="swiss-bg-img bg-sunset" data-src="assets/swiss-sunset.jpg?v=20" alt="Golden hour sunset in Switzerland" />
+        <img id="swiss-night-img" class="swiss-bg-img bg-night" data-src="assets/swiss-night.jpg?v=20" alt="Starry aurora night over the Swiss Alps" />
       </div>
       <div class="ch5-scrim"></div>
       <div id="ch5-flash" class="ch5-flash" aria-hidden="true"></div>
@@ -444,13 +473,13 @@
         </div>
         <div id="ch5-sth" class="ch5-sth" data-pose="awe" role="button" aria-label="Tap STH">
           <div class="ch5-ground-shadow"></div>
-          <img id="ch5-awe-img" class="ch5-sth-img pose-awe" src="assets/sth-swiss-awe.png?v=20" alt="STH gazing in awe at the Swiss Alps" />
-          <img id="ch5-twirl-img" class="ch5-sth-img pose-twirl" src="assets/sth-swiss-twirl.png?v=20" alt="STH twirling happily on green Swiss hills" />
-          <img id="ch5-snow-img" class="ch5-sth-img pose-snow" src="assets/sth-swiss-snow.png?v=20" alt="STH tossing mountain snow into the air" />
-          <img id="ch5-camera-img" class="ch5-sth-img pose-camera" src="assets/sth-swiss-camera.png?v=20" alt="STH taking a tourist selfie with vintage camera" />
-          <img id="ch5-cocoa-img" class="ch5-sth-img pose-cocoa" src="assets/sth-swiss-cocoa.png?v=20" alt="STH holding a warm Swiss mug of hot chocolate" />
-          <img id="ch5-yawn-img" class="ch5-sth-img pose-yawn" src="assets/sth-swiss-yawn.png?v=20" alt="STH doing a big sleepy yawn" />
-          <img id="ch5-nap-img" class="ch5-sth-img pose-nap" src="assets/sth-swiss-nap.png?v=20" alt="STH peacefully napping on the Swiss meadow" />
+          <img id="ch5-awe-img" class="ch5-sth-img pose-awe" data-src="assets/sth-swiss-awe.png?v=20" alt="STH gazing in awe at the Swiss Alps" />
+          <img id="ch5-twirl-img" class="ch5-sth-img pose-twirl" data-src="assets/sth-swiss-twirl.png?v=20" alt="STH twirling happily on green Swiss hills" />
+          <img id="ch5-snow-img" class="ch5-sth-img pose-snow" data-src="assets/sth-swiss-snow.png?v=20" alt="STH tossing mountain snow into the air" />
+          <img id="ch5-camera-img" class="ch5-sth-img pose-camera" data-src="assets/sth-swiss-camera.png?v=20" alt="STH taking a tourist selfie with vintage camera" />
+          <img id="ch5-cocoa-img" class="ch5-sth-img pose-cocoa" data-src="assets/sth-swiss-cocoa.png?v=20" alt="STH holding a warm Swiss mug of hot chocolate" />
+          <img id="ch5-yawn-img" class="ch5-sth-img pose-yawn" data-src="assets/sth-swiss-yawn.png?v=20" alt="STH doing a big sleepy yawn" />
+          <img id="ch5-nap-img" class="ch5-sth-img pose-nap" data-src="assets/sth-swiss-nap.png?v=20" alt="STH peacefully napping on the Swiss meadow" />
           <div class="ch5-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
       </div>
@@ -492,9 +521,9 @@
     <!-- CHAPTER 6 — SHOPPING MALL -->
     <section id="ch-6" class="scene mall-scene" data-chapter="CH 6 · SHOPPING" data-store="atrium">
       <div class="mall-bg-wrap">
-        <img id="mall-bg-img" class="mall-bg-img bg-atrium" src="assets/mall.jpg?v=22" alt="Grand luxury Christmas shopping mall atrium" />
-        <img id="mall-boutique-img" class="mall-bg-img bg-boutique" src="assets/mall-boutique.jpg?v=23" alt="Luxury Christmas designer boutique" />
-        <img id="mall-cafe-img" class="mall-bg-img bg-cafe" src="assets/mall-cafe.jpg?v=23" alt="Cozy Parisian Christmas mall cafe" />
+        <img id="mall-bg-img" class="mall-bg-img bg-atrium" data-src="assets/mall.jpg?v=22" alt="Grand luxury Christmas shopping mall atrium" />
+        <img id="mall-boutique-img" class="mall-bg-img bg-boutique" data-src="assets/mall-boutique.jpg?v=23" alt="Luxury Christmas designer boutique" />
+        <img id="mall-cafe-img" class="mall-bg-img bg-cafe" data-src="assets/mall-cafe.jpg?v=23" alt="Cozy Parisian Christmas mall cafe" />
       </div>
       <div class="ch6-scrim"></div>
       <div id="ch6-flash" class="ch6-flash" aria-hidden="true"></div>
@@ -540,16 +569,16 @@
         </div>
         <div id="ch6-sth" class="ch6-sth" data-pose="ready" role="button" aria-label="Tap STH">
           <div class="ch6-marble-shadow"></div>
-          <img id="ch6-ready-img" class="ch6-sth-img pose-ready" src="assets/sth-shop-ready.png?v=22" alt="STH holding up her shiny gold credit card" />
-          <img id="ch6-stars-img" class="ch6-sth-img pose-stars" src="assets/sth-shop-stars.png?v=22" alt="STH starry-eyed looking at luxury gifts" />
-          <img id="ch6-swipe-img" class="ch6-sth-img pose-swipe" src="assets/sth-shop-swipe.png?v=22" alt="STH swiping her gold credit card" />
-          <img id="ch6-bags-img" class="ch6-sth-img pose-bags" src="assets/sth-shop-bags.png?v=22" alt="STH strutting with luxury shopping bags" />
-          <img id="ch6-buried-img" class="ch6-sth-img pose-buried" src="assets/sth-shop-buried.png?v=22" alt="STH balancing a giant mountain of shopping bags" />
-          <img id="ch6-broke-img" class="ch6-sth-img pose-broke" src="assets/sth-shop-broke.png?v=22" alt="STH shocked holding an empty upside-down wallet" />
-          <img id="ch6-proud-img" class="ch6-sth-img pose-proud" src="assets/sth-shop-proud.png?v=22" alt="STH winking proudly surrounded by shopping bags" />
-          <img id="ch6-glam-img" class="ch6-sth-img pose-glam" src="assets/sth-shop-glam.png?v=23" alt="STH trying on a crimson velvet winter coat and snowflake crown" />
-          <img id="ch6-cozy-img" class="ch6-sth-img pose-cozy" src="assets/sth-shop-cozy.png?v=23" alt="STH wearing a fluffy pink teddy jacket hugging a white snow-bear" />
-          <img id="ch6-vip-img" class="ch6-sth-img pose-vip" src="assets/sth-shop-vip.png?v=23" alt="STH winking in an icy-blue embroidered velvet VIP holiday cape" />
+          <img id="ch6-ready-img" class="ch6-sth-img pose-ready" data-src="assets/sth-shop-ready.png?v=22" alt="STH holding up her shiny gold credit card" />
+          <img id="ch6-stars-img" class="ch6-sth-img pose-stars" data-src="assets/sth-shop-stars.png?v=22" alt="STH starry-eyed looking at luxury gifts" />
+          <img id="ch6-swipe-img" class="ch6-sth-img pose-swipe" data-src="assets/sth-shop-swipe.png?v=22" alt="STH swiping her gold credit card" />
+          <img id="ch6-bags-img" class="ch6-sth-img pose-bags" data-src="assets/sth-shop-bags.png?v=22" alt="STH strutting with luxury shopping bags" />
+          <img id="ch6-buried-img" class="ch6-sth-img pose-buried" data-src="assets/sth-shop-buried.png?v=22" alt="STH balancing a giant mountain of shopping bags" />
+          <img id="ch6-broke-img" class="ch6-sth-img pose-broke" data-src="assets/sth-shop-broke.png?v=22" alt="STH shocked holding an empty upside-down wallet" />
+          <img id="ch6-proud-img" class="ch6-sth-img pose-proud" data-src="assets/sth-shop-proud.png?v=22" alt="STH winking proudly surrounded by shopping bags" />
+          <img id="ch6-glam-img" class="ch6-sth-img pose-glam" data-src="assets/sth-shop-glam.png?v=23" alt="STH trying on a crimson velvet winter coat and snowflake crown" />
+          <img id="ch6-cozy-img" class="ch6-sth-img pose-cozy" data-src="assets/sth-shop-cozy.png?v=23" alt="STH wearing a fluffy pink teddy jacket hugging a white snow-bear" />
+          <img id="ch6-vip-img" class="ch6-sth-img pose-vip" data-src="assets/sth-shop-vip.png?v=23" alt="STH winking in an icy-blue embroidered velvet VIP holiday cape" />
           <div class="ch6-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
       </div>
@@ -623,20 +652,16 @@
       </div>
     </section>
 
-    <!-- ==========================================
-         CHAPTER 7 — THE CHRISTMAS MEMORY ROOM (10-ASSET PRO)
-         ========================================== -->
+    <!-- CHAPTER 7 — THE CHRISTMAS MEMORY ROOM -->
     <section id="ch-7" class="scene memory-scene" data-chapter="CH 7 · MEMORIES" data-mood="fire">
       <div class="mem-bg-wrap">
-        <img id="mem-fire-img" class="mem-bg-img bg-fire" src="assets/memory-fire.jpg?v=24" alt="Cozy Christmas memory room with glowing fireplace" />
-        <img id="mem-magic-img" class="mem-bg-img bg-magic" src="assets/memory-magic.jpg?v=24" alt="Enchanted memory room with floating candles and aurora" />
-        <img id="mem-moon-img" class="mem-bg-img bg-moon" src="assets/memory-moon.jpg?v=24" alt="Quiet winter moonlight memory room" />
+        <img id="mem-fire-img" class="mem-bg-img bg-fire" data-src="assets/memory-fire.jpg?v=24" alt="Cozy Christmas memory room with glowing fireplace" />
+        <img id="mem-magic-img" class="mem-bg-img bg-magic" data-src="assets/memory-magic.jpg?v=24" alt="Enchanted memory room with floating candles and aurora" />
+        <img id="mem-moon-img" class="mem-bg-img bg-moon" data-src="assets/memory-moon.jpg?v=24" alt="Quiet winter moonlight memory room" />
       </div>
-
       <div class="ch7-scrim"></div>
       <div id="ch7-flash" class="ch7-flash" aria-hidden="true"></div>
       <canvas id="ch7-fx-canvas"></canvas>
-
       <div class="ch7-header">
         <h2 class="ch7-title">The Christmas Memory Room</h2>
         <div class="mem-mood-bar" role="group" aria-label="Room lighting mood">
@@ -645,58 +670,36 @@
           <button class="mood-pill-btn" data-mem-mood="moon"><i data-icon="moon"></i><span>Moonlight</span></button>
         </div>
       </div>
-
       <div id="ch7-stage" class="ch7-stage">
         <div id="ch7-viewfinder" class="ch7-viewfinder" aria-hidden="true">
           <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span>
           <span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
           <div class="vf-hud-top"><span class="vf-rec-dot"></span><span id="ch7-vf-meta">MEMORY CAM • FIRESIDE · WAVE</span></div>
         </div>
-
-        <button id="ch7-music-btn" class="ch7-music-btn" aria-label="Toggle music box lullaby">
-          <i data-icon="musicNotes"></i><span>Music Box</span>
-        </button>
-
-        <!-- Final Hidden Banana #8 -->
-        <button id="ch7-banana" class="ch7-banana" aria-label="Collect hidden banana">
-          <i data-icon="banana"></i>
-        </button>
-
-        <button id="ch7-wish-pill" class="ch7-wish-pill" aria-label="Open wishes">
-          <i data-icon="star"></i><span id="ch7-wish-count">0 WISHES</span>
-        </button>
-
-        <button id="ch7-quick-snap-btn" class="ch7-quick-snap-btn" aria-label="Snap keepsake card" title="Quick Snap">
-          <i data-icon="camera"></i>
-        </button>
-
-        <!-- 7-Pose Cozy Memory Room Rig -->
+        <button id="ch7-music-btn" class="ch7-music-btn" aria-label="Toggle music box lullaby"><i data-icon="musicNotes"></i><span>Music Box</span></button>
+        <button id="ch7-banana" class="ch7-banana" aria-label="Collect hidden banana"><i data-icon="banana"></i></button>
+        <button id="ch7-wish-pill" class="ch7-wish-pill" aria-label="Open wishes"><i data-icon="star"></i><span id="ch7-wish-count">0 WISHES</span></button>
+        <button id="ch7-quick-snap-btn" class="ch7-quick-snap-btn" aria-label="Snap keepsake card" title="Quick Snap"><i data-icon="camera"></i></button>
         <div id="ch7-sth" class="ch7-sth" data-pose="wave" role="button" aria-label="Tap STH">
           <div class="ch7-rug-shadow"></div>
-          <img id="ch7-wave-img" class="ch7-sth-img pose-wave" src="assets/sth-mem-wave.png?v=24" alt="STH waving warmly by the fire" />
-          <img id="ch7-album-img" class="ch7-sth-img pose-album" src="assets/sth-mem-album.png?v=24" alt="STH holding open a glowing Christmas photo album" />
-          <img id="ch7-letter-img" class="ch7-sth-img pose-letter" src="assets/sth-mem-letter.png?v=24" alt="STH hugging a wax-sealed Christmas letter" />
-          <img id="ch7-globe-img" class="ch7-sth-img pose-globe" src="assets/sth-mem-globe.png?v=24" alt="STH holding a glowing Christmas snow globe" />
-          <img id="ch7-heart-img" class="ch7-sth-img pose-heart" src="assets/sth-mem-heart.png?v=24" alt="STH making a cute heart shape with her hands" />
-          <img id="ch7-star-img" class="ch7-sth-img pose-star" src="assets/sth-mem-star.png?v=24" alt="STH holding a glowing golden wish star" />
-          <img id="ch7-hug-img" class="ch7-sth-img pose-hug" src="assets/sth-mem-hug.png?v=24" alt="STH opening both arms wide for a warm Christmas hug" />
+          <img id="ch7-wave-img" class="ch7-sth-img pose-wave" data-src="assets/sth-mem-wave.png?v=24" alt="STH waving warmly by the fire" />
+          <img id="ch7-album-img" class="ch7-sth-img pose-album" data-src="assets/sth-mem-album.png?v=24" alt="STH holding open a glowing Christmas photo album" />
+          <img id="ch7-letter-img" class="ch7-sth-img pose-letter" data-src="assets/sth-mem-letter.png?v=24" alt="STH hugging a wax-sealed Christmas letter" />
+          <img id="ch7-globe-img" class="ch7-sth-img pose-globe" data-src="assets/sth-mem-globe.png?v=24" alt="STH holding a glowing Christmas snow globe" />
+          <img id="ch7-heart-img" class="ch7-sth-img pose-heart" data-src="assets/sth-mem-heart.png?v=24" alt="STH making a cute heart shape with her hands" />
+          <img id="ch7-star-img" class="ch7-sth-img pose-star" data-src="assets/sth-mem-star.png?v=24" alt="STH holding a glowing golden wish star" />
+          <img id="ch7-hug-img" class="ch7-sth-img pose-hug" data-src="assets/sth-mem-hug.png?v=24" alt="STH opening both arms wide for a warm Christmas hug" />
           <div class="ch7-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
       </div>
-
       <div class="ch7-bottom">
-        <div id="ch7-speech" class="ch7-speech-bar">
-          Cozy fireside memories — open frames, read the letter, or make a wish.
-        </div>
-
+        <div id="ch7-speech" class="ch7-speech-bar">Cozy fireside memories — open frames, read the letter, or make a wish.</div>
         <div class="ch7-explore-dock">
           <div class="mem-tabs">
             <button class="mem-tab active" data-mem-tab="frames"><i data-icon="book"></i><span>Memories</span></button>
             <button class="mem-tab" data-mem-tab="moments"><i data-icon="heart"></i><span>Moments</span></button>
             <button class="mem-tab" data-mem-tab="custom"><i data-icon="sparkles"></i><span>Customize</span></button>
           </div>
-
-          <!-- Tab 1: 5 Chapter Memory Polaroids -->
           <div id="mem-tab-frames" class="mem-tab-panel active">
             <div class="mem-frames-grid">
               <button class="mem-card-btn" data-mem-idx="0"><i data-icon="gift"></i><span>Start</span></button>
@@ -706,8 +709,6 @@
               <button class="mem-card-btn" data-mem-idx="4"><i data-icon="bag"></i><span>Mall</span></button>
             </div>
           </div>
-
-          <!-- Tab 2: Letter, Wish Star, Snow Globe & Hug -->
           <div id="mem-tab-moments" class="mem-tab-panel">
             <div class="mem-moments-grid">
               <button id="ch7-act-letter" class="mem-act-btn"><i data-icon="mail"></i><span>Letter</span></button>
@@ -716,8 +717,6 @@
               <button id="ch7-act-hug" class="mem-act-btn"><i data-icon="heart"></i><span>Hug</span></button>
             </div>
           </div>
-
-          <!-- Tab 3: Card Frame Style, Room FX & Camera Mode -->
           <div id="mem-tab-custom" class="mem-tab-panel">
             <div class="mem-custom-stack">
               <div class="mem-custom-row">
@@ -734,14 +733,11 @@
               </div>
             </div>
           </div>
-
           <div class="ch7-action-row">
             <button id="ch7-story-btn" class="mem-story-btn"><i data-icon="sparkles"></i><span>PLAY MEMORY REEL</span></button>
             <button id="to-ch8-btn" class="ch7-next-btn"><span>Ch 8</span><i data-icon="arrowRight"></i></button>
           </div>
         </div>
-
-        <!-- Pro Camera Mode Panel -->
         <div class="ch7-cam-panel">
           <div class="cam-pose-label">PICK ANY COZY POSE & TAP SHUTTER</div>
           <div class="mem-cam-strip">
@@ -790,12 +786,12 @@
     </div>
   </div>
 
-  <!-- Chapter 5 Swiss Postcard Modal -->
+  <!-- Chapter 5 Swiss Postcard Modal (no initial src so it never slows startup) -->
   <div id="postcard-modal" class="postcard-modal" role="dialog" aria-modal="true" aria-label="Greetings from Switzerland Postcard">
     <div class="postcard-card">
       <div id="postcard-frame" class="postcard-photo-frame" data-time="day">
-        <img id="postcard-bg" class="postcard-bg" src="assets/swiss-day.jpg?v=20" alt="Swiss Alps postcard backdrop" />
-        <img id="postcard-sth" class="postcard-sth" src="assets/sth-swiss-awe.png?v=20" alt="STH in Switzerland" />
+        <img id="postcard-bg" class="postcard-bg" alt="Swiss Alps postcard backdrop" />
+        <img id="postcard-sth" class="postcard-sth" alt="STH in Switzerland" />
         <span class="postcard-stamp">SWISS ALPS</span>
       </div>
       <div id="postcard-caption" class="postcard-caption">Greetings from Switzerland!</div>
@@ -811,9 +807,9 @@
   <div id="mall-photo-modal" class="mall-photo-modal" role="dialog" aria-modal="true" aria-label="STH Holiday Magazine Cover">
     <div class="mag-card">
       <div class="mag-frame">
-        <img id="mag-bg" class="mag-bg" src="assets/mall.jpg?v=22" alt="Luxury Christmas mall backdrop" />
+        <img id="mag-bg" class="mag-bg" alt="Luxury Christmas mall backdrop" />
         <div class="mag-masthead">STH VOGUE</div>
-        <img id="mag-sth" class="mag-sth" src="assets/sth-shop-ready.png?v=22" alt="STH Holiday Shopping Cover" />
+        <img id="mag-sth" class="mag-sth" alt="STH Holiday Shopping Cover" />
         <span id="mag-issue-tag" class="mag-issue-tag">DEC 25 • ATRIUM</span>
       </div>
       <div id="mag-caption" class="mag-caption">Gold Card Unlocked</div>
@@ -843,11 +839,11 @@
     </div>
   </div>
 
-  <!-- Chapter 7 Modals: Memory Frame, Wax Letter, Wish Star & Keepsake Card -->
+  <!-- Chapter 7 Modals -->
   <div id="mem-frame-modal" class="mem-modal" role="dialog" aria-modal="true" aria-label="Christmas Memory Frame">
     <div class="mem-frame-card">
       <div class="mem-frame-photo-wrap">
-        <img id="mem-frame-img" src="assets/forest.jpg?v=9" alt="Christmas adventure memory" />
+        <img id="mem-frame-img" alt="Christmas adventure memory" />
         <span id="mem-frame-tag" class="mem-frame-tag">MEMORY #1</span>
       </div>
       <h3 id="mem-frame-title" class="mem-frame-title">The Sneaky Gift Thief</h3>
@@ -869,19 +865,16 @@
           <i data-icon="heart"></i>
         </button>
       </div>
-
       <div id="letter-paper-wrap" class="letter-paper-wrap hidden">
         <h3 id="letter-title-display" class="letter-heading">Dear STH,</h3>
         <div id="letter-body-display" class="letter-body"></div>
         <div id="letter-sign-display" class="letter-sign"></div>
-
         <div id="letter-editor" class="letter-editor hidden">
           <input id="letter-title-input" class="letter-input" type="text" placeholder="Greeting (e.g. Dear STH,)" />
           <textarea id="letter-body-input" class="letter-textarea" placeholder="Write your personal Christmas note..."></textarea>
           <input id="letter-sign-input" class="letter-input" type="text" placeholder="Signature..." />
           <button id="letter-save-btn" class="mem-gold-btn">Save Personal Note</button>
         </div>
-
         <div class="mem-btn-row">
           <button id="letter-edit-toggle" class="mem-gold-btn">Edit Note</button>
           <button id="letter-close-btn" class="mem-dark-btn">Close</button>
@@ -906,9 +899,9 @@
   <div id="mem-photo-modal" class="mem-modal" role="dialog" aria-modal="true" aria-label="Christmas Keepsake Card">
     <div id="mem-card-preview" class="keepsake-card" data-frame="gold">
       <div class="keepsake-frame">
-        <img id="mem-photo-bg" class="keepsake-bg" src="assets/memory-fire.jpg?v=24" alt="Memory room backdrop" />
+        <img id="mem-photo-bg" class="keepsake-bg" alt="Memory room backdrop" />
         <span id="mem-photo-badge" class="keepsake-badge">MERRY CHRISTMAS • FIRESIDE</span>
-        <img id="mem-photo-sth" class="keepsake-sth" src="assets/sth-mem-wave.png?v=24" alt="STH Christmas Keepsake" />
+        <img id="mem-photo-sth" class="keepsake-sth" alt="STH Christmas Keepsake" />
       </div>
       <div id="mem-photo-caption" class="keepsake-caption">Welcome to Our Memory Room</div>
       <p id="mem-photo-sub" class="keepsake-sub">Warm Fireside Memory Room</p>
@@ -944,21 +937,21 @@
     </div>
   </div>
 
-  <!-- Three.js 3D Engine -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <!-- Three.js 3D Engine (deferred so it never blocks first paint) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
-  <!-- Scripts in Exact Load Order (icons.js FIRST!) -->
-  <script src="js/icons.js?v=24"></script>
-  <script src="js/audio.js?v=25"></script>
-  <script src="js/app.js?v=24"></script>
-  <script src="js/intro.js?v=17"></script>
-  <script src="js/chapter1.js?v=17"></script>
-  <script src="js/parkour.js?v=16"></script>
-  <script src="js/chapter2.js?v=17"></script>
-  <script src="js/chapter3.js?v=17"></script>
-  <script src="js/chapter4.js?v=19"></script>
-  <script src="js/chapter5.js?v=21"></script>
-  <script src="js/chapter6.js?v=23"></script>
-  <script src="js/chapter7.js?v=25"></script>
+  <!-- Scripts in Exact Load Order -->
+  <script defer src="js/icons.js?v=24"></script>
+  <script defer src="js/audio.js?v=25"></script>
+  <script defer src="js/app.js?v=26"></script>
+  <script defer src="js/intro.js?v=17"></script>
+  <script defer src="js/chapter1.js?v=17"></script>
+  <script defer src="js/parkour.js?v=16"></script>
+  <script defer src="js/chapter2.js?v=17"></script>
+  <script defer src="js/chapter3.js?v=17"></script>
+  <script defer src="js/chapter4.js?v=19"></script>
+  <script defer src="js/chapter5.js?v=21"></script>
+  <script defer src="js/chapter6.js?v=23"></script>
+  <script defer src="js/chapter7.js?v=25"></script>
 </body>
 </html>
