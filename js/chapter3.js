@@ -327,7 +327,7 @@
     window.STH.audio.play('steps');
     setSpeech('STH: "Aaah, fresh and clean! Only took 3 hours!"');
 
-    // Beat 2: Mid-Air SLIIIIIP! (Switches to sth-slip.png + Giant Splash!)
+    // Beat 2: Mid-Air SLIIIIIP! (Switches to sth-slip.webp + Giant Splash!)
     later(() => {
       phase = 'slipped';
       puddleEl.classList.add('occupied');
@@ -343,7 +343,7 @@
       spawnBubbles(10, W * 0.52, H * 0.64);
     }, 980);
 
-    // Beat 3: Land flat on the floor (Switches to sth-splat.png with duck on head!)
+    // Beat 3: Land flat on the floor (Switches to sth-splat.webp with duck on head!)
     later(() => {
       sthEl.classList.remove('is-slipping');
       sthEl.classList.add('is-splat');

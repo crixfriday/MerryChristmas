@@ -14,59 +14,64 @@ window.STH.app = (function () {
   const enterListeners = {};
   const leaveListeners = {};
 
+  // Intro + Chapter 1: these load before the Enter button appears
   const PRELOAD_IMAGES = [
-    'assets/forest.jpg?v=9',
-    'assets/sth-peek.png?v=9',
-    'assets/sth-run.png?v=9',
-    'assets/village.jpg?v=9',
-    'assets/sth-walk.png?v=9',
-    'assets/sth-trip.png?v=9',
-    'assets/sth-bonk.png?v=9',
-    'assets/sth-shy.png?v=9',
-    'assets/bathroom.jpg?v=14',
-    'assets/sth-robe.png?v=14',
-    'assets/sth-slip.png?v=15',
-    'assets/sth-splat.png?v=15',
-    'assets/bedroom.jpg?v=17',
-    'assets/sth-sleep.png?v=17',
-    'assets/sth-blinded.png?v=18',
-    'assets/sth-grumpy.png?v=17',
-    'assets/sth-throw.png?v=18',
-    'assets/sth-burrito.png?v=17',
-    'assets/sth-burrito-hide.png?v=19',
-    'assets/swiss-day.jpg?v=20',
-    'assets/swiss-sunset.jpg?v=20',
-    'assets/swiss-night.jpg?v=20',
-    'assets/sth-swiss-awe.png?v=20',
-    'assets/sth-swiss-twirl.png?v=20',
-    'assets/sth-swiss-snow.png?v=20',
-    'assets/sth-swiss-camera.png?v=20',
-    'assets/sth-swiss-cocoa.png?v=20',
-    'assets/sth-swiss-yawn.png?v=20',
-    'assets/sth-swiss-nap.png?v=20',
-    'assets/mall.jpg?v=22',
-    'assets/mall-boutique.jpg?v=23',
-    'assets/mall-cafe.jpg?v=23',
-    'assets/sth-shop-ready.png?v=22',
-    'assets/sth-shop-stars.png?v=22',
-    'assets/sth-shop-swipe.png?v=22',
-    'assets/sth-shop-bags.png?v=22',
-    'assets/sth-shop-buried.png?v=22',
-    'assets/sth-shop-broke.png?v=22',
-    'assets/sth-shop-proud.png?v=22',
-    'assets/sth-shop-glam.png?v=23',
-    'assets/sth-shop-cozy.png?v=23',
-    'assets/sth-shop-vip.png?v=23',
-    'assets/memory-fire.jpg?v=24',
-    'assets/memory-magic.jpg?v=24',
-    'assets/memory-moon.jpg?v=24',
-    'assets/sth-mem-wave.png?v=24',
-    'assets/sth-mem-album.png?v=24',
-    'assets/sth-mem-letter.png?v=24',
-    'assets/sth-mem-globe.png?v=24',
-    'assets/sth-mem-heart.png?v=24',
-    'assets/sth-mem-star.png?v=24',
-    'assets/sth-mem-hug.png?v=24'
+    'assets/forest.webp?v=9',
+    'assets/sth-peek.webp?v=9',
+    'assets/sth-run.webp?v=9',
+    'assets/village.webp?v=9',
+    'assets/sth-walk.webp?v=9',
+    'assets/sth-trip.webp?v=9',
+    'assets/sth-bonk.webp?v=9',
+    'assets/sth-shy.webp?v=9'
+  ];
+
+  // Later chapters: these load in the background, in chapter order
+  const BACKGROUND_IMAGES = [
+    'assets/bathroom.webp?v=14',
+    'assets/sth-robe.webp?v=14',
+    'assets/sth-slip.webp?v=15',
+    'assets/sth-splat.webp?v=15',
+    'assets/bedroom.webp?v=17',
+    'assets/sth-sleep.webp?v=17',
+    'assets/sth-blinded.webp?v=18',
+    'assets/sth-grumpy.webp?v=17',
+    'assets/sth-throw.webp?v=18',
+    'assets/sth-burrito.webp?v=17',
+    'assets/sth-burrito-hide.webp?v=19',
+    'assets/swiss-day.webp?v=20',
+    'assets/swiss-sunset.webp?v=20',
+    'assets/swiss-night.webp?v=20',
+    'assets/sth-swiss-awe.webp?v=20',
+    'assets/sth-swiss-twirl.webp?v=20',
+    'assets/sth-swiss-snow.webp?v=20',
+    'assets/sth-swiss-camera.webp?v=20',
+    'assets/sth-swiss-cocoa.webp?v=20',
+    'assets/sth-swiss-yawn.webp?v=20',
+    'assets/sth-swiss-nap.webp?v=20',
+    'assets/mall.webp?v=22',
+    'assets/mall-boutique.webp?v=23',
+    'assets/mall-cafe.webp?v=23',
+    'assets/sth-shop-ready.webp?v=22',
+    'assets/sth-shop-stars.webp?v=22',
+    'assets/sth-shop-swipe.webp?v=22',
+    'assets/sth-shop-bags.webp?v=22',
+    'assets/sth-shop-buried.webp?v=22',
+    'assets/sth-shop-broke.webp?v=22',
+    'assets/sth-shop-proud.webp?v=22',
+    'assets/sth-shop-glam.webp?v=23',
+    'assets/sth-shop-cozy.webp?v=23',
+    'assets/sth-shop-vip.webp?v=23',
+    'assets/memory-fire.webp?v=24',
+    'assets/memory-magic.webp?v=24',
+    'assets/memory-moon.webp?v=24',
+    'assets/sth-mem-wave.webp?v=24',
+    'assets/sth-mem-album.webp?v=24',
+    'assets/sth-mem-letter.webp?v=24',
+    'assets/sth-mem-globe.webp?v=24',
+    'assets/sth-mem-heart.webp?v=24',
+    'assets/sth-mem-star.webp?v=24',
+    'assets/sth-mem-hug.webp?v=24'
   ];
 
   const appStage = document.getElementById('app-stage');
@@ -120,6 +125,14 @@ window.STH.app = (function () {
       img.onerror = done;
       img.src = url;
     });
+  }
+
+  async function loadInBackground() {
+    const queue = BACKGROUND_IMAGES.slice();
+    const worker = async () => {
+      while (queue.length) await preloadSingleImage(queue.shift());
+    };
+    await Promise.all([worker(), worker(), worker()]);
   }
 
   function setLoaderProgress(pct, statusText) {
@@ -185,6 +198,8 @@ window.STH.app = (function () {
     if (loaderGlobe) loaderGlobe.classList.add('complete');
     loaderEnterBtn.classList.add('ready');
     loaderSoundNote.classList.add('ready');
+
+    loadInBackground();
   }
 
   loaderEnterBtn.addEventListener('click', () => {
@@ -242,6 +257,11 @@ window.STH.app = (function () {
 
     document.querySelectorAll('.scene').forEach((sec) => {
       sec.classList.toggle('active', sec.id === targetId);
+    });
+
+    // If the visitor gets here before the background load does, fetch right away
+    document.querySelectorAll(`#${targetId} img[loading="lazy"]`).forEach((img) => {
+      img.loading = 'eager';
     });
 
     currentSceneId = targetId;

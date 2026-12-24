@@ -92,9 +92,9 @@
   };
 
   const TIME_META = {
-    day: { label: 'DAY', bg: 'assets/swiss-day.jpg?v=20', sub: 'Sunny Matterhorn' },
-    sunset: { label: 'SUNSET', bg: 'assets/swiss-sunset.jpg?v=20', sub: 'Golden Hour Alps' },
-    night: { label: 'AURORA', bg: 'assets/swiss-night.jpg?v=20', sub: 'Starry Northern Lights' }
+    day: { label: 'DAY', bg: 'assets/swiss-day.webp?v=20', sub: 'Sunny Matterhorn' },
+    sunset: { label: 'SUNSET', bg: 'assets/swiss-sunset.webp?v=20', sub: 'Golden Hour Alps' },
+    night: { label: 'AURORA', bg: 'assets/swiss-night.webp?v=20', sub: 'Starry Northern Lights' }
   };
 
   function bindImage(imgEl, onReady) {
@@ -248,7 +248,7 @@
 
     postcardFrame.setAttribute('data-time', currentTime);
     postcardBg.src = tInfo.bg;
-    postcardSth.src = activePoseImg ? activePoseImg.src : 'assets/sth-swiss-awe.png?v=20';
+    postcardSth.src = activePoseImg ? activePoseImg.src : 'assets/sth-swiss-awe.webp?v=20';
     postcardSth.classList.toggle('is-nap', currentPose === 'nap');
     postcardCaption.textContent = lastShot.caption;
     postcardSub.textContent = lastShot.sub;
