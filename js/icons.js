@@ -52,6 +52,12 @@ window.STH.icons = (function () {
     towel: `${UI_OPEN}<line x1="3" y1="6" x2="21" y2="6"/><path d="M6 6v13a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V6"/><line x1="6" y1="16" x2="18" y2="16"/></svg>`,
     alert: `${UI_OPEN}<path d="M10.3 3.8L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="16.5" r=".7" fill="currentColor"/></svg>`,
     musicNotes: `${UI_OPEN}<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+    // Chapter 4 Bedroom Icons
+    moon: `${UI_OPEN}<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`,
+    alarm: `${UI_OPEN}<circle cx="12" cy="13" r="7.5"/><polyline points="12 9.5 12 13 14.5 14.5"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><line x1="6.5" y1="19" x2="5" y2="21"/><line x1="17.5" y1="19" x2="19" y2="21"/></svg>`,
+    pillow: `${UI_OPEN}<path d="M4 9c0-2 2-3.5 8-3.5s8 1.5 8 3.5c1 2 1 4 0 6 0 2-2 3.5-8 3.5s-8-1.5-8-3.5c-1-2-1-4 0-6z"/><path d="M7.5 12c2.5 1 6.5 1 9 0"/></svg>`,
+    blanket: `${UI_OPEN}<path d="M3 16V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M3 14h18"/><path d="M6 11h12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
+    sun: `${UI_OPEN}<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="19.1" x2="7.1" y2="16.9"/><line x1="16.9" y1="7.1" x2="19.1" y2="4.9"/></svg>`,
 
     // --- Rich Multi-Color Illustrated Vector Props ---
     banana: `${PROP_OPEN}
@@ -131,6 +137,18 @@ window.STH.icons = (function () {
       <path d="M29 36c5-2 12-1 15 3.5-4 4-11 4.5-15-3.5z" fill="#F5B800"/>
     </svg>`,
 
+    propAlarm: `${PROP_OPEN}
+      <circle cx="17" cy="17" r="8" fill="#F4C97A" stroke="#A6741D" stroke-width="2"/>
+      <circle cx="47" cy="17" r="8" fill="#F4C97A" stroke="#A6741D" stroke-width="2"/>
+      <line x1="17" y1="53" x2="22" y2="46" stroke="#F4C97A" stroke-width="4" stroke-linecap="round"/>
+      <line x1="47" y1="53" x2="42" y2="46" stroke="#F4C97A" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="32" cy="34" r="19" fill="#D94545" stroke="#8C1F1F" stroke-width="2.4"/>
+      <circle cx="32" cy="34" r="14.2" fill="#FFF8EB"/>
+      <line x1="32" y1="34" x2="32" y2="24" stroke="#1E222B" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="32" y1="34" x2="40" y2="37" stroke="#D94545" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="32" cy="34" r="2.2" fill="#1E222B"/>
+    </svg>`,
+
     sweat: `${PROP_OPEN}
       <path d="M32 8C32 8 15 29 15 41a17 17 0 0 0 34 0C49 29 32 8 32 8z" fill="#7FD3FF" stroke="#FFFFFF" stroke-width="3"/>
       <path d="M24 38c0 5 3 8 6 9" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
@@ -153,7 +171,6 @@ window.STH.icons = (function () {
     });
   }
 
-  // Hydrate immediately (script sits at end of <body>)
   hydrate();
 
   return { get, hydrate };
