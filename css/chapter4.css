@@ -1,5 +1,5 @@
 /* ==========================================
-   CHAPTER 4 — THE SLEEPING KINGDOM (5-POSE PRO ANIMATION)
+   CHAPTER 4 — THE SLEEPING KINGDOM (6-POSE PRO ANIMATION)
    ========================================== */
 .sleep-scene {
   background: linear-gradient(180deg, #07101f 0%, #121d33 55%, #0c1220 100%);
@@ -24,7 +24,7 @@
 
 .bedroom-bg-img.loaded { opacity: 1; }
 
-/* Dramatic Camera Zoom-In During Alarm Throw! */
+/* Dramatic Camera Zoom-In During Alarm Throw */
 .sleep-scene.action-zoom .bedroom-bg-img {
   transform: scale(1.07);
 }
@@ -33,7 +33,7 @@
   transform: scale(1.05);
 }
 
-/* Lights-On Mode (Harsh Blinding Morning Glow + Sweeping Sunbeams!) */
+/* Lights-On Mode (Harsh Blinding Morning Glow + Sweeping Sunbeams) */
 .sleep-scene.lights-on .bedroom-bg-img {
   filter: brightness(1.48) contrast(1.08) saturate(1.12);
 }
@@ -113,7 +113,6 @@
   pointer-events: none;
 }
 
-/* 60FPS Zzzs, Sonic Waves, Speed Lines, Debris & Flying Alarm Canvas */
 #ch4-fx-canvas {
   position: absolute;
   inset: 0;
@@ -221,7 +220,7 @@
 }
 
 /* ==========================================
-   CENTER BEDROOM STAGE & 5-POSE SLEEP RIG
+   CENTER BEDROOM STAGE & 6-POSE SLEEP RIG
    ========================================== */
 .ch4-stage {
   position: relative;
@@ -259,7 +258,6 @@
   pointer-events: none;
 }
 
-/* Interactive Twin-Bell Alarm Clock on Bedside Nightstand */
 .ch4-alarm-prop {
   position: absolute;
   left: 6px;
@@ -381,8 +379,8 @@
 }
 
 /* ==========================================
-   STH 5-POSE BEDROOM CHARACTER RIG
-   sleep | blinded | grumpy | throw | burrito
+   STH 6-POSE BEDROOM CHARACTER RIG
+   sleep | blinded | grumpy | throw | burrito | burrito-hide
    ========================================== */
 .ch4-sth {
   position: absolute;
@@ -431,12 +429,14 @@
 .ch4-fallback .prop-svg { width: 92px; height: 92px; }
 .ch4-sth.sleep-loaded .ch4-fallback { display: none; }
 
-/* 5-Pose Visibility Switcher */
+/* 6-Pose Visibility Switcher */
 .ch4-sth[data-pose="sleep"].sleep-loaded .pose-sleep { opacity: 1; }
 .ch4-sth[data-pose="blinded"].blinded-loaded .pose-blinded { opacity: 1; }
 .ch4-sth[data-pose="grumpy"].grumpy-loaded .pose-grumpy { opacity: 1; }
 .ch4-sth[data-pose="throw"].throw-loaded .pose-throw { opacity: 1; }
 .ch4-sth[data-pose="burrito"].burrito-loaded .pose-burrito { opacity: 1; }
+.ch4-sth[data-pose="burrito-hide"].burrito-hide-loaded .pose-burrito-hide { opacity: 1; }
+.ch4-sth[data-pose="burrito-hide"]:not(.burrito-hide-loaded).burrito-loaded .pose-burrito { opacity: 1; }
 
 /* Pose 1: Deep Breathing Sleep */
 .ch4-sth[data-pose="sleep"] .pose-sleep {
@@ -459,7 +459,7 @@
   100% { transform: translateY(0) scale(1, 1); }
 }
 
-/* Pose 2: Vampire Blinded Recoil + Tremble! */
+/* Pose 2: Vampire Blinded Recoil + Tremble */
 .ch4-sth[data-pose="blinded"] .pose-blinded {
   animation:
     vampireRecoil 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards,
@@ -489,7 +489,7 @@
   100% { transform: translateX(-14px) translateY(-2px) scale(0.95, 1.06) rotate(-11deg); }
 }
 
-/* Pose 4: Explosive Forward Throw Follow-Through! */
+/* Pose 4: Explosive Forward Throw Follow-Through */
 .ch4-sth[data-pose="throw"] .pose-throw {
   animation: throwSnapWhip 0.42s cubic-bezier(0.18, 0.9, 0.25, 1.15) forwards;
 }
@@ -514,6 +514,25 @@
 @keyframes burritoBreathe {
   0%, 100% { transform: scale(1, 1); }
   50% { transform: scale(1.025, 0.975); }
+}
+
+/* Pose 6: Yanked Blanket Over Head (Full Turtle Mode!) */
+.ch4-sth[data-pose="burrito-hide"] .pose-burrito-hide {
+  animation:
+    turtleYankDown 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+    turtleShiver 1.8s ease-in-out infinite 0.42s;
+  filter: drop-shadow(0 0 18px rgba(255, 244, 200, 0.55));
+}
+
+@keyframes turtleYankDown {
+  0% { transform: scale(0.92, 1.14) translateY(-10px); }
+  45% { transform: scale(1.14, 0.84) translateY(8px); }
+  100% { transform: scale(1, 1) translateY(2px); }
+}
+
+@keyframes turtleShiver {
+  0%, 100% { transform: scale(1, 1) translateY(2px) rotate(0deg); }
+  50% { transform: scale(1.03, 0.97) translateY(4px) rotate(-1.5deg); }
 }
 
 /* Quick Nudge Wiggle */
