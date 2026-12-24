@@ -93,9 +93,9 @@
   const photoCloseBtn = document.getElementById('mem-photo-close');
 
   const MOODS = {
-    fire: { label: 'FIRESIDE', bg: 'assets/memory-fire.jpg?v=24', el: bgFire, title: 'Warm Fireside Memory Room' },
-    magic: { label: 'CANDLES', bg: 'assets/memory-magic.jpg?v=24', el: bgMagic, title: 'Floating Candles & Aurora' },
-    moon: { label: 'MOONLIGHT', bg: 'assets/memory-moon.jpg?v=24', el: bgMoon, title: 'Midnight Winter Moonlight' }
+    fire: { label: 'FIRESIDE', bg: 'assets/memory-fire.webp?v=24', el: bgFire, title: 'Warm Fireside Memory Room' },
+    magic: { label: 'CANDLES', bg: 'assets/memory-magic.webp?v=24', el: bgMagic, title: 'Floating Candles & Aurora' },
+    moon: { label: 'MOONLIGHT', bg: 'assets/memory-moon.webp?v=24', el: bgMoon, title: 'Midnight Winter Moonlight' }
   };
 
   const POSE_META = {
@@ -112,31 +112,31 @@
     {
       tag: 'MEMORY #1 · THE START',
       title: 'The Sneaky Gift Thief',
-      img: 'assets/forest.jpg?v=9',
+      img: 'assets/forest.webp?v=9',
       desc: 'It all started in a snowy forest where one clumsy little monkey stole the Christmas gift and ran for it.'
     },
     {
       tag: 'MEMORY #2 · VILLAGE',
       title: 'STH vs. Stationary Objects',
-      img: 'assets/village.jpg?v=9',
+      img: 'assets/village.webp?v=9',
       desc: 'Trees, lamps, snowmen, and slippery bathroom floors — somehow you still made every chaos moment hilarious.'
     },
     {
       tag: 'MEMORY #3 · BEDROOM',
       title: 'Five More Minutes Forever',
-      img: 'assets/bedroom.jpg?v=17',
+      img: 'assets/bedroom.webp?v=17',
       desc: 'Three smashed alarm clocks, one 999% Blanket Burrito shield, and still the cutest sleeper in the kingdom.'
     },
     {
       tag: 'MEMORY #4 · SWITZERLAND',
       title: 'The Dream Alps Trip',
-      img: 'assets/swiss-sunset.jpg?v=20',
+      img: 'assets/swiss-sunset.webp?v=20',
       desc: 'Snowy peaks, golden sunsets, hot cocoa by the lake — may every dream destination on your list come true.'
     },
     {
       tag: 'MEMORY #5 · VIP MALL',
       title: '$1,000 to $0.00 In Style',
-      img: 'assets/mall.jpg?v=22',
+      img: 'assets/mall.webp?v=22',
       desc: 'Financially irresponsible, emotionally satisfied, and always bringing main-character energy everywhere you go.'
     }
   ];
@@ -625,7 +625,7 @@
 
     keepsakeCard.setAttribute('data-frame', currentFrameStyle);
     photoBg.src = moodInfo.bg;
-    photoSth.src = activePoseImg ? activePoseImg.src : 'assets/sth-mem-wave.png?v=24';
+    photoSth.src = activePoseImg ? activePoseImg.src : 'assets/sth-mem-wave.webp?v=24';
     photoBadge.textContent = `MERRY CHRISTMAS • ${moodInfo.label}`;
     photoCaption.textContent = lastShot.caption;
     photoSub.textContent = lastShot.sub;

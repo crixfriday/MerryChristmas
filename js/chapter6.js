@@ -79,9 +79,9 @@
   const receiptCloseBtn = document.getElementById('receipt-close-btn');
 
   const STORES = {
-    atrium: { label: 'ATRIUM', bg: 'assets/mall.jpg?v=22', el: bgAtrium, title: 'Grand Christmas Atrium' },
-    boutique: { label: 'BOUTIQUE', bg: 'assets/mall-boutique.jpg?v=23', el: bgBoutique, title: 'Luxury Designer Boutique' },
-    cafe: { label: 'CAFE', bg: 'assets/mall-cafe.jpg?v=23', el: bgCafe, title: 'Parisian Holiday Cafe' }
+    atrium: { label: 'ATRIUM', bg: 'assets/mall.webp?v=22', el: bgAtrium, title: 'Grand Christmas Atrium' },
+    boutique: { label: 'BOUTIQUE', bg: 'assets/mall-boutique.webp?v=23', el: bgBoutique, title: 'Luxury Designer Boutique' },
+    cafe: { label: 'CAFE', bg: 'assets/mall-cafe.webp?v=23', el: bgCafe, title: 'Parisian Holiday Cafe' }
   };
 
   const CARD_SKINS = {
@@ -528,7 +528,7 @@
     };
 
     magBg.src = storeInfo.bg;
-    magSth.src = activePoseImg ? activePoseImg.src : 'assets/sth-shop-ready.png?v=22';
+    magSth.src = activePoseImg ? activePoseImg.src : 'assets/sth-shop-ready.webp?v=22';
     magIssue.textContent = `DEC 25 • ${storeInfo.label}`;
     magCaption.textContent = lastShot.caption;
     magSub.textContent = lastShot.sub;
