@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="css/chapter3.css?v=17" />
   <link rel="stylesheet" href="css/chapter4.css?v=19" />
   <link rel="stylesheet" href="css/chapter5.css?v=21" />
-  <link rel="stylesheet" href="css/chapter6.css?v=22" />
+  <link rel="stylesheet" href="css/chapter6.css?v=23" />
   <link rel="stylesheet" href="css/loader.css?v=17" />
 </head>
 <body class="is-loading">
@@ -696,21 +696,37 @@
     </section>
 
     <!-- ==========================================
-         CHAPTER 6 — MONKEY'S CHRISTMAS SHOPPING (8-ASSET PRO)
+         CHAPTER 6 — VIP LUXURY CHRISTMAS MALL (13-ASSET PRO)
          ========================================== -->
-    <section id="ch-6" class="scene mall-scene" data-chapter="CH 6 · SHOPPING">
-      <img id="mall-bg-img" class="mall-bg-img" src="assets/mall.jpg?v=22" alt="Grand luxury Christmas shopping mall" />
-      <div class="ch6-scrim"></div>
+    <section id="ch-6" class="scene mall-scene" data-chapter="CH 6 · SHOPPING" data-store="atrium">
+      <!-- 3 Switchable Mall Store Backdrops -->
+      <div class="mall-bg-wrap">
+        <img id="mall-bg-img" class="mall-bg-img bg-atrium" src="assets/mall.jpg?v=22" alt="Grand luxury Christmas shopping mall atrium" />
+        <img id="mall-boutique-img" class="mall-bg-img bg-boutique" src="assets/mall-boutique.jpg?v=23" alt="Luxury Christmas designer boutique" />
+        <img id="mall-cafe-img" class="mall-bg-img bg-cafe" src="assets/mall-cafe.jpg?v=23" alt="Cozy Parisian Christmas mall cafe" />
+      </div>
 
-      <!-- 60FPS Gold Coins, Card Ripple Waves, Price Tags & Confetti Canvas -->
+      <div class="ch6-scrim"></div>
+      <div id="ch6-flash" class="ch6-flash" aria-hidden="true"></div>
       <canvas id="ch6-fx-canvas"></canvas>
 
       <div class="ch6-header">
-        <h2 class="ch6-title">Monkey's Christmas Shopping</h2>
-        <div id="ch6-wallet-card" class="wallet-card">
+        <div class="ch6-title-row">
+          <h2 class="ch6-title">Christmas Shopping</h2>
+          <div class="mall-store-bar" role="group" aria-label="Mall location">
+            <button class="store-pill-btn active" data-mall-store="atrium">Atrium</button>
+            <button class="store-pill-btn" data-mall-store="boutique">Boutique</button>
+            <button class="store-pill-btn" data-mall-store="cafe">Cafe</button>
+          </div>
+        </div>
+
+        <div id="ch6-wallet-card" class="wallet-card" data-card-theme="gold">
           <div class="wallet-top-row">
-            <span class="wallet-kicker"><i data-icon="wallet"></i> STH GOLD CARD</span>
-            <span id="ch6-bags-count" class="wallet-bags-pill">0 BAGS</span>
+            <span class="wallet-kicker"><i data-icon="wallet"></i> <span id="ch6-card-label">STH GOLD CARD</span></span>
+            <div class="wallet-badges-right">
+              <span class="sale-live-pill">50% OFF</span>
+              <span id="ch6-bags-count" class="wallet-bags-pill">0 BAGS</span>
+            </div>
           </div>
           <div class="wallet-mid-row">
             <span id="ch6-balance" class="wallet-balance">$1,000.00</span>
@@ -723,28 +739,40 @@
       </div>
 
       <div id="ch6-stage" class="ch6-stage">
-        <!-- View Live Receipt Button -->
+        <!-- Pro Camera Viewfinder Overlay -->
+        <div id="ch6-viewfinder" class="ch6-viewfinder" aria-hidden="true">
+          <span class="vf-corner vf-tl"></span>
+          <span class="vf-corner vf-tr"></span>
+          <span class="vf-corner vf-bl"></span>
+          <span class="vf-corner vf-br"></span>
+          <div class="vf-hud-top">
+            <span class="vf-rec-dot"></span>
+            <span id="ch6-vf-meta">STH VOGUE • ATRIUM · READY</span>
+          </div>
+        </div>
+
         <button id="ch6-receipt-btn" class="ch6-receipt-btn" aria-label="View shopping receipt">
           <i data-icon="receipt"></i>
           <span>Receipt</span>
         </button>
 
-        <!-- Hidden Banana #7 -->
         <button id="ch6-banana" class="ch6-banana" aria-label="Collect hidden banana">
           <i data-icon="banana"></i>
         </button>
 
-        <!-- CARD DECLINED Comic Stamp -->
+        <button id="ch6-quick-snap-btn" class="ch6-quick-snap-btn" aria-label="Snap holiday magazine photo" title="Quick Snap">
+          <i data-icon="camera"></i>
+        </button>
+
         <div id="ch6-declined-banner" class="declined-banner">CARD DECLINED!</div>
 
-        <!-- Final Punchline Verdict Card -->
         <div id="ch6-verdict-card" class="shop-verdict-card">
           <div class="verdict-kicker">CHRISTMAS SHOPPING COMPLETE</div>
           <div class="verdict-title">$1,000.00 → $0.00</div>
           <p class="verdict-sub">“Financially irresponsible, emotionally satisfied.”</p>
         </div>
 
-        <!-- 7-Pose Luxury Shopping Character Rig -->
+        <!-- 10-Pose Luxury Shopping & Try-On Rig -->
         <div id="ch6-sth" class="ch6-sth" data-pose="ready" role="button" aria-label="Tap STH">
           <div class="ch6-marble-shadow"></div>
           <img id="ch6-ready-img" class="ch6-sth-img pose-ready" src="assets/sth-shop-ready.png?v=22" alt="STH holding up her shiny gold credit card" />
@@ -754,42 +782,114 @@
           <img id="ch6-buried-img" class="ch6-sth-img pose-buried" src="assets/sth-shop-buried.png?v=22" alt="STH balancing a giant mountain of shopping bags" />
           <img id="ch6-broke-img" class="ch6-sth-img pose-broke" src="assets/sth-shop-broke.png?v=22" alt="STH shocked holding an empty upside-down wallet" />
           <img id="ch6-proud-img" class="ch6-sth-img pose-proud" src="assets/sth-shop-proud.png?v=22" alt="STH winking proudly surrounded by shopping bags" />
+          <img id="ch6-glam-img" class="ch6-sth-img pose-glam" src="assets/sth-shop-glam.png?v=23" alt="STH trying on a crimson velvet winter coat and snowflake crown" />
+          <img id="ch6-cozy-img" class="ch6-sth-img pose-cozy" src="assets/sth-shop-cozy.png?v=23" alt="STH wearing a fluffy pink teddy jacket hugging a white snow-bear" />
+          <img id="ch6-vip-img" class="ch6-sth-img pose-vip" src="assets/sth-shop-vip.png?v=23" alt="STH winking in an icy-blue embroidered velvet VIP holiday cape" />
           <div class="ch6-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
       </div>
 
       <div class="ch6-bottom">
         <div id="ch6-speech" class="ch6-speech-bar">
-          Gold card ready ($1,000 limit). Tap any boutique item to start!
+          Switch stores, try on luxury outfits, shop, or snap magazine photos!
         </div>
 
-        <div class="shop-items-grid">
-          <button class="shop-item-btn" data-shop-item="bag">
-            <i data-icon="bag"></i><span>Bag</span><span class="shop-price">$280</span>
-          </button>
-          <button class="shop-item-btn" data-shop-item="plush">
-            <i data-icon="heart"></i><span>Plush</span><span class="shop-price">$140</span>
-          </button>
-          <button class="shop-item-btn" data-shop-item="boots">
-            <i data-icon="boot"></i><span>Boots</span><span class="shop-price">$220</span>
-          </button>
-          <button class="shop-item-btn" data-shop-item="boba">
-            <i data-icon="mug"></i><span>Cocoa</span><span class="shop-price">$60</span>
-          </button>
-          <button class="shop-item-btn" data-shop-item="ring">
-            <i data-icon="diamond"></i><span>Ring</span><span class="shop-price">$300</span>
-          </button>
+        <!-- 3-TAB EXPLORE & CUSTOMIZATION DOCK -->
+        <div class="ch6-explore-dock">
+          <div class="mall-tabs">
+            <button class="mall-tab active" data-mall-tab="shop"><i data-icon="bag"></i><span>Shop</span></button>
+            <button class="mall-tab" data-mall-tab="wardrobe"><i data-icon="hanger"></i><span>Wardrobe</span></button>
+            <button class="mall-tab" data-mall-tab="perks"><i data-icon="sparkles"></i><span>VIP Perks</span></button>
+          </div>
+
+          <!-- Tab 1: Boutique Shopping -->
+          <div id="mall-tab-shop" class="mall-tab-panel active">
+            <div class="shop-items-grid">
+              <button class="shop-item-btn" data-shop-item="bag">
+                <i data-icon="bag"></i><span>Bag</span><span class="shop-price">$280</span>
+              </button>
+              <button class="shop-item-btn" data-shop-item="plush">
+                <i data-icon="heart"></i><span>Bear</span><span class="shop-price">$140</span>
+              </button>
+              <button class="shop-item-btn" data-shop-item="boots">
+                <i data-icon="crown"></i><span>Cape</span><span class="shop-price">$220</span>
+              </button>
+              <button class="shop-item-btn" data-shop-item="boba">
+                <i data-icon="mug"></i><span>Cafe</span><span class="shop-price">$60</span>
+              </button>
+              <button class="shop-item-btn" data-shop-item="ring">
+                <i data-icon="diamond"></i><span>Crown</span><span class="shop-price">$300</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab 2: Outfits & Credit Card Skin Customizer -->
+          <div id="mall-tab-wardrobe" class="mall-tab-panel">
+            <div class="wardrobe-stack">
+              <div class="wardrobe-row">
+                <span class="wardrobe-label">Outfit</span>
+                <button class="wardrobe-pill active" data-shop-outfit="ready">Sky Coat</button>
+                <button class="wardrobe-pill" data-shop-outfit="glam">Crimson</button>
+                <button class="wardrobe-pill" data-shop-outfit="cozy">Teddy</button>
+                <button class="wardrobe-pill" data-shop-outfit="vip">VIP Cape</button>
+              </div>
+              <div class="wardrobe-row cards-row">
+                <span class="wardrobe-label">Card</span>
+                <button class="wardrobe-pill active" data-card-skin="gold"><span class="swatch-dot-mini" style="background:#f4c97a"></span>Gold</button>
+                <button class="wardrobe-pill" data-card-skin="rose"><span class="swatch-dot-mini" style="background:#ff7eb6"></span>Rose</button>
+                <button class="wardrobe-pill" data-card-skin="black"><span class="swatch-dot-mini" style="background:#1c212c"></span>Black</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: VIP Perks & Camera Studio -->
+          <div id="mall-tab-perks" class="mall-tab-panel">
+            <div class="perks-grid">
+              <button id="ch6-perk-sale" class="perk-btn"><i data-icon="tag"></i><span>50% Sale</span></button>
+              <button id="ch6-perk-box" class="perk-btn"><i data-icon="gift"></i><span>Mystery</span></button>
+              <button id="ch6-perk-cam" class="perk-btn"><i data-icon="camera"></i><span>Camera</span></button>
+              <button id="ch6-perk-refill" class="perk-btn"><i data-icon="refresh"></i><span>Refill $1K</span></button>
+            </div>
+          </div>
+
+          <div class="ch6-action-row">
+            <button id="ch6-spree-btn" class="spree-btn">
+              <i data-icon="card"></i>
+              <span>AUTO SHOPPING SPREE</span>
+            </button>
+            <button id="to-ch7-btn" class="ch6-next-btn">
+              <span>Ch 7</span>
+              <i data-icon="arrowRight"></i>
+            </button>
+          </div>
         </div>
 
-        <div class="ch6-action-row">
-          <button id="ch6-spree-btn" class="spree-btn">
-            <i data-icon="card"></i>
-            <span>AUTO SHOPPING SPREE</span>
-          </button>
-          <button id="to-ch7-btn" class="ch6-next-btn">
-            <span>Ch 7</span>
-            <i data-icon="arrowRight"></i>
-          </button>
+        <!-- PRO CAMERA STUDIO PANEL (ALL 10 POSES & OUTFITS!) -->
+        <div class="ch6-cam-panel">
+          <div class="cam-pose-label">PICK ANY OUTFIT / POSE & TAP SHUTTER</div>
+          <div class="mall-cam-grid">
+            <button class="mall-cam-pill active" data-mall-pose="ready">Ready</button>
+            <button class="mall-cam-pill" data-mall-pose="glam">Crimson</button>
+            <button class="mall-cam-pill" data-mall-pose="cozy">Teddy</button>
+            <button class="mall-cam-pill" data-mall-pose="vip">VIP Cape</button>
+            <button class="mall-cam-pill" data-mall-pose="proud">Proud</button>
+            <button class="mall-cam-pill" data-mall-pose="stars">Stars</button>
+            <button class="mall-cam-pill" data-mall-pose="swipe">Swipe</button>
+            <button class="mall-cam-pill" data-mall-pose="bags">Bags</button>
+            <button class="mall-cam-pill" data-mall-pose="buried">Buried</button>
+            <button class="mall-cam-pill" data-mall-pose="broke">Broke</button>
+          </div>
+          <div class="cam-shutter-row">
+            <button id="ch6-cam-exit-btn" class="cam-side-btn">
+              <i data-icon="close"></i><span>Exit</span>
+            </button>
+            <button id="ch6-shutter-btn" class="cam-shutter-btn" aria-label="Capture mall magazine photo">
+              <span class="cam-shutter-inner"><i data-icon="camera"></i></span>
+            </button>
+            <button id="ch6-cam-rand-btn" class="cam-side-btn">
+              <i data-icon="dice"></i><span>Random</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -857,6 +957,24 @@
     </div>
   </div>
 
+  <!-- Holiday Magazine Photo Modal (Chapter 6) -->
+  <div id="mall-photo-modal" class="mall-photo-modal" role="dialog" aria-modal="true" aria-label="STH Holiday Magazine Cover">
+    <div class="mag-card">
+      <div class="mag-frame">
+        <img id="mag-bg" class="mag-bg" src="assets/mall.jpg?v=22" alt="Luxury Christmas mall backdrop" />
+        <div class="mag-masthead">STH VOGUE</div>
+        <img id="mag-sth" class="mag-sth" src="assets/sth-shop-ready.png?v=22" alt="STH Holiday Shopping Cover" />
+        <span id="mag-issue-tag" class="mag-issue-tag">DEC 25 • ATRIUM</span>
+      </div>
+      <div id="mag-caption" class="mag-caption">Gold Card Unlocked</div>
+      <p id="mag-sub" class="mag-sub">Grand Christmas Atrium • Balance: $1,000.00</p>
+      <div class="mag-actions">
+        <button id="mag-save-btn" class="mag-save-btn">Save Photo</button>
+        <button id="mag-close-btn" class="mag-close-btn">Snap More</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Luxury Mall Paper Receipt Modal (Chapter 6) -->
   <div id="receipt-modal" class="receipt-modal" role="dialog" aria-modal="true" aria-label="STH Shopping Receipt">
     <div class="receipt-paper">
@@ -916,9 +1034,9 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
   <!-- Scripts in Exact Load Order (icons.js FIRST!) -->
-  <script src="js/icons.js?v=22"></script>
+  <script src="js/icons.js?v=23"></script>
   <script src="js/audio.js?v=22"></script>
-  <script src="js/app.js?v=22"></script>
+  <script src="js/app.js?v=23"></script>
   <script src="js/intro.js?v=17"></script>
   <script src="js/chapter1.js?v=17"></script>
   <script src="js/parkour.js?v=16"></script>
@@ -926,6 +1044,6 @@
   <script src="js/chapter3.js?v=17"></script>
   <script src="js/chapter4.js?v=19"></script>
   <script src="js/chapter5.js?v=21"></script>
-  <script src="js/chapter6.js?v=22"></script>
+  <script src="js/chapter6.js?v=23"></script>
 </body>
 </html>
