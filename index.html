@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/chapter1.css?v=17" />
   <link rel="stylesheet" href="css/chapter2.css?v=17" />
   <link rel="stylesheet" href="css/chapter3.css?v=17" />
-  <link rel="stylesheet" href="css/chapter4.css?v=17" />
+  <link rel="stylesheet" href="css/chapter4.css?v=18" />
   <link rel="stylesheet" href="css/loader.css?v=17" />
 </head>
 <body class="is-loading">
@@ -487,14 +487,16 @@
     </section>
 
     <!-- ==========================================
-         CHAPTER 4 — THE SLEEPING KINGDOM
+         CHAPTER 4 — THE SLEEPING KINGDOM (5-POSE PRO)
          ========================================== -->
     <section id="ch-4" class="scene sleep-scene" data-chapter="CH 4 · SLEEP">
       <img id="bedroom-bg-img" class="bedroom-bg-img" src="assets/bedroom.jpg?v=17" alt="Cozy Christmas bedroom at night" />
       <div class="ch4-scrim"></div>
       <div class="ch4-light-overlay" aria-hidden="true"></div>
+      <div class="ch4-sunbeams" aria-hidden="true"></div>
+      <div id="ch4-flash" class="ch4-flash" aria-hidden="true"></div>
 
-      <!-- Live 60FPS Zzzs, Pillow Feathers & Flying Alarm Clock Canvas -->
+      <!-- Live 60FPS Zzzs, Sonic Waves, Speed Lines, Debris & Flying Alarm Canvas -->
       <canvas id="ch4-fx-canvas"></canvas>
 
       <div class="ch4-header">
@@ -512,33 +514,30 @@
         </div>
       </div>
 
-      <!-- Interactive Cozy Bed Stage -->
       <div id="ch4-stage" class="ch4-stage">
-        <!-- Hidden Banana #5 -->
         <button id="ch4-banana" class="ch4-banana" aria-label="Collect hidden banana">
           <i data-icon="banana"></i>
         </button>
 
-        <!-- WAKE UP Banner -->
         <div id="ch4-wake-banner" class="wake-banner">WAKE UP. IT’S CHRISTMAS.</div>
 
-        <!-- Secret Sleeping Mode Badge (Easter Egg #4) -->
         <div id="ch4-burrito-badge" class="burrito-badge">
           <div class="burrito-badge-title">SECRET SLEEPING MODE</div>
           <div class="burrito-badge-sub">BLANKET SHIELD: 999%</div>
         </div>
 
-        <!-- Interactive Bedside Alarm Clock -->
         <button id="ch4-alarm-prop" class="ch4-alarm-prop" aria-label="Ring bedside alarm clock">
           <i data-icon="propAlarm"></i>
           <span id="ch4-alarm-tag" class="alarm-count-tag">ALARM #1</span>
         </button>
 
-        <!-- Real 3-Pose Character Rig: Sleeping -> Grumpy Yeet -> Blanket Burrito -->
+        <!-- 5-Pose Character Rig: Sleep | Blinded | Grumpy Wind-Up | Throw | Burrito -->
         <div id="ch4-sth" class="ch4-sth" data-pose="sleep" role="button" aria-label="Tap STH">
           <div class="ch4-bed-shadow"></div>
           <img id="ch4-sleep-img" class="ch4-sth-img pose-sleep" src="assets/sth-sleep.png?v=17" alt="STH fast asleep in snowflake pajamas" />
-          <img id="ch4-grumpy-img" class="ch4-sth-img pose-grumpy" src="assets/sth-grumpy.png?v=17" alt="STH grumpy with bedhead throwing alarm clock" />
+          <img id="ch4-blinded-img" class="ch4-sth-img pose-blinded" src="assets/sth-blinded.png?v=18" alt="STH shielding her eyes from bright bedroom lights" />
+          <img id="ch4-grumpy-img" class="ch4-sth-img pose-grumpy" src="assets/sth-grumpy.png?v=17" alt="STH grumpy with bedhead winding up to throw" />
+          <img id="ch4-throw-img" class="ch4-sth-img pose-throw" src="assets/sth-throw.png?v=18" alt="STH throwing the alarm clock across the bedroom" />
           <img id="ch4-burrito-img" class="ch4-sth-img pose-burrito" src="assets/sth-burrito.png?v=17" alt="STH rolled in a blanket burrito refusing to wake up" />
           <div class="ch4-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
@@ -680,12 +679,12 @@
   <!-- Scripts in Exact Load Order (icons.js FIRST!) -->
   <script src="js/icons.js?v=17"></script>
   <script src="js/audio.js?v=17"></script>
-  <script src="js/app.js?v=17"></script>
+  <script src="js/app.js?v=18"></script>
   <script src="js/intro.js?v=17"></script>
   <script src="js/chapter1.js?v=17"></script>
-  <script src="js/parkour.js?v=17"></script>
+  <script src="js/parkour.js?v=16"></script>
   <script src="js/chapter2.js?v=17"></script>
   <script src="js/chapter3.js?v=17"></script>
-  <script src="js/chapter4.js?v=17"></script>
+  <script src="js/chapter4.js?v=18"></script>
 </body>
 </html>
