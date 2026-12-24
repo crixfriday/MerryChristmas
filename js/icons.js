@@ -63,6 +63,12 @@ window.STH.icons = (function () {
     snowflake: `${UI_OPEN}<line x1="12" y1="2" x2="12" y2="22"/><line x1="3.3" y1="7" x2="20.7" y2="17"/><line x1="20.7" y1="7" x2="3.3" y2="17"/><polyline points="9.5 4.5 12 7 14.5 4.5"/><polyline points="9.5 19.5 12 17 14.5 19.5"/></svg>`,
     mug: `${UI_OPEN}<path d="M17 8h1.5a3.5 3.5 0 0 1 0 7H17"/><path d="M4 8h13v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="12" y1="2" x2="12" y2="5"/></svg>`,
     train: `${UI_OPEN}<rect x="4" y="4" width="16" height="13" rx="3"/><line x1="4" y1="11" x2="20" y2="11"/><circle cx="8.5" cy="14" r="1" fill="currentColor"/><circle cx="15.5" cy="14" r="1" fill="currentColor"/><line x1="8" y1="17" x2="6" y2="21"/><line x1="16" y1="17" x2="18" y2="21"/></svg>`,
+    // Chapter 6 Shopping Mall Icons
+    bag: `${UI_OPEN}<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
+    receipt: `${UI_OPEN}<path d="M5 3v18l2.5-1.5L10 21l2-1.5L14 21l2.5-1.5L19 21V3H5z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>`,
+    wallet: `${UI_OPEN}<path d="M3 7a2 2 0 0 1 2-2h14v14H5a2 2 0 0 1-2-2V7z"/><path d="M15 11h6v4h-6a2 2 0 0 1 0-4z"/></svg>`,
+    diamond: `${UI_OPEN}<polygon points="6 4 18 4 22 9 12 20 2 9 6 4"/><line x1="2" y1="9" x2="22" y2="9"/><polyline points="12 20 8.5 9 12 4 15.5 9 12 20"/></svg>`,
+    boot: `${UI_OPEN}<path d="M7 4h6v9l5 2a2 2 0 0 1 1 1.7V20H6V5a1 1 0 0 1 1-1z"/><line x1="6" y1="17" x2="19" y2="17"/></svg>`,
 
     // --- Rich Multi-Color Illustrated Vector Props ---
     banana: `${PROP_OPEN}
