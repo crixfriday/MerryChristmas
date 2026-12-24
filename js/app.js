@@ -29,7 +29,9 @@ window.STH.app = (function () {
     'assets/sth-splat.png?v=15',
     'assets/bedroom.jpg?v=17',
     'assets/sth-sleep.png?v=17',
+    'assets/sth-blinded.png?v=18',
     'assets/sth-grumpy.png?v=17',
+    'assets/sth-throw.png?v=18',
     'assets/sth-burrito.png?v=17'
   ];
 
@@ -114,7 +116,9 @@ window.STH.app = (function () {
       'Balancing the rubber ducky...',
       'Fluffing Christmas pillows...',
       'Checking if STH is still asleep...',
+      'Testing blinding morning sunlight...',
       'Setting backup alarm clocks...',
+      'Practicing alarm throw form...',
       'Rolling the Blanket Burrito...'
     ];
 
