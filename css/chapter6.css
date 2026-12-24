@@ -1,0 +1,715 @@
+/* ==========================================
+   CHAPTER 6 — MONKEY'S CHRISTMAS SHOPPING (8-ASSET PRO)
+   $1,000.00 -> $0.00 Interactive Mall + Receipt + 7 Poses
+   ========================================== */
+.mall-scene {
+  background: linear-gradient(180deg, #1a120b 0%, #2c1e12 52%, #130d08 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(68px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+}
+
+.mall-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  pointer-events: none;
+}
+
+.mall-bg-img.loaded { opacity: 1; }
+
+.mall-scene.spree-zoom .mall-bg-img {
+  transform: scale(1.06);
+}
+
+.mall-scene.declined-flash .mall-bg-img {
+  filter: brightness(0.75) saturate(0.7);
+}
+
+.ch6-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(18, 12, 7, 0.82) 0%,
+    rgba(18, 12, 7, 0.14) 28%,
+    rgba(18, 12, 7, 0.12) 64%,
+    rgba(14, 9, 5, 0.94) 100%
+  );
+  pointer-events: none;
+}
+
+/* 60FPS Gold Coins, Price Tags, Card Waves, Dust & Confetti Canvas */
+#ch6-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 22;
+  pointer-events: none;
+}
+
+/* ==========================================
+   TOP HEADER & LIVE LUXURY BANK BALANCE CARD
+   ========================================== */
+.ch6-header {
+  position: relative;
+  z-index: 18;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.ch6-title {
+  font-family: var(--font-display);
+  font-size: clamp(21px, 6vw, 27px);
+  line-height: 1.08;
+  color: var(--soft-cream);
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.82);
+  margin-bottom: 7px;
+}
+
+.wallet-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 15px 10px;
+  border-radius: 16px;
+  background: rgba(20, 14, 9, 0.84);
+  border: 1px solid rgba(244, 201, 122, 0.48);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 0 18px rgba(244, 201, 122, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.wallet-card.low {
+  border-color: rgba(255, 130, 96, 0.72);
+}
+
+.wallet-card.broke {
+  border-color: rgba(235, 77, 75, 0.9);
+  box-shadow: 0 0 24px rgba(235, 77, 75, 0.35);
+}
+
+.wallet-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wallet-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  color: var(--warm-gold);
+}
+
+.wallet-bags-pill {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--icy-blue);
+  background: rgba(107, 185, 232, 0.16);
+  border: 1px solid rgba(107, 185, 232, 0.35);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.wallet-mid-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wallet-balance {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(16px, 4.8vw, 20px);
+  color: #fff6dc;
+  text-shadow: 0 0 14px rgba(244, 201, 122, 0.6);
+  transition: color 0.25s ease;
+}
+
+.wallet-card.broke .wallet-balance {
+  color: #ff7b7b;
+  text-shadow: 0 0 14px rgba(255, 92, 92, 0.7);
+}
+
+.wallet-status-tag {
+  font-family: var(--font-playful);
+  font-size: 11px;
+  font-weight: 700;
+  color: #9be8b8;
+}
+
+.wallet-card.low .wallet-status-tag { color: #ffba6b; }
+.wallet-card.broke .wallet-status-tag { color: #ff7b7b; }
+
+.wallet-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  padding: 1px;
+}
+
+.wallet-bar-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6bb9e8 0%, #f4c97a 100%);
+  transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+}
+
+.wallet-card.low .wallet-bar-fill {
+  background: linear-gradient(90deg, #ff9f43 0%, #ff6b6b 100%);
+}
+
+/* ==========================================
+   CENTER LUXURY MALL STAGE & 7-POSE STH RIG
+   ========================================== */
+.ch6-stage {
+  position: relative;
+  z-index: 16;
+  width: 100%;
+  max-width: 420px;
+  flex: 1;
+  min-height: 230px;
+  margin: 4px auto;
+}
+
+/* Receipt Quick Button (Top-Left of Stage) */
+.ch6-receipt-btn {
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 201, 122, 0.48);
+  background: rgba(20, 14, 9, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--soft-cream);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.2s ease;
+}
+
+.ch6-receipt-btn .ui-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--warm-gold);
+}
+
+.ch6-receipt-btn:active { transform: scale(0.92); }
+
+/* Hidden Banana #7 */
+.ch6-banana {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 14, 9, 0.72);
+  border: 1px solid rgba(244, 201, 122, 0.45);
+  border-radius: 999px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.ch6-banana .prop-svg { width: 24px; height: 24px; }
+
+.ch6-banana.collected {
+  opacity: 0;
+  transform: translateY(-30px) scale(1.6);
+  pointer-events: none;
+}
+
+/* CARD DECLINED Comic Stamp */
+.declined-banner {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%) scale(0) rotate(-6deg);
+  z-index: 26;
+  background: linear-gradient(135deg, #d94545 0%, #9c1f1f 100%);
+  color: #fff8eb;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  border: 2.5px solid #ffd97d;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+
+.declined-banner.pop {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.04) rotate(-4deg);
+}
+
+/* Final Punchline Banner (Financially Irresponsible, Emotionally Satisfied) */
+.shop-verdict-card {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%) scale(0.86);
+  z-index: 26;
+  width: 92%;
+  max-width: 335px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: rgba(20, 14, 9, 0.9);
+  border: 1.5px solid rgba(244, 201, 122, 0.72);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.shop-verdict-card.show {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.verdict-kicker {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--sky-blue);
+  margin-bottom: 3px;
+}
+
+.verdict-title {
+  font-family: var(--font-playful);
+  font-size: 14px;
+  color: var(--warm-gold);
+  margin-bottom: 3px;
+}
+
+.verdict-sub {
+  font-size: 11.5px;
+  color: var(--soft-cream);
+  line-height: 1.38;
+}
+
+/* ==========================================
+   STH 7-POSE MALL CHARACTER RIG
+   ready | stars | swipe | bags | buried | broke | proud
+   ========================================== */
+.ch6-sth {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 240px;
+  z-index: 19;
+  cursor: pointer;
+}
+
+.ch6-marble-shadow {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 144px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(24, 14, 6, 0.52) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.ch6-sth-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
+  opacity: 0;
+  transition: opacity 0.1s ease;
+  pointer-events: none;
+}
+
+.ch6-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ch6-fallback .prop-svg { width: 92px; height: 92px; }
+.ch6-sth.ready-loaded .ch6-fallback { display: none; }
+
+/* 7-Pose Visibility Rules */
+.ch6-sth[data-pose="ready"].ready-loaded .pose-ready { opacity: 1; }
+.ch6-sth[data-pose="stars"].stars-loaded .pose-stars { opacity: 1; }
+.ch6-sth[data-pose="swipe"].swipe-loaded .pose-swipe { opacity: 1; }
+.ch6-sth[data-pose="bags"].bags-loaded .pose-bags { opacity: 1; }
+.ch6-sth[data-pose="buried"].buried-loaded .pose-buried { opacity: 1; }
+.ch6-sth[data-pose="broke"].broke-loaded .pose-broke { opacity: 1; }
+.ch6-sth[data-pose="proud"].proud-loaded .pose-proud { opacity: 1; }
+
+/* Pose 1: Confident Ready Sway */
+.ch6-sth[data-pose="ready"] .pose-ready {
+  animation: shopReadyIdle 2.4s ease-in-out infinite;
+}
+
+@keyframes shopReadyIdle {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-5px) scale(0.985, 1.02); }
+}
+
+/* Pose 2: Starry-Eyed Excited Bounce */
+.ch6-sth[data-pose="stars"] .pose-stars {
+  animation: shopStarBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes shopStarBounce {
+  0% { transform: scale(1.1, 0.9) translateY(6px); }
+  55% { transform: scale(0.95, 1.07) translateY(-14px); }
+  100% { transform: scale(1, 1) translateY(0); }
+}
+
+/* Pose 3: Fast Card Swipe Forward Snap */
+.ch6-sth[data-pose="swipe"] .pose-swipe {
+  animation: cardSwipeLunge 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cardSwipeLunge {
+  0% { transform: translateX(-16px) rotate(-6deg) scale(0.95); }
+  50% { transform: translateX(14px) translateY(-6px) rotate(5deg) scale(1.06); }
+  100% { transform: translateX(0) rotate(0deg) scale(1); }
+}
+
+/* Pose 4: Happy Luxury Bag Strut */
+.ch6-sth[data-pose="bags"] .pose-bags {
+  animation: luxuryBagStrut 1.4s ease-in-out infinite;
+}
+
+@keyframes luxuryBagStrut {
+  0%, 100% { transform: translateY(0) rotate(-2.5deg); }
+  50% { transform: translateY(-10px) rotate(2.5deg); }
+}
+
+/* Pose 5: Buried Under Towering Mountain Wobble */
+.ch6-sth[data-pose="buried"] .pose-buried {
+  animation: mountainWobble 1.15s ease-in-out infinite;
+}
+
+@keyframes mountainWobble {
+  0%, 100% { transform: rotate(-4.5deg) translateX(-4px); }
+  50% { transform: rotate(4.5deg) translateX(5px) translateY(-3px); }
+}
+
+/* Pose 6: Empty Wallet Shock Tremble */
+.ch6-sth[data-pose="broke"] .pose-broke {
+  animation: brokeShockPop 0.35s ease, brokeTremble 0.16s linear infinite 0.35s;
+}
+
+@keyframes brokeShockPop {
+  0% { transform: scale(1.16, 0.86); }
+  55% { transform: scale(0.92, 1.1) translateY(-12px); }
+  100% { transform: scale(1, 1) translateY(0); }
+}
+
+@keyframes brokeTremble {
+  0%, 100% { transform: translateX(-2px); }
+  50% { transform: translateX(2px); }
+}
+
+/* Pose 7: Proud Diva Peace-Sign Finale */
+.ch6-sth[data-pose="proud"] .pose-proud {
+  animation: divaFinishPop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1), shopReadyIdle 2.5s ease-in-out infinite 0.55s;
+}
+
+@keyframes divaFinishPop {
+  0% { transform: scale(0.86) rotate(-7deg); }
+  60% { transform: scale(1.07) rotate(3deg) translateY(-10px); }
+  100% { transform: scale(1) rotate(0deg) translateY(0); }
+}
+
+/* ==========================================
+   BOTTOM DIALOGUE & 5 LUXURY BOUTIQUE ITEMS
+   ========================================== */
+.ch6-bottom {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  max-width: 410px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ch6-speech-bar {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 13px;
+  background: rgba(20, 14, 9, 0.86);
+  border: 1px solid rgba(244, 201, 122, 0.38);
+  color: var(--soft-cream);
+  font-family: var(--font-playful);
+  font-size: 12px;
+  text-align: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, background 0.2s ease;
+}
+
+.ch6-speech-bar.pop {
+  transform: scale(1.02);
+  background: rgba(244, 201, 122, 0.24);
+}
+
+.shop-items-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.shop-item-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 3px;
+  border-radius: 14px;
+  border: 1px solid rgba(244, 201, 122, 0.32);
+  background: rgba(20, 14, 9, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--soft-cream);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+}
+
+.shop-item-btn i[data-icon] .ui-icon {
+  width: 19px;
+  height: 19px;
+  color: var(--warm-gold);
+  margin-bottom: 1px;
+}
+
+.shop-price {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--icy-blue);
+}
+
+.shop-item-btn:active {
+  transform: scale(0.9);
+  border-color: var(--sky-blue);
+  background: rgba(244, 201, 122, 0.24);
+}
+
+.shop-item-btn.too-expensive {
+  opacity: 0.45;
+  border-color: rgba(235, 77, 75, 0.45);
+}
+
+.ch6-action-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.spree-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--warm-gold) 0%, #e5a342 100%);
+  color: #1b1106;
+  font-family: var(--font-playful);
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 8px 22px rgba(244, 201, 122, 0.4);
+  cursor: pointer;
+}
+
+.spree-btn:active { transform: scale(0.95); }
+
+.ch6-next-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(234, 244, 244, 0.32);
+  background: rgba(107, 185, 232, 0.22);
+  color: var(--snow-white);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==========================================
+   LUXURY MALL PAPER RECEIPT MODAL
+   ========================================== */
+.receipt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  background: rgba(10, 7, 4, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.receipt-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.receipt-paper {
+  width: 100%;
+  max-width: 315px;
+  background: #fffdf8;
+  color: #1f1a16;
+  padding: 20px 18px 18px;
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  font-family: 'Courier New', Courier, monospace;
+  text-align: center;
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.receipt-brand {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: #1f1a16;
+  margin-bottom: 2px;
+}
+
+.receipt-meta {
+  font-size: 10px;
+  color: #6b6158;
+  margin-bottom: 10px;
+}
+
+.receipt-divider {
+  border-top: 1.5px dashed #b8ada2;
+  margin: 8px 0;
+}
+
+.receipt-list {
+  list-style: none;
+  text-align: left;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.receipt-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.receipt-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.receipt-summary-row.highlight {
+  color: #c83e3e;
+  font-size: 13px;
+}
+
+.receipt-footer-note {
+  font-family: var(--font-playful);
+  font-size: 11.5px;
+  color: #4f443a;
+  margin: 10px 0 12px;
+}
+
+.receipt-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.receipt-reset-btn {
+  padding: 10px 10px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--warm-gold) 0%, #e5a342 100%);
+  color: #1b1106;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.receipt-close-btn {
+  padding: 10px 10px;
+  border: none;
+  border-radius: 999px;
+  background: #1f1a16;
+  color: #fff8eb;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
