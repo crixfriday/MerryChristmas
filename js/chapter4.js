@@ -1,8 +1,7 @@
 /* ==========================================
-   CHAPTER 4 — THE SLEEPING KINGDOM (v18 PRO ANIMATION)
-   5 Real Poses: sleep | blinded | grumpy | throw | burrito
-   + Sonic Alarm Rings, Anime Speed Lines, Hit-Stop Freeze,
-     Shattering Clock Debris, Wall Crack & Vampire Light Sizzle!
+   CHAPTER 4 — THE SLEEPING KINGDOM (v19 6-POSE PRO)
+   Poses: sleep | blinded | grumpy | throw | burrito | burrito-hide
+   Turning lights ON while in blanket makes STH yank it completely over her head!
    ========================================== */
 (function () {
   const sceneEl = document.getElementById('ch-4');
@@ -19,6 +18,7 @@
   const alarmCountTag = document.getElementById('ch4-alarm-tag');
   const wakeBannerEl = document.getElementById('ch4-wake-banner');
   const burritoBadgeEl = document.getElementById('ch4-burrito-badge');
+  const burritoBadgeSub = burritoBadgeEl.querySelector('.burrito-badge-sub');
 
   const sthEl = document.getElementById('ch4-sth');
   const sleepImg = document.getElementById('ch4-sleep-img');
@@ -26,6 +26,7 @@
   const grumpyImg = document.getElementById('ch4-grumpy-img');
   const throwImg = document.getElementById('ch4-throw-img');
   const burritoImg = document.getElementById('ch4-burrito-img');
+  const burritoHideImg = document.getElementById('ch4-burrito-hide-img');
 
   const speechEl = document.getElementById('ch4-speech');
   const wakeUpBtn = document.getElementById('ch4-wakeup-btn');
@@ -45,6 +46,7 @@
   bindImage(grumpyImg, () => sthEl.classList.add('grumpy-loaded'));
   bindImage(throwImg, () => sthEl.classList.add('throw-loaded'));
   bindImage(burritoImg, () => sthEl.classList.add('burrito-loaded'));
+  bindImage(burritoHideImg, () => sthEl.classList.add('burrito-hide-loaded'));
 
   // ==========================================
   // STATE
@@ -55,7 +57,7 @@
   let elapsed = 0;
   let hitstop = 0;
 
-  let pose = 'sleep'; // sleep | blinded | grumpy | throw | burrito
+  let pose = 'sleep'; // sleep | blinded | grumpy | throw | burrito | burrito-hide
   let busy = false;
   let lightsOn = false;
   let alarmsThrown = 0;
@@ -67,7 +69,6 @@
   let snoreInterval = null;
   let timers = [];
 
-  // Canvas VFX Pools
   let W = 390;
   let H = 700;
   let zzzList = [];
@@ -79,6 +80,10 @@
   let clockDebris = [];
   let wallCracks = [];
   let smashPopups = [];
+
+  function isBurrito() {
+    return pose === 'burrito' || pose === 'burrito-hide';
+  }
 
   function clearTimers() {
     timers.forEach((t) => clearTimeout(t));
@@ -227,16 +232,10 @@
   }
 
   function shatterClockAtWall(x, y) {
-    // 1. Brief Hit-Stop Freeze Frame for real game punch!
     hitstop = 0.068;
-
-    // 2. Temporary Comic Wall Crack
     wallCracks.push({ x, y, life: 2.4, maxLife: 2.4 });
-
-    // 3. Comic SMASH! Impact Burst
     smashPopups.push({ x: x - 46, y: y - 18, scale: 0.3, life: 0.72, maxLife: 0.72 });
 
-    // 4. Flying Broken Parts: Brass Bells, Red Casing, Gear Cogs, Springs & Sparks!
     const parts = [
       { kind: 'bell', color: '#f4c97a', size: 7 },
       { kind: 'bell', color: '#f4c97a', size: 7 },
@@ -264,7 +263,6 @@
       });
     });
 
-    // Bright yellow/white impact sparks
     for (let i = 0; i < 14; i++) {
       clockDebris.push({
         kind: 'spark',
@@ -329,25 +327,22 @@
 
     elapsed += dt;
 
-    // Auto Zzzs while sleeping/burrito
-    if (pose === 'sleep' || pose === 'burrito') {
+    if (pose === 'sleep' || isBurrito()) {
       zzzTimer -= dt;
       if (zzzTimer <= 0) {
         spawnZzz();
-        zzzTimer = pose === 'burrito' ? 0.55 : 0.82;
+        zzzTimer = isBurrito() ? 0.55 : 0.82;
       }
     }
 
-    // Vampire Sizzle Smoke while blinded by bright room lights!
-    if (pose === 'blinded' && lightsOn) {
+    if ((pose === 'blinded' || pose === 'burrito-hide') && lightsOn) {
       sizzleTimer -= dt;
       if (sizzleTimer <= 0) {
-        spawnSizzleSteam(2);
-        sizzleTimer = 0.22;
+        spawnSizzleSteam(pose === 'burrito-hide' ? 1 : 2);
+        sizzleTimer = pose === 'burrito-hide' ? 0.35 : 0.22;
       }
     }
 
-    // Expanding Red Sonic Alarm Rings while alarm rings!
     if (isAlarmRinging) {
       ringPulseTimer -= dt;
       if (ringPulseTimer <= 0) {
@@ -356,7 +351,6 @@
       }
     }
 
-    // 1. Anime Speed Lines (During Throw!)
     for (let i = speedLines.length - 1; i >= 0; i--) {
       const sl = speedLines[i];
       sl.life -= dt;
@@ -374,7 +368,6 @@
       ctx.restore();
     }
 
-    // 2. Sonic Alarm Rings
     for (let i = sonicRings.length - 1; i >= 0; i--) {
       const sr = sonicRings[i];
       sr.life -= dt;
@@ -391,7 +384,6 @@
       ctx.restore();
     }
 
-    // 3. Wall Cracks (After Alarm Smash!)
     for (let i = wallCracks.length - 1; i >= 0; i--) {
       const cr = wallCracks[i];
       cr.life -= dt;
@@ -412,7 +404,6 @@
       ctx.restore();
     }
 
-    // 4. Vampire Sizzle Steam Puffs
     for (let i = sizzlePuffs.length - 1; i >= 0; i--) {
       const sp = sizzlePuffs[i];
       sp.life -= dt;
@@ -430,7 +421,6 @@
       ctx.fill();
     }
 
-    // 5. Floating Golden Zzzs
     for (let i = zzzList.length - 1; i >= 0; i--) {
       const z = zzzList[i];
       z.life -= dt;
@@ -444,12 +434,11 @@
       ctx.font = `700 ${Math.round(z.size)}px "Fredoka", sans-serif`;
       ctx.fillStyle = '#091120';
       ctx.fillText('Z', z.x + 1.5, z.y + 1.5);
-      ctx.fillStyle = pose === 'burrito' ? '#6bb9e8' : '#f4c97a';
+      ctx.fillStyle = isBurrito() ? '#6bb9e8' : '#f4c97a';
       ctx.fillText('Z', z.x, z.y);
       ctx.restore();
     }
 
-    // 6. Pillow Feathers
     for (let i = feathers.length - 1; i >= 0; i--) {
       const f = feathers[i];
       f.life -= dt;
@@ -470,7 +459,6 @@
       ctx.restore();
     }
 
-    // 7. Flying Spinning Alarm Clock + Motion Trail!
     for (let i = flyingClocks.length - 1; i >= 0; i--) {
       const cl = flyingClocks[i];
       cl.life -= dt;
@@ -482,7 +470,6 @@
       cl.y += cl.vy * dt;
       cl.rot += cl.vRot * dt;
 
-      // Motion smear trail behind clock
       for (let t = 0; t < cl.trail.length; t++) {
         const pt = cl.trail[t];
         const ratio = (t + 1) / cl.trail.length;
@@ -504,7 +491,6 @@
       if (cl.life <= 0) flyingClocks.splice(i, 1);
     }
 
-    // 8. Shattered Clock Debris (Bells, Cogs, Springs, Shards!)
     for (let i = clockDebris.length - 1; i >= 0; i--) {
       const d = clockDebris[i];
       d.life -= dt;
@@ -555,7 +541,6 @@
       ctx.restore();
     }
 
-    // 9. Comic "SMASH!" Impact Popup
     for (let i = smashPopups.length - 1; i >= 0; i--) {
       const sm = smashPopups[i];
       sm.life -= dt;
@@ -602,6 +587,7 @@
     alarmCountTag.textContent = 'ALARM #1';
     wakeBannerEl.classList.remove('pop');
     burritoBadgeEl.classList.remove('show');
+    if (burritoBadgeSub) burritoBadgeSub.textContent = 'BLANKET SHIELD: 999%';
     statusTextEl.textContent = "She's not dead. She's just sleeping.";
     setPose('sleep');
     updateSleepMeter(100, false);
@@ -614,16 +600,25 @@
     busy = false;
     isAlarmRinging = false;
     sceneEl.classList.remove('action-zoom');
-    setPose('burrito');
     wakeBannerEl.classList.remove('pop');
     burritoBadgeEl.classList.add('show');
     updateSleepMeter(999, true);
-    statusTextEl.textContent = 'SECRET SLEEPING MODE ACTIVATED.';
     window.STH.audio.play('burrito');
     window.STH.app.shakeScreen(stageEl);
     spawnFeathers(10);
     setWakeButton('refresh', 'UNWRAP BLANKET (RESET)');
-    setSpeech(reasonText || 'STH pulled the blanket over her head and refuses to wake up.');
+
+    if (lightsOn) {
+      setPose('burrito-hide');
+      if (burritoBadgeSub) burritoBadgeSub.textContent = 'FULL TURTLE SHIELD: 1000%';
+      statusTextEl.textContent = 'FULL COCOON: 100% LIGHT BLOCKED.';
+      setSpeech('Too bright! STH yanked the whole blanket over her head!');
+    } else {
+      setPose('burrito');
+      if (burritoBadgeSub) burritoBadgeSub.textContent = 'BLANKET SHIELD: 999%';
+      statusTextEl.textContent = 'SECRET SLEEPING MODE ACTIVATED.';
+      setSpeech(reasonText || 'STH pulled the blanket over her head and refuses to wake up.');
+    }
   }
 
   function settleAfterThrow() {
@@ -645,7 +640,7 @@
     window.STH.audio.unlock();
     window.STH.app.updateAudioIcon();
 
-    if (pose === 'burrito') {
+    if (isBurrito()) {
       triggerNudge();
       window.STH.audio.play('alarmRing');
       setSpeech('Burrito Defense blocked the alarm! Tap UNWRAP BLANKET to try again.');
@@ -662,7 +657,6 @@
     updateSleepMeter(35, false);
     setSpeech(`ALARM #${alarmsThrown} RINGING AT MAXIMUM VOLUME!`);
 
-    // Beat 1: Camera zooms in + STH shoots up furious in WIND-UP pose!
     later(() => {
       sceneEl.classList.add('action-zoom');
       setPose('grumpy');
@@ -676,7 +670,6 @@
       }
     }, 560);
 
-    // Beat 2: EXPLOSIVE THROW POSE + Anime Speed Lines + Spinning Clock Launch!
     later(() => {
       isAlarmRinging = false;
       alarmPropBtn.classList.remove('ringing');
@@ -687,7 +680,6 @@
       launchFlyingAlarm();
     }, 1060);
 
-    // Beat 3: Aftermath
     if (alarmsThrown === 1) {
       later(() => {
         settleAfterThrow();
@@ -724,14 +716,14 @@
   }
 
   // ==========================================
-  // BUTTONS & EASTER EGG #4 (TAP STH 3 TIMES!)
+  // BUTTONS & EASTER EGG #4
   // ==========================================
   alarmPropBtn.addEventListener('click', triggerAlarmSequence);
 
   wakeUpBtn.addEventListener('click', () => {
     window.STH.audio.unlock();
     window.STH.app.updateAudioIcon();
-    if (pose === 'burrito') {
+    if (isBurrito()) {
       resetBedroom();
       window.STH.audio.play('chime');
       setSpeech('Blanket unwrapped! STH is peacefully snoring again.');
@@ -755,7 +747,7 @@
         window.STH.audio.play('pillowPoof');
         window.STH.app.shakeScreen(stageEl);
         setSpeech(
-          pose === 'burrito'
+          isBurrito()
             ? 'Pillow bounce had zero effect on the Blanket Burrito.'
             : 'Feather explosion! She just hugged the pillow tighter.'
         );
@@ -763,7 +755,7 @@
         if (busy) return;
         triggerNudge();
         window.STH.audio.play('burrito');
-        if (pose === 'burrito') {
+        if (isBurrito()) {
           setSpeech('Grip strength: 1000%. You cannot steal this blanket.');
         } else {
           activateBurritoMode('You tugged the blanket — STH rolled into a defensive Blanket Burrito!');
@@ -778,9 +770,14 @@
           triggerWhiteFlash();
           window.STH.app.shakeScreen(stageEl);
 
-          if (pose === 'burrito') {
-            triggerNudge();
-            setSpeech('Nice try. The Blanket Burrito blocks 100% of sunlight.');
+          if (isBurrito()) {
+            // Instant Turtle Tuck! Pulls the entire blanket over her head!
+            setPose('burrito-hide');
+            window.STH.audio.play('burrito');
+            spawnSizzleSteam(4);
+            if (burritoBadgeSub) burritoBadgeSub.textContent = 'FULL TURTLE SHIELD: 1000%';
+            statusTextEl.textContent = 'FULL COCOON: 100% LIGHT BLOCKED.';
+            setSpeech('STH yanked the blanket completely over her head! Nice try.');
           } else if (!busy) {
             setPose('blinded');
             spawnSizzleSteam(5);
@@ -789,7 +786,14 @@
             setSpeech('STH: "MY EYES!! TURN OFF THE SUN!!"');
           }
         } else {
-          if (pose === 'blinded' && !busy) {
+          if (pose === 'burrito-hide') {
+            // Pokes her head back out when it's dark again!
+            setPose('burrito');
+            window.STH.audio.play('peek');
+            if (burritoBadgeSub) burritoBadgeSub.textContent = 'BLANKET SHIELD: 999%';
+            statusTextEl.textContent = 'SECRET SLEEPING MODE ACTIVATED.';
+            setSpeech('Lights off! STH poked her head back out of the cocoon.');
+          } else if (pose === 'blinded' && !busy) {
             triggerBedFlop();
             updateSleepMeter(100, false);
             statusTextEl.textContent = "She's not dead. She's just sleeping.";
@@ -802,11 +806,17 @@
     });
   });
 
-  // Easter Egg #4: Tap STH 3 times -> Secret Sleeping Mode (Blanket Burrito!)
   sthEl.addEventListener('click', () => {
     if (busy) return;
     window.STH.audio.unlock();
     window.STH.app.updateAudioIcon();
+
+    if (pose === 'burrito-hide') {
+      triggerNudge();
+      window.STH.audio.play('snore');
+      setSpeech('STH (muffled): "Not coming out until you turn off the sun!"');
+      return;
+    }
 
     if (pose === 'burrito') {
       triggerNudge();
@@ -854,9 +864,6 @@
     window.STH.app.goToScene('ch-5', true);
   });
 
-  // ==========================================
-  // CLEAN SCENE LIFECYCLE
-  // ==========================================
   window.STH.app.onSceneEnter('ch-4', () => {
     isActive = true;
     resetBedroom();
@@ -869,7 +876,7 @@
 
     if (snoreInterval) clearInterval(snoreInterval);
     snoreInterval = setInterval(() => {
-      if (isActive && !busy && (pose === 'sleep' || pose === 'burrito')) {
+      if (isActive && !busy && (pose === 'sleep' || isBurrito())) {
         window.STH.audio.play('snore');
       }
     }, 5200);
