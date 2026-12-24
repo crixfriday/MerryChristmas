@@ -56,7 +56,17 @@ window.STH.app = (function () {
     'assets/sth-shop-proud.png?v=22',
     'assets/sth-shop-glam.png?v=23',
     'assets/sth-shop-cozy.png?v=23',
-    'assets/sth-shop-vip.png?v=23'
+    'assets/sth-shop-vip.png?v=23',
+    'assets/memory-fire.jpg?v=24',
+    'assets/memory-magic.jpg?v=24',
+    'assets/memory-moon.jpg?v=24',
+    'assets/sth-mem-wave.png?v=24',
+    'assets/sth-mem-album.png?v=24',
+    'assets/sth-mem-letter.png?v=24',
+    'assets/sth-mem-globe.png?v=24',
+    'assets/sth-mem-heart.png?v=24',
+    'assets/sth-mem-star.png?v=24',
+    'assets/sth-mem-hug.png?v=24'
   ];
 
   const appStage = document.getElementById('app-stage');
@@ -128,32 +138,18 @@ window.STH.app = (function () {
     const imgStatusNames = [
       'Loading snowy forest...',
       'Waking STH up (5 more minutes)...',
-      'Packing stolen Christmas gift...',
       'Decorating Christmas village...',
-      'Hiding stationary objects...',
       'Tuning cartoon bonk physics...',
-      'Hiding golden bananas...',
-      'Polishing STH glasses...',
       'Filling the 3-hour luxury shower...',
-      'Preparing fluffy bathrobe...',
-      'Waxing the slippery bathroom floor...',
-      'Balancing the rubber ducky...',
       'Fluffing Christmas pillows...',
-      'Checking if STH is still asleep...',
-      'Testing blinding morning sunlight...',
-      'Setting backup alarm clocks...',
-      'Practicing alarm throw form...',
       'Rolling the Blanket Burrito...',
-      'Reinforcing the turtle cocoon...',
       'Booking flights to Switzerland...',
-      'Painting golden alpine sunset...',
       'Turning on the Northern Lights...',
-      'Warming Swiss hot chocolate...',
       'Lighting up the Grand Mall...',
-      'Opening the Designer Boutique...',
-      'Baking Parisian holiday macarons...',
       'Polishing STH’s VIP credit cards...',
-      'Hanging luxury try-on coats...'
+      'Lighting the cozy fireplace...',
+      'Sealing the Christmas letter...',
+      'Polishing the snow globe...'
     ];
 
     setLoaderProgress(5, 'Preparing STH Christmas world...');
