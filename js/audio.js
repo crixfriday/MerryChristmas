@@ -230,6 +230,34 @@ window.STH.audio = (function () {
         tone(320, 520, 0.18, 'triangle', 0.1, 0.05);
         tone(520, 420, 0.2, 'triangle', 0.09, 0.22);
         break;
+      // Chapter 5 Switzerland Dream SFX
+      case 'windChime':
+        tone(659, 659, 0.22, 'sine', 0.08, 0);
+        tone(784, 784, 0.24, 'sine', 0.08, 0.09);
+        tone(988, 988, 0.26, 'sine', 0.08, 0.18);
+        tone(1318, 1318, 0.35, 'sine', 0.09, 0.27);
+        break;
+      case 'trainWhistle':
+        // Warm nostalgic Swiss alpine harmonic train horn!
+        tone(392, 392, 0.36, 'triangle', 0.09, 0);
+        tone(494, 494, 0.36, 'triangle', 0.08, 0);
+        tone(392, 392, 0.48, 'triangle', 0.09, 0.44);
+        tone(494, 494, 0.48, 'triangle', 0.08, 0.44);
+        noiseBurst(0.42, 1600, 0.06, 0.12);
+        break;
+      case 'snowToss':
+        noiseBurst(0.42, 2200, 0.12, 0);
+        tone(520, 1080, 0.18, 'sine', 0.08, 0.04);
+        tone(880, 1420, 0.2, 'sine', 0.07, 0.14);
+        break;
+      case 'cocoaSip':
+        tone(360, 540, 0.16, 'sine', 0.08, 0);
+        tone(660, 880, 0.24, 'sine', 0.08, 0.16);
+        break;
+      case 'yawn':
+        tone(440, 290, 0.48, 'sine', 0.08, 0);
+        tone(290, 185, 0.42, 'sine', 0.06, 0.46);
+        break;
     }
   }
 
