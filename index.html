@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/chapter2.css?v=17" />
   <link rel="stylesheet" href="css/chapter3.css?v=17" />
   <link rel="stylesheet" href="css/chapter4.css?v=19" />
+  <link rel="stylesheet" href="css/chapter5.css?v=20" />
   <link rel="stylesheet" href="css/loader.css?v=17" />
 </head>
 <body class="is-loading">
@@ -530,7 +531,6 @@
           <span id="ch4-alarm-tag" class="alarm-count-tag">ALARM #1</span>
         </button>
 
-        <!-- 6-Pose Character Rig: Sleep | Blinded | Grumpy | Throw | Burrito | Burrito-Hide -->
         <div id="ch4-sth" class="ch4-sth" data-pose="sleep" role="button" aria-label="Tap STH">
           <div class="ch4-bed-shadow"></div>
           <img id="ch4-sleep-img" class="ch4-sth-img pose-sleep" src="assets/sth-sleep.png?v=17" alt="STH fast asleep in snowflake pajamas" />
@@ -569,24 +569,99 @@
     </section>
 
     <!-- ==========================================
-         CHAPTERS 5–8 FULL-SCREEN PAGES
+         CHAPTER 5 — THE SWITZERLAND DREAM (10-ASSET PRO)
          ========================================== -->
-    <section id="ch-5" class="scene placeholder-scene" data-chapter="CH 5 · SWITZERLAND">
-      <div class="placeholder-card">
-        <span class="chapter-tag">CHAPTER 5</span>
-        <h2>The Switzerland Dream</h2>
-        <p>Green hills, snowy Alps, and sleeping in another country.</p>
-        <div class="placeholder-nav">
-          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-4', true)">
-            <i data-icon="arrowLeft"></i><span>Ch 4</span>
+    <section id="ch-5" class="scene swiss-scene" data-chapter="CH 5 · SWITZERLAND" data-time="day">
+      <!-- 3 Seamless Lighting Backdrops (Day / Golden Sunset / Starry Aurora Night) -->
+      <div id="ch5-bg-wrap" class="swiss-bg-wrap">
+        <img id="swiss-day-img" class="swiss-bg-img bg-day" src="assets/swiss-day.jpg?v=20" alt="Sunny Swiss Alps landscape" />
+        <img id="swiss-sunset-img" class="swiss-bg-img bg-sunset" src="assets/swiss-sunset.jpg?v=20" alt="Golden hour sunset in Switzerland" />
+        <img id="swiss-night-img" class="swiss-bg-img bg-night" src="assets/swiss-night.jpg?v=20" alt="Starry aurora night over the Swiss Alps" />
+      </div>
+
+      <div class="ch5-scrim"></div>
+      <div id="ch5-flash" class="ch5-flash" aria-hidden="true"></div>
+
+      <!-- 60FPS Alpine Weather, Train Steam, Petals, Snow & Fireflies Canvas -->
+      <canvas id="ch5-fx-canvas"></canvas>
+
+      <div class="ch5-header">
+        <h2 class="ch5-title">The Switzerland Dream</h2>
+        <div class="swiss-top-bar" role="group" aria-label="Time of day">
+          <button class="time-pill-btn active" data-swiss-time="day">
+            <i data-icon="sun"></i><span>Day</span>
           </button>
-          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-6', true)">
-            <span>Ch 6</span><i data-icon="arrowRight"></i>
+          <button class="time-pill-btn" data-swiss-time="sunset">
+            <i data-icon="sunset"></i><span>Sunset</span>
+          </button>
+          <button class="time-pill-btn" data-swiss-time="night">
+            <i data-icon="moon"></i><span>Aurora</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="ch5-stage" class="ch5-stage">
+        <!-- Interactive Viaduct Train Whistle -->
+        <button id="ch5-train-btn" class="swiss-train-btn" aria-label="Blow Swiss train whistle">
+          <i data-icon="train"></i>
+          <span>Whistle</span>
+        </button>
+
+        <!-- Hidden Banana #6 -->
+        <button id="ch5-banana" class="ch5-banana" aria-label="Collect hidden banana">
+          <i data-icon="banana"></i>
+        </button>
+
+        <!-- Achievement Punchline Card -->
+        <div id="ch5-badge" class="swiss-badge">
+          <div class="swiss-badge-kicker">SWITZERLAND ACHIEVEMENT UNLOCKED</div>
+          <div class="swiss-badge-title">PROFESSIONAL SLEEPER ABROAD</div>
+          <p class="swiss-badge-sub">“She travelled halfway across the world just to sleep in another country.”</p>
+        </div>
+
+        <!-- 7-Pose Switzerland Character Rig -->
+        <div id="ch5-sth" class="ch5-sth" data-pose="awe" role="button" aria-label="Tap STH">
+          <div class="ch5-ground-shadow"></div>
+          <img id="ch5-awe-img" class="ch5-sth-img pose-awe" src="assets/sth-swiss-awe.png?v=20" alt="STH gazing in awe at the Swiss Alps" />
+          <img id="ch5-twirl-img" class="ch5-sth-img pose-twirl" src="assets/sth-swiss-twirl.png?v=20" alt="STH twirling happily on green Swiss hills" />
+          <img id="ch5-snow-img" class="ch5-sth-img pose-snow" src="assets/sth-swiss-snow.png?v=20" alt="STH tossing mountain snow into the air" />
+          <img id="ch5-camera-img" class="ch5-sth-img pose-camera" src="assets/sth-swiss-camera.png?v=20" alt="STH taking a tourist selfie with vintage camera" />
+          <img id="ch5-cocoa-img" class="ch5-sth-img pose-cocoa" src="assets/sth-swiss-cocoa.png?v=20" alt="STH holding a warm Swiss mug of hot chocolate" />
+          <img id="ch5-yawn-img" class="ch5-sth-img pose-yawn" src="assets/sth-swiss-yawn.png?v=20" alt="STH doing a big sleepy yawn" />
+          <img id="ch5-nap-img" class="ch5-sth-img pose-nap" src="assets/sth-swiss-nap.png?v=20" alt="STH peacefully napping on the Swiss meadow" />
+          <div class="ch5-fallback"><i data-icon="monkeyBadge"></i></div>
+        </div>
+      </div>
+
+      <div class="ch5-bottom">
+        <div id="ch5-speech" class="ch5-speech-bar">
+          Welcome to Switzerland! Tap LIVE THE SWISS DREAM or explore poses.
+        </div>
+
+        <div class="swiss-tools">
+          <button class="swiss-btn" data-swiss-pose="twirl"><i data-icon="wind"></i><span>Twirl</span></button>
+          <button class="swiss-btn" data-swiss-pose="snow"><i data-icon="snowflake"></i><span>Snow</span></button>
+          <button class="swiss-btn" data-swiss-pose="camera"><i data-icon="camera"></i><span>Photo</span></button>
+          <button class="swiss-btn" data-swiss-pose="cocoa"><i data-icon="mug"></i><span>Cocoa</span></button>
+          <button class="swiss-btn" data-swiss-pose="nap"><i data-icon="moon"></i><span>Nap</span></button>
+        </div>
+
+        <div class="ch5-action-row">
+          <button id="ch5-story-btn" class="swiss-story-btn">
+            <i data-icon="sparkles"></i>
+            <span>LIVE THE SWISS DREAM</span>
+          </button>
+          <button id="to-ch6-btn" class="ch5-next-btn">
+            <span>Ch 6</span>
+            <i data-icon="arrowRight"></i>
           </button>
         </div>
       </div>
     </section>
 
+    <!-- ==========================================
+         CHAPTERS 6–8 FULL-SCREEN PAGES
+         ========================================== -->
     <section id="ch-6" class="scene placeholder-scene" data-chapter="CH 6 · SHOPPING">
       <div class="placeholder-card">
         <span class="chapter-tag">CHAPTER 6</span>
@@ -646,6 +721,20 @@
     </div>
   </div>
 
+  <!-- Swiss Postcard Souvenir Modal (Chapter 5) -->
+  <div id="postcard-modal" class="postcard-modal" role="dialog" aria-modal="true" aria-label="Greetings from Switzerland Postcard">
+    <div class="postcard-card">
+      <div class="postcard-photo-frame">
+        <img id="postcard-bg" class="postcard-bg" src="assets/swiss-day.jpg?v=20" alt="Swiss Alps postcard backdrop" />
+        <img class="postcard-sth" src="assets/sth-swiss-camera.png?v=20" alt="STH smiling with vintage camera" />
+        <span class="postcard-stamp">SWISS ALPS</span>
+      </div>
+      <div class="postcard-caption">Greetings from Switzerland!</div>
+      <p id="postcard-sub" class="postcard-sub">Sunny Alps • 0% stress, 100% main character</p>
+      <button id="postcard-close" class="postcard-close">Back to Alps</button>
+    </div>
+  </div>
+
   <!-- 16-BIT PIXEL PARKOUR ARCADE MODAL -->
   <div id="parkour-modal" class="parkour-modal" role="dialog" aria-modal="true" aria-label="STH Pixel Parkour Game">
     <div class="parkour-card pixel-cabinet">
@@ -677,14 +766,15 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
   <!-- Scripts in Exact Load Order (icons.js FIRST!) -->
-  <script src="js/icons.js?v=17"></script>
-  <script src="js/audio.js?v=17"></script>
-  <script src="js/app.js?v=19"></script>
+  <script src="js/icons.js?v=20"></script>
+  <script src="js/audio.js?v=20"></script>
+  <script src="js/app.js?v=20"></script>
   <script src="js/intro.js?v=17"></script>
   <script src="js/chapter1.js?v=17"></script>
   <script src="js/parkour.js?v=16"></script>
   <script src="js/chapter2.js?v=17"></script>
   <script src="js/chapter3.js?v=17"></script>
   <script src="js/chapter4.js?v=19"></script>
+  <script src="js/chapter5.js?v=20"></script>
 </body>
 </html>
