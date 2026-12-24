@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>STH — The Christmas Incident</title>
 
-  <!-- Priority preload ONLY Chapter 0's hero background -->
   <link rel="preload" as="image" href="assets/forest.jpg?v=9" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,6 +20,7 @@
   <link rel="stylesheet" href="css/chapter5.css?v=21" />
   <link rel="stylesheet" href="css/chapter6.css?v=23" />
   <link rel="stylesheet" href="css/chapter7.css?v=24" />
+  <link rel="stylesheet" href="css/chapter8.css?v=27" />
   <link rel="stylesheet" href="css/loader.css?v=17" />
 
   <style>
@@ -140,7 +140,7 @@
   <!-- Full-Screen Single-Scene Stage -->
   <main id="app-stage" class="stage-hidden">
 
-    <!-- CHAPTER 0 — INTRO (Loaded immediately — only 3 images!) -->
+    <!-- CHAPTER 0 — INTRO -->
     <section id="ch-0" class="scene intro-scene active" data-chapter="CH 0 · INTRO">
       <img id="forest-bg-img" class="forest-bg-img" src="assets/forest.jpg?v=9" alt="Snowy Christmas forest" />
       <div class="moon-rays"></div>
@@ -193,7 +193,7 @@
       <div id="intro-dark" class="intro-dark"></div>
     </section>
 
-    <!-- CHAPTER 1 — VILLAGE (Background loaded first while watching Intro!) -->
+    <!-- CHAPTER 1 — VILLAGE -->
     <section id="ch-1" class="scene village-scene" data-chapter="CH 1 · VILLAGE">
       <img id="village-bg-img" class="village-bg-img" data-src="assets/village.jpg?v=9" alt="Snowy Christmas village" />
       <div class="ch1-scrim"></div>
@@ -758,19 +758,150 @@
       </div>
     </section>
 
-    <!-- CHAPTER 8 — GRAND FINALE PLACEHOLDER -->
-    <section id="ch-8" class="scene placeholder-scene" data-chapter="CH 8 · FINALE">
-      <div class="placeholder-card">
-        <span class="chapter-tag">CHAPTER 8</span>
-        <h2>The Grand Christmas Finale</h2>
-        <p>3… 2… 1… BOOOOOOM!</p>
-        <div class="placeholder-nav">
-          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-7', true)">
-            <i data-icon="arrowLeft"></i><span>Ch 7</span>
-          </button>
-          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-0', true)">
-            <i data-icon="refresh"></i><span>Back to Start</span>
-          </button>
+    <!-- ==========================================
+         CHAPTER 8 — THE GRAND CHRISTMAS FINALE (8 WEBP ASSETS)
+         ========================================== -->
+    <section id="ch-8" class="scene finale-scene" data-chapter="CH 8 · FINALE" data-sky="night">
+      <div class="fin-bg-wrap">
+        <img id="fin-night-img" class="fin-bg-img bg-night" data-src="assets/finale-night.webp?v=27" alt="Snowy Christmas town square at midnight" />
+        <img id="fin-aurora-img" class="fin-bg-img bg-aurora" data-src="assets/finale-aurora.webp?v=27" alt="Christmas town square under aurora and floating sky lanterns" />
+      </div>
+
+      <div class="ch8-scrim"></div>
+      <div id="ch8-flash" class="ch8-flash" aria-hidden="true"></div>
+      <canvas id="ch8-fx-canvas"></canvas>
+
+      <div class="ch8-header">
+        <h2 class="ch8-title">The Grand Christmas Finale</h2>
+        <div class="fin-sky-bar" role="group" aria-label="Finale sky">
+          <button class="fin-sky-btn active" data-fin-sky="night"><i data-icon="moon"></i><span>Starry Night</span></button>
+          <button class="fin-sky-btn" data-fin-sky="aurora"><i data-icon="sparkles"></i><span>Aurora Sky</span></button>
+        </div>
+      </div>
+
+      <div id="ch8-stage" class="ch8-stage">
+        <div id="ch8-viewfinder" class="ch8-viewfinder" aria-hidden="true">
+          <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span>
+          <span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
+          <div class="vf-hud-top"><span class="vf-rec-dot"></span><span id="ch8-vf-meta">FINALE CAM • STARRY NIGHT · COUNTDOWN</span></div>
+        </div>
+
+        <button id="ch8-trophy-btn" class="ch8-trophy-btn" aria-label="View finale certificate">
+          <i data-icon="trophy"></i><span>Finale Card</span>
+        </button>
+
+        <button id="ch8-music-btn" class="ch8-music-btn" aria-label="Toggle Christmas song">
+          <i data-icon="musicNotes"></i><span>Song</span>
+        </button>
+
+        <div id="ch8-countdown" class="ch8-countdown" aria-live="polite">3</div>
+
+        <div id="ch8-merry-banner" class="ch8-merry-banner">
+          <div class="merry-kicker">CHRISTMAS 2026 GRAND FINALE</div>
+          <div class="merry-main">MERRY CHRISTMAS, STH!</div>
+          <div class="merry-sub">From your Jungle CEO — tap the sky for fireworks!</div>
+        </div>
+
+        <div class="ch8-fw-pill">
+          <i data-icon="firework"></i><span id="ch8-fw-count">0 LAUNCHED</span>
+        </div>
+
+        <button id="ch8-quick-snap-btn" class="ch8-quick-snap-btn" aria-label="Snap finale photo" title="Quick Snap">
+          <i data-icon="camera"></i>
+        </button>
+
+        <!-- 6-Pose Finale Character Rig (.webp) -->
+        <div id="ch8-sth" class="ch8-sth" data-pose="count" role="button" aria-label="Tap STH">
+          <div class="ch8-plaza-shadow"></div>
+          <img id="ch8-count-img" class="ch8-sth-img pose-count" data-src="assets/sth-fin-count.webp?v=27" alt="STH counting down 3 2 1" />
+          <img id="ch8-jump-img" class="ch8-sth-img pose-jump" data-src="assets/sth-fin-jump.webp?v=27" alt="STH jumping joyfully in mid-air" />
+          <img id="ch8-awe-img" class="ch8-sth-img pose-awe" data-src="assets/sth-fin-awe.webp?v=27" alt="STH watching fireworks in wonder" />
+          <img id="ch8-sparkler-img" class="ch8-sth-img pose-sparkler" data-src="assets/sth-fin-sparkler.webp?v=27" alt="STH holding a glowing golden sparkler" />
+          <img id="ch8-lantern-img" class="ch8-sth-img pose-lantern" data-src="assets/sth-fin-lantern.webp?v=27" alt="STH releasing a floating golden sky lantern" />
+          <img id="ch8-heart-img" class="ch8-sth-img pose-heart" data-src="assets/sth-fin-heart.webp?v=27" alt="STH waving goodbye warmly with hand over heart" />
+          <div class="ch8-fallback"><i data-icon="monkeyBadge"></i></div>
+        </div>
+      </div>
+
+      <div class="ch8-bottom">
+        <div id="ch8-speech" class="ch8-speech-bar">
+          Tap 3… 2… 1… BOOOOOOM! or tap anywhere in the sky for fireworks!
+        </div>
+
+        <div class="ch8-explore-dock">
+          <div class="fin-tabs">
+            <button class="fin-tab active" data-fin-tab="show"><i data-icon="firework"></i><span>Fireworks</span></button>
+            <button class="fin-tab" data-fin-tab="custom"><i data-icon="palette"></i><span>Customize</span></button>
+            <button class="fin-tab" data-fin-tab="poses"><i data-icon="smile"></i><span>Poses</span></button>
+          </div>
+
+          <!-- Tab 1: Fireworks & Show Actions -->
+          <div id="fin-tab-show" class="fin-tab-panel active">
+            <div class="fin-show-grid">
+              <button id="ch8-act-salvo" class="fin-act-btn"><i data-icon="firework"></i><span>Salvo</span></button>
+              <button id="ch8-act-lantern" class="fin-act-btn"><i data-icon="lantern"></i><span>Lanterns</span></button>
+              <button id="ch8-act-sparkler" class="fin-act-btn"><i data-icon="sparkles"></i><span>Sparkler</span></button>
+              <button id="ch8-act-cam" class="fin-act-btn"><i data-icon="camera"></i><span>Camera</span></button>
+            </div>
+          </div>
+
+          <!-- Tab 2: Firework Colors & Auto Show -->
+          <div id="fin-tab-custom" class="fin-tab-panel">
+            <div class="fin-custom-stack">
+              <div class="fin-custom-row">
+                <span class="fin-custom-label">Colors</span>
+                <button class="fin-pill active" data-fw-theme="gold">Gold</button>
+                <button class="fin-pill" data-fw-theme="rainbow">Mix</button>
+                <button class="fin-pill" data-fw-theme="heart">Hearts</button>
+                <button class="fin-pill" data-fw-theme="ice">Icy</button>
+              </div>
+              <div class="fin-custom-row three-col">
+                <span class="fin-custom-label">Show</span>
+                <button id="ch8-toggle-auto" class="fin-pill">Auto Show</button>
+                <button id="ch8-toggle-confetti" class="fin-pill">Confetti</button>
+                <button id="ch8-open-trophy" class="fin-pill">Trophy</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Direct Pose Switcher -->
+          <div id="fin-tab-poses" class="fin-tab-panel">
+            <div class="fin-poses-grid">
+              <button class="fin-pose-btn active" data-fin-pose="count">Count</button>
+              <button class="fin-pose-btn" data-fin-pose="jump">Jump</button>
+              <button class="fin-pose-btn" data-fin-pose="awe">Awe</button>
+              <button class="fin-pose-btn" data-fin-pose="sparkler">Spark</button>
+              <button class="fin-pose-btn" data-fin-pose="lantern">Lantern</button>
+              <button class="fin-pose-btn" data-fin-pose="heart">Heart</button>
+            </div>
+          </div>
+
+          <div class="ch8-action-row">
+            <button id="ch8-boom-btn" class="fin-boom-btn">
+              <i data-icon="firework"></i><span>3… 2… 1… BOOOOOOM!</span>
+            </button>
+            <button id="ch8-restart-btn" class="ch8-restart-btn">
+              <i data-icon="refresh"></i><span>Start</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pro Camera Mode Panel -->
+        <div class="ch8-cam-panel">
+          <div class="cam-pose-label">PICK ANY FINALE POSE & TAP SHUTTER</div>
+          <div class="fin-cam-strip">
+            <button class="fin-cam-pill active" data-fin-cam-pose="count">Count</button>
+            <button class="fin-cam-pill" data-fin-cam-pose="jump">Jump</button>
+            <button class="fin-cam-pill" data-fin-cam-pose="awe">Awe</button>
+            <button class="fin-cam-pill" data-fin-cam-pose="sparkler">Spark</button>
+            <button class="fin-cam-pill" data-fin-cam-pose="lantern">Lantern</button>
+            <button class="fin-cam-pill" data-fin-cam-pose="heart">Heart</button>
+          </div>
+          <div class="cam-shutter-row">
+            <button id="ch8-cam-exit-btn" class="cam-side-btn"><i data-icon="close"></i><span>Exit</span></button>
+            <button id="ch8-shutter-btn" class="cam-shutter-btn" aria-label="Capture finale photo"><span class="cam-shutter-inner"><i data-icon="camera"></i></span></button>
+            <button id="ch8-cam-rand-btn" class="cam-side-btn"><i data-icon="dice"></i><span>Random</span></button>
+          </div>
         </div>
       </div>
     </section>
@@ -786,7 +917,7 @@
     </div>
   </div>
 
-  <!-- Chapter 5 Swiss Postcard Modal (no initial src so it never slows startup) -->
+  <!-- Chapter 5 Swiss Postcard Modal -->
   <div id="postcard-modal" class="postcard-modal" role="dialog" aria-modal="true" aria-label="Greetings from Switzerland Postcard">
     <div class="postcard-card">
       <div id="postcard-frame" class="postcard-photo-frame" data-time="day">
@@ -912,6 +1043,47 @@
     </div>
   </div>
 
+  <!-- Chapter 8 Modals: Adventure Trophy Certificate & Fireworks Card -->
+  <div id="fin-trophy-modal" class="fin-modal" role="dialog" aria-modal="true" aria-label="Christmas Adventure Certificate">
+    <div class="cert-card">
+      <div class="cert-badge-icon"><i data-icon="trophy"></i></div>
+      <div class="cert-kicker">OFFICIAL CHRISTMAS ADVENTURE AWARD</div>
+      <h3 class="cert-title">Merry Christmas, STH!</h3>
+      <div class="cert-stats">
+        <div class="cert-stat-box">
+          <div id="fin-banana-stat" class="cert-stat-num">0/8</div>
+          <div class="cert-stat-label">BANANAS FOUND</div>
+        </div>
+        <div class="cert-stat-box">
+          <div id="fin-fw-stat" class="cert-stat-num">0</div>
+          <div class="cert-stat-label">FIREWORKS</div>
+        </div>
+      </div>
+      <div id="fin-secret-rank" class="cert-rank">RANK: VIP CHRISTMAS MONKEY</div>
+      <p class="cert-note">Thank you for playing through all 8 chapters, Monkey. Wishing you the coziest Christmas and the best year ahead! — Your Jungle CEO</p>
+      <div class="mem-btn-row">
+        <button id="fin-replay-all" class="mem-gold-btn">Replay From Start</button>
+        <button id="fin-trophy-close" class="mem-dark-btn">Keep Watching</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fin-photo-modal" class="fin-modal" role="dialog" aria-modal="true" aria-label="Christmas Finale Keepsake Photo">
+    <div class="fin-card-preview">
+      <div class="fin-photo-frame">
+        <img id="fin-photo-bg" class="fin-photo-bg" alt="Finale sky backdrop" />
+        <span id="fin-photo-badge" class="fin-photo-badge">MERRY CHRISTMAS • 2026</span>
+        <img id="fin-photo-sth" class="fin-photo-sth" alt="STH Grand Finale" />
+      </div>
+      <div id="fin-photo-caption" class="fin-photo-caption">Merry Christmas, STH!</div>
+      <p id="fin-photo-sub" class="fin-photo-sub">Grand Christmas Finale</p>
+      <div class="mem-btn-row">
+        <button id="fin-photo-save" class="mem-gold-btn">Save Photo</button>
+        <button id="fin-photo-close" class="mem-dark-btn">Snap More</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 16-BIT PIXEL PARKOUR ARCADE MODAL -->
   <div id="parkour-modal" class="parkour-modal" role="dialog" aria-modal="true" aria-label="STH Pixel Parkour Game">
     <div class="parkour-card pixel-cabinet">
@@ -937,12 +1109,12 @@
     </div>
   </div>
 
-  <!-- Three.js 3D Engine (deferred so it never blocks first paint) -->
+  <!-- Three.js 3D Engine -->
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
   <!-- Scripts in Exact Load Order -->
-  <script defer src="js/icons.js?v=24"></script>
-  <script defer src="js/audio.js?v=25"></script>
+  <script defer src="js/icons.js?v=27"></script>
+  <script defer src="js/audio.js?v=27"></script>
   <script defer src="js/app.js?v=26"></script>
   <script defer src="js/intro.js?v=17"></script>
   <script defer src="js/chapter1.js?v=17"></script>
@@ -953,5 +1125,6 @@
   <script defer src="js/chapter5.js?v=21"></script>
   <script defer src="js/chapter6.js?v=23"></script>
   <script defer src="js/chapter7.js?v=25"></script>
+  <script defer src="js/chapter8.js?v=27"></script>
 </body>
 </html>
