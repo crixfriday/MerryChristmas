@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>STH — The Christmas Incident</title>
 
-  <!-- Fonts (includes Noto Sans Myanmar + Press Start 2P) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -18,19 +17,16 @@
   <link rel="stylesheet" href="css/chapter4.css?v=19" />
   <link rel="stylesheet" href="css/chapter5.css?v=21" />
   <link rel="stylesheet" href="css/chapter6.css?v=23" />
+  <link rel="stylesheet" href="css/chapter7.css?v=24" />
   <link rel="stylesheet" href="css/loader.css?v=17" />
 </head>
 <body class="is-loading">
 
-  <!-- ==========================================
-       SNOW-GLOBE PRELOADER SCREEN
-       ========================================== -->
+  <!-- SNOW-GLOBE PRELOADER SCREEN -->
   <div id="loader-screen" class="loader-screen" role="dialog" aria-label="Loading STH Christmas Adventure">
     <div class="loader-aurora" aria-hidden="true"></div>
-
     <div class="loader-card">
       <span class="loader-badge">SPECIAL CHRISTMAS GIFT</span>
-
       <div id="loader-globe" class="loader-globe">
         <svg class="loader-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
           <defs>
@@ -44,26 +40,20 @@
         </svg>
         <div class="loader-emblem"><i data-icon="monkeyBadge"></i></div>
       </div>
-
       <h1 class="loader-title">STH — The Christmas Incident</h1>
       <p class="loader-subtitle">Made specially for you</p>
-
       <div class="loader-progress-wrap">
-        <div class="loader-bar-track">
-          <div id="loader-bar-fill" class="loader-bar-fill"></div>
-        </div>
+        <div class="loader-bar-track"><div id="loader-bar-fill" class="loader-bar-fill"></div></div>
         <div class="loader-meta-row">
           <span id="loader-status" class="loader-status">Preparing snow & lights...</span>
           <span id="loader-percent" class="loader-percent">0%</span>
         </div>
       </div>
-
       <div class="loader-tasks">
         <span id="task-art" class="task-chip"><i data-icon="palette"></i> Art</span>
         <span id="task-fonts" class="task-chip"><i data-icon="type"></i> Fonts</span>
         <span id="task-3d" class="task-chip"><i data-icon="cube"></i> 3D Studio</span>
       </div>
-
       <button id="loader-enter-btn" class="loader-enter-btn">
         <i data-icon="gift"></i>
         <span>OPEN CHRISTMAS GIFT</span>
@@ -72,10 +62,7 @@
     </div>
   </div>
 
-  <!-- Global Falling Snow Canvas -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
-
-  <!-- Snow-Wipe Scene Transition Overlay -->
   <div id="snow-wipe" class="snow-wipe" aria-hidden="true"></div>
 
   <!-- Floating Top HUD -->
@@ -89,7 +76,6 @@
         <span id="chapter-label">CH 0 · INTRO</span>
       </button>
     </div>
-
     <div class="hud-right">
       <div class="hud-pill banana-pill" id="banana-pill" title="Hidden Bananas">
         <i data-icon="banana"></i>
@@ -125,9 +111,7 @@
   <!-- Full-Screen Single-Scene Stage -->
   <main id="app-stage" class="stage-hidden">
 
-    <!-- ==========================================
-         CHAPTER 0 — THE CINEMATIC INTRODUCTION
-         ========================================== -->
+    <!-- CHAPTER 0 — INTRO -->
     <section id="ch-0" class="scene intro-scene active" data-chapter="CH 0 · INTRO">
       <img id="forest-bg-img" class="forest-bg-img" src="assets/forest.jpg?v=9" alt="Snowy Christmas forest" />
       <div class="moon-rays"></div>
@@ -142,26 +126,15 @@
       </div>
 
       <div id="fairy-lights" class="fairy-lights" role="button" aria-label="Tap Christmas lights">
-        <span class="bulb b1"></span>
-        <span class="bulb b2"></span>
-        <span class="bulb b3"></span>
-        <span class="bulb b4"></span>
-        <span class="bulb b5"></span>
-        <span class="bulb b6"></span>
-        <span class="bulb b7"></span>
+        <span class="bulb b1"></span><span class="bulb b2"></span><span class="bulb b3"></span>
+        <span class="bulb b4"></span><span class="bulb b5"></span><span class="bulb b6"></span><span class="bulb b7"></span>
       </div>
 
       <button id="left-tree" class="pine-tree pine-left" aria-label="Tap left tree">
-        <div class="tree-tier t1"></div>
-        <div class="tree-tier t2"></div>
-        <div class="tree-tier t3"></div>
-        <div class="tree-trunk"></div>
+        <div class="tree-tier t1"></div><div class="tree-tier t2"></div><div class="tree-tier t3"></div><div class="tree-trunk"></div>
       </button>
       <div class="pine-tree pine-right">
-        <div class="tree-tier t1"></div>
-        <div class="tree-tier t2"></div>
-        <div class="tree-tier t3"></div>
-        <div class="tree-trunk"></div>
+        <div class="tree-tier t1"></div><div class="tree-tier t2"></div><div class="tree-tier t3"></div><div class="tree-trunk"></div>
       </div>
 
       <div class="snow-ground"></div>
@@ -184,45 +157,27 @@
 
       <div class="intro-content">
         <div id="intro-actions" class="intro-actions">
-          <button id="catch-btn" class="cta-btn">
-            <span>CATCH THAT LITTLE IDIOT</span>
-            <i data-icon="arrowRight"></i>
-          </button>
-          <button id="replay-btn" class="replay-btn">
-            <i data-icon="refresh"></i>
-            <span>Replay Intro</span>
-          </button>
+          <button id="catch-btn" class="cta-btn"><span>CATCH THAT LITTLE IDIOT</span><i data-icon="arrowRight"></i></button>
+          <button id="replay-btn" class="replay-btn"><i data-icon="refresh"></i><span>Replay Intro</span></button>
         </div>
       </div>
-
       <div id="intro-dark" class="intro-dark"></div>
     </section>
 
-    <!-- ==========================================
-         CHAPTER 1 — THE WALKING DISASTER
-         ========================================== -->
+    <!-- CHAPTER 1 — VILLAGE -->
     <section id="ch-1" class="scene village-scene" data-chapter="CH 1 · VILLAGE">
       <img id="village-bg-img" class="village-bg-img" src="assets/village.jpg?v=9" alt="Snowy Christmas village" />
       <div class="ch1-scrim"></div>
-
       <div class="ch1-header">
         <span class="ch1-kicker">CHAPTER 1 · CHRISTMAS VILLAGE</span>
         <h2 class="ch1-title">The Walking Disaster</h2>
         <p class="ch1-subtitle">“Scientists still don’t understand how she manages to walk.”</p>
         <div class="ch1-enemy-banner">STH HAS DISCOVERED A NEW ENEMY: STATIONARY OBJECTS.</div>
       </div>
-
       <div class="ch1-stage">
         <div id="ch1-fx-layer" class="fx-layer"></div>
-        <div class="bonk-score-pill">
-          <i data-icon="zap"></i>
-          <span>BONKS TODAY: <strong id="bonk-count">0</strong></span>
-        </div>
-
-        <button id="ch1-banana" class="ch1-banana" aria-label="Collect hidden banana">
-          <i data-icon="banana"></i>
-        </button>
-
+        <div class="bonk-score-pill"><i data-icon="zap"></i><span>BONKS TODAY: <strong id="bonk-count">0</strong></span></div>
+        <button id="ch1-banana" class="ch1-banana" aria-label="Collect hidden banana"><i data-icon="banana"></i></button>
         <div id="ch1-sth" class="ch1-sth" role="button" aria-label="Tap STH">
           <div id="ch1-speech" class="ch1-speech">Nobody saw that.</div>
           <span class="fx-sweat" aria-hidden="true"><i data-icon="sweat"></i></span>
@@ -233,13 +188,9 @@
           <img id="ch1-shy-img" class="ch1-sth-img img-shy" src="assets/sth-shy.png?v=9" alt="STH shyly fixing glasses" />
           <div class="sth-fallback-emoji"><i data-icon="monkeyBadge"></i></div>
         </div>
-
         <div id="bonk-burst" class="bonk-burst">BONK!</div>
-        <button id="ch1-target-display" class="ch1-target-display" aria-label="Stationary object">
-          <i data-icon="propTree"></i>
-        </button>
+        <button id="ch1-target-display" class="ch1-target-display" aria-label="Stationary object"><i data-icon="propTree"></i></button>
       </div>
-
       <div class="ch1-controls">
         <p class="ch1-hint">Tap an obstacle to make STH walk right into it</p>
         <div class="enemy-buttons">
@@ -249,59 +200,35 @@
           <button class="enemy-btn" data-enemy="gifts"><i data-icon="gift"></i><span>Gifts</span></button>
         </div>
         <div class="ch1-action-row">
-          <button id="parkour-open-btn" class="parkour-open-btn">
-            <i data-icon="gamepad"></i>
-            <span>PLAY PIXEL PARKOUR</span>
-          </button>
-          <button id="to-ch2-btn" class="next-ch-btn">
-            <span>Ch 2</span>
-            <i data-icon="arrowRight"></i>
-          </button>
+          <button id="parkour-open-btn" class="parkour-open-btn"><i data-icon="gamepad"></i><span>PLAY PIXEL PARKOUR</span></button>
+          <button id="to-ch2-btn" class="next-ch-btn"><span>Ch 2</span><i data-icon="arrowRight"></i></button>
         </div>
       </div>
     </section>
 
-    <!-- ==========================================
-         CHAPTER 2 — 3D INTERACTIVE LUXURY HAIR STUDIO
-         ========================================== -->
+    <!-- CHAPTER 2 — 3D HAIR STUDIO -->
     <section id="ch-2" class="scene salon-scene" data-chapter="CH 2 · 3D SALON">
       <div class="ch2-header">
         <div class="ch2-title-wrap">
           <h2 class="ch2-title">The Luxury Hair Studio</h2>
           <p class="ch2-subtitle">“Your stylist is currently sleeping.”</p>
         </div>
-        <span class="salon-bill-pill">
-          <i data-icon="card"></i>
-          <strong id="salon-bill" class="salon-bill-val">$0</strong>
-        </span>
+        <span class="salon-bill-pill"><i data-icon="card"></i><strong id="salon-bill" class="salon-bill-val">$0</strong></span>
       </div>
-
       <div id="ch2-3d-wrap" class="ch2-3d-wrap">
         <div id="ch2-canvas-mount"></div>
-
         <div class="cam-bar">
           <button class="cam-btn active" data-cam="front">Front</button>
           <button class="cam-btn" data-cam="side">Side</button>
           <button class="cam-btn" data-cam="back">Back</button>
           <button class="cam-btn" data-cam="spin">360°</button>
         </div>
-
-        <button id="ch2-banana" class="ch2-banana" aria-label="Collect hidden banana">
-          <i data-icon="banana"></i>
-        </button>
+        <button id="ch2-banana" class="ch2-banana" aria-label="Collect hidden banana"><i data-icon="banana"></i></button>
         <div id="salon-flash" class="salon-flash" aria-hidden="true"></div>
-        <div class="orbit-hint">
-          <i data-icon="rotate"></i>
-          <span>Drag to spin STH's chair in 3D</span>
-        </div>
+        <div class="orbit-hint"><i data-icon="rotate"></i><span>Drag to spin STH's chair in 3D</span></div>
       </div>
-
-      <div id="ch2-speech" class="ch2-speech-bar">
-        Today's appointment: Financial damage. Drag to spin the chair.
-      </div>
-
+      <div id="ch2-speech" class="ch2-speech-bar">Today's appointment: Financial damage. Drag to spin the chair.</div>
       <div id="salon-dock" class="salon-dock">
-
         <div class="salon-edit-panel">
           <div class="salon-tabs">
             <button class="salon-tab active" data-tab="style"><i data-icon="scissors"></i><span>Style</span></button>
@@ -309,7 +236,6 @@
             <button class="salon-tab" data-tab="extras"><i data-icon="crown"></i><span>Extras</span></button>
             <button class="salon-tab" data-tab="tools"><i data-icon="wind"></i><span>Tools</span></button>
           </div>
-
           <div id="tab-style" class="salon-tab-panel active">
             <div class="opt-grid">
               <button class="opt-btn active" data-hair-style="signature"><i data-icon="hairClassic"></i><span>Classic</span></button>
@@ -319,30 +245,16 @@
               <button class="opt-btn" data-hair-style="wild"><i data-icon="hairWild"></i><span>Wild</span></button>
             </div>
           </div>
-
           <div id="tab-color" class="salon-tab-panel">
             <div class="opt-grid opt-grid-6">
-              <button class="swatch-btn active" data-hair-color="black">
-                <span class="swatch-dot" style="background:#2a2e3d"></span><span>Black</span>
-              </button>
-              <button class="swatch-btn" data-hair-color="blue">
-                <span class="swatch-dot" style="background:#5ab8f0"></span><span>Blue</span>
-              </button>
-              <button class="swatch-btn" data-hair-color="pink">
-                <span class="swatch-dot" style="background:#ff7eb6"></span><span>Pink</span>
-              </button>
-              <button class="swatch-btn" data-hair-color="lavender">
-                <span class="swatch-dot" style="background:#b48cff"></span><span>Lilac</span>
-              </button>
-              <button class="swatch-btn" data-hair-color="gold">
-                <span class="swatch-dot" style="background:#f4c45c"></span><span>Gold</span>
-              </button>
-              <button class="swatch-btn" data-hair-color="rainbow">
-                <span class="swatch-dot" style="background:linear-gradient(135deg,#6bb9e8,#ff85c0,#ffd166)"></span><span>Mix</span>
-              </button>
+              <button class="swatch-btn active" data-hair-color="black"><span class="swatch-dot" style="background:#2a2e3d"></span><span>Black</span></button>
+              <button class="swatch-btn" data-hair-color="blue"><span class="swatch-dot" style="background:#5ab8f0"></span><span>Blue</span></button>
+              <button class="swatch-btn" data-hair-color="pink"><span class="swatch-dot" style="background:#ff7eb6"></span><span>Pink</span></button>
+              <button class="swatch-btn" data-hair-color="lavender"><span class="swatch-dot" style="background:#b48cff"></span><span>Lilac</span></button>
+              <button class="swatch-btn" data-hair-color="gold"><span class="swatch-dot" style="background:#f4c45c"></span><span>Gold</span></button>
+              <button class="swatch-btn" data-hair-color="rainbow"><span class="swatch-dot" style="background:linear-gradient(135deg,#6bb9e8,#ff85c0,#ffd166)"></span><span>Mix</span></button>
             </div>
           </div>
-
           <div id="tab-extras" class="salon-tab-panel">
             <div class="extras-stack">
               <div class="extras-row">
@@ -361,7 +273,6 @@
               </div>
             </div>
           </div>
-
           <div id="tab-tools" class="salon-tab-panel">
             <div class="opt-grid opt-grid-4">
               <button class="opt-btn" data-salon-tool="blow"><i data-icon="wind"></i><span>Dryer</span></button>
@@ -370,19 +281,11 @@
               <button class="opt-btn" data-salon-tool="random"><i data-icon="dice"></i><span>Random</span></button>
             </div>
           </div>
-
           <div class="salon-action-bar">
-            <button id="salon-done-btn" class="salon-done-btn">
-              <i data-icon="sparkles"></i>
-              <span>DONE — SHOW POSES</span>
-            </button>
-            <button id="to-ch3-btn" class="ch2-next-btn">
-              <span>Ch 3</span>
-              <i data-icon="arrowRight"></i>
-            </button>
+            <button id="salon-done-btn" class="salon-done-btn"><i data-icon="sparkles"></i><span>DONE — SHOW POSES</span></button>
+            <button id="to-ch3-btn" class="ch2-next-btn"><span>Ch 3</span><i data-icon="arrowRight"></i></button>
           </div>
         </div>
-
         <div class="salon-pose-panel">
           <div class="pose-banner">CUSTOM STH READY — PICK A 3D POSE</div>
           <div class="opt-grid opt-grid-4">
@@ -392,33 +295,19 @@
             <button class="opt-btn pose-btn" data-pose="shy"><i data-icon="heart"></i><span>Shy Cute</span></button>
           </div>
           <div class="pose-actions-row">
-            <button id="salon-snap-btn" class="snap-btn">
-              <i data-icon="camera"></i>
-              <span>SNAP PHOTO</span>
-            </button>
-            <button id="salon-edit-btn" class="edit-again-btn">
-              <i data-icon="edit"></i>
-              <span>Edit Hair</span>
-            </button>
-            <button class="ch2-next-btn" onclick="window.STH.app.goToScene('ch-3', true)">
-              <span>Ch 3</span>
-              <i data-icon="arrowRight"></i>
-            </button>
+            <button id="salon-snap-btn" class="snap-btn"><i data-icon="camera"></i><span>SNAP PHOTO</span></button>
+            <button id="salon-edit-btn" class="edit-again-btn"><i data-icon="edit"></i><span>Edit Hair</span></button>
+            <button class="ch2-next-btn" onclick="window.STH.app.goToScene('ch-3', true)"><span>Ch 3</span><i data-icon="arrowRight"></i></button>
           </div>
         </div>
-
       </div>
     </section>
 
-    <!-- ==========================================
-         CHAPTER 3 — THE SHOWER DEPARTMENT
-         ========================================== -->
+    <!-- CHAPTER 3 — SHOWER -->
     <section id="ch-3" class="scene shower-scene" data-chapter="CH 3 · SHOWER">
       <img id="bathroom-bg-img" class="bathroom-bg-img" src="assets/bathroom.jpg?v=14" alt="Luxury modern spa bathroom" />
       <div class="ch3-scrim"></div>
-
       <canvas id="ch3-fx-canvas"></canvas>
-
       <div class="ch3-header">
         <h2 class="ch3-title">The Shower Department</h2>
         <div class="shower-timer-card">
@@ -427,28 +316,18 @@
           <span id="ch3-timer-sub" class="timer-sub">“And she’s still not finished...”</span>
         </div>
       </div>
-
       <div id="ch3-stage" class="ch3-stage">
-        <div id="shower-notes" class="shower-notes" aria-hidden="true">
-          <i data-icon="musicNotes"></i>
-        </div>
-
-        <button id="ch3-banana" class="ch3-banana" aria-label="Collect hidden banana">
-          <i data-icon="banana"></i>
-        </button>
-
+        <div id="shower-notes" class="shower-notes" aria-hidden="true"><i data-icon="musicNotes"></i></div>
+        <button id="ch3-banana" class="ch3-banana" aria-label="Collect hidden banana"><i data-icon="banana"></i></button>
         <div id="slip-banner" class="slip-banner">SLIIIIIP!</div>
-
         <div id="floor-scoreboard" class="floor-scoreboard">
           <div class="score-vs-title">STH VS BATHROOM FLOOR</div>
           <div class="score-vs-num">STH: 0 — FLOOR: 999</div>
           <p class="score-vs-quote">“Some people take showers. STH takes vacations in the bathroom.”</p>
         </div>
-
         <div id="slip-puddle" class="slip-puddle" role="button" aria-label="Slippery puddle">
           <span class="slip-puddle-tag"><i data-icon="alert"></i> WET FLOOR</span>
         </div>
-
         <div id="ch3-sth" class="ch3-sth in-shower" role="button" aria-label="Tap STH">
           <div class="ch3-ground-shadow"></div>
           <img id="ch3-robe-img" class="ch3-sth-img pose-robe" src="assets/sth-robe.png?v=14" alt="STH in sky-blue bathrobe" />
@@ -456,17 +335,10 @@
           <img id="ch3-splat-img" class="ch3-sth-img pose-splat" src="assets/sth-splat.png?v=15" alt="STH sitting grumpy on floor after slipping" />
           <div class="ch3-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
-
-        <div id="flying-duck" class="flying-duck" aria-hidden="true">
-          <i data-icon="propDuck"></i>
-        </div>
+        <div id="flying-duck" class="flying-duck" aria-hidden="true"><i data-icon="propDuck"></i></div>
       </div>
-
       <div class="ch3-bottom">
-        <div id="ch3-speech" class="ch3-speech-bar">
-          Tap objects or pop bubbles while STH vacations in the shower.
-        </div>
-
+        <div id="ch3-speech" class="ch3-speech-bar">Tap objects or pop bubbles while STH vacations in the shower.</div>
         <div class="bath-tools">
           <button class="bath-btn" data-bath="shower"><i data-icon="shower"></i><span>Shower</span></button>
           <button class="bath-btn" data-bath="bubbles"><i data-icon="bubbles"></i><span>Bubbles</span></button>
@@ -474,32 +346,21 @@
           <button class="bath-btn" data-bath="door"><i data-icon="door"></i><span>Knock</span></button>
           <button class="bath-btn" data-bath="towel"><i data-icon="towel"></i><span>Towel</span></button>
         </div>
-
         <div class="ch3-action-row">
-          <button id="ch3-step-out-btn" class="step-out-btn">
-            <i data-icon="door"></i>
-            <span>STEP OUT OF SHOWER</span>
-          </button>
-          <button id="to-ch4-btn" class="ch3-next-btn">
-            <span>Ch 4</span>
-            <i data-icon="arrowRight"></i>
-          </button>
+          <button id="ch3-step-out-btn" class="step-out-btn"><i data-icon="door"></i><span>STEP OUT OF SHOWER</span></button>
+          <button id="to-ch4-btn" class="ch3-next-btn"><span>Ch 4</span><i data-icon="arrowRight"></i></button>
         </div>
       </div>
     </section>
 
-    <!-- ==========================================
-         CHAPTER 4 — THE SLEEPING KINGDOM
-         ========================================== -->
+    <!-- CHAPTER 4 — SLEEPING KINGDOM -->
     <section id="ch-4" class="scene sleep-scene" data-chapter="CH 4 · SLEEP">
       <img id="bedroom-bg-img" class="bedroom-bg-img" src="assets/bedroom.jpg?v=17" alt="Cozy Christmas bedroom at night" />
       <div class="ch4-scrim"></div>
       <div class="ch4-light-overlay" aria-hidden="true"></div>
       <div class="ch4-sunbeams" aria-hidden="true"></div>
       <div id="ch4-flash" class="ch4-flash" aria-hidden="true"></div>
-
       <canvas id="ch4-fx-canvas"></canvas>
-
       <div class="ch4-header">
         <h2 class="ch4-title">The Sleeping Kingdom</h2>
         <div class="sleep-status-card">
@@ -507,31 +368,22 @@
           <div id="ch4-status-text" class="sleep-status-text">She’s not dead. She’s just sleeping.</div>
           <div class="sleep-meter-row">
             <span class="sleep-meter-label">SLEEP DEPTH</span>
-            <div class="sleep-meter-track">
-              <div id="ch4-sleep-bar" class="sleep-meter-fill"></div>
-            </div>
+            <div class="sleep-meter-track"><div id="ch4-sleep-bar" class="sleep-meter-fill"></div></div>
             <span id="ch4-sleep-val" class="sleep-meter-val">100%</span>
           </div>
         </div>
       </div>
-
       <div id="ch4-stage" class="ch4-stage">
-        <button id="ch4-banana" class="ch4-banana" aria-label="Collect hidden banana">
-          <i data-icon="banana"></i>
-        </button>
-
+        <button id="ch4-banana" class="ch4-banana" aria-label="Collect hidden banana"><i data-icon="banana"></i></button>
         <div id="ch4-wake-banner" class="wake-banner">WAKE UP. IT’S CHRISTMAS.</div>
-
         <div id="ch4-burrito-badge" class="burrito-badge">
           <div class="burrito-badge-title">SECRET SLEEPING MODE</div>
           <div class="burrito-badge-sub">BLANKET SHIELD: 999%</div>
         </div>
-
         <button id="ch4-alarm-prop" class="ch4-alarm-prop" aria-label="Ring bedside alarm clock">
           <i data-icon="propAlarm"></i>
           <span id="ch4-alarm-tag" class="alarm-count-tag">ALARM #1</span>
         </button>
-
         <div id="ch4-sth" class="ch4-sth" data-pose="sleep" role="button" aria-label="Tap STH">
           <div class="ch4-bed-shadow"></div>
           <img id="ch4-sleep-img" class="ch4-sth-img pose-sleep" src="assets/sth-sleep.png?v=17" alt="STH fast asleep in snowflake pajamas" />
@@ -543,93 +395,53 @@
           <div class="ch4-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
       </div>
-
       <div class="ch4-bottom">
-        <div id="ch4-speech" class="ch4-speech-bar">
-          She's not dead. She's just sleeping. Tap the alarm or poke STH.
-        </div>
-
+        <div id="ch4-speech" class="ch4-speech-bar">She's not dead. She's just sleeping. Tap the alarm or poke STH.</div>
         <div class="sleep-tools">
           <button class="sleep-btn" data-sleep="alarm"><i data-icon="alarm"></i><span>Alarm</span></button>
           <button class="sleep-btn" data-sleep="pillow"><i data-icon="pillow"></i><span>Pillow</span></button>
           <button class="sleep-btn" data-sleep="blanket"><i data-icon="blanket"></i><span>Blanket</span></button>
           <button id="ch4-lights-btn" class="sleep-btn" data-sleep="lights"><i data-icon="sun"></i><span>Lights</span></button>
         </div>
-
         <div class="ch4-action-row">
-          <button id="ch4-wakeup-btn" class="wakeup-btn">
-            <i data-icon="alarm"></i>
-            <span>WAKE UP! IT'S CHRISTMAS</span>
-          </button>
-          <button id="to-ch5-btn" class="ch4-next-btn">
-            <span>Ch 5</span>
-            <i data-icon="arrowRight"></i>
-          </button>
+          <button id="ch4-wakeup-btn" class="wakeup-btn"><i data-icon="alarm"></i><span>WAKE UP! IT'S CHRISTMAS</span></button>
+          <button id="to-ch5-btn" class="ch4-next-btn"><span>Ch 5</span><i data-icon="arrowRight"></i></button>
         </div>
       </div>
     </section>
 
-    <!-- ==========================================
-         CHAPTER 5 — THE SWITZERLAND DREAM
-         ========================================== -->
+    <!-- CHAPTER 5 — SWITZERLAND -->
     <section id="ch-5" class="scene swiss-scene" data-chapter="CH 5 · SWITZERLAND" data-time="day">
       <div id="ch5-bg-wrap" class="swiss-bg-wrap">
         <img id="swiss-day-img" class="swiss-bg-img bg-day" src="assets/swiss-day.jpg?v=20" alt="Sunny Swiss Alps landscape" />
         <img id="swiss-sunset-img" class="swiss-bg-img bg-sunset" src="assets/swiss-sunset.jpg?v=20" alt="Golden hour sunset in Switzerland" />
         <img id="swiss-night-img" class="swiss-bg-img bg-night" src="assets/swiss-night.jpg?v=20" alt="Starry aurora night over the Swiss Alps" />
       </div>
-
       <div class="ch5-scrim"></div>
       <div id="ch5-flash" class="ch5-flash" aria-hidden="true"></div>
-
       <canvas id="ch5-fx-canvas"></canvas>
-
       <div class="ch5-header">
         <h2 class="ch5-title">The Switzerland Dream</h2>
         <div class="swiss-top-bar" role="group" aria-label="Time of day">
-          <button class="time-pill-btn active" data-swiss-time="day">
-            <i data-icon="sun"></i><span>Day</span>
-          </button>
-          <button class="time-pill-btn" data-swiss-time="sunset">
-            <i data-icon="sunset"></i><span>Sunset</span>
-          </button>
-          <button class="time-pill-btn" data-swiss-time="night">
-            <i data-icon="moon"></i><span>Aurora</span>
-          </button>
+          <button class="time-pill-btn active" data-swiss-time="day"><i data-icon="sun"></i><span>Day</span></button>
+          <button class="time-pill-btn" data-swiss-time="sunset"><i data-icon="sunset"></i><span>Sunset</span></button>
+          <button class="time-pill-btn" data-swiss-time="night"><i data-icon="moon"></i><span>Aurora</span></button>
         </div>
       </div>
-
       <div id="ch5-stage" class="ch5-stage">
         <div id="ch5-viewfinder" class="ch5-viewfinder" aria-hidden="true">
-          <span class="vf-corner vf-tl"></span>
-          <span class="vf-corner vf-tr"></span>
-          <span class="vf-corner vf-bl"></span>
-          <span class="vf-corner vf-br"></span>
-          <div class="vf-hud-top">
-            <span class="vf-rec-dot"></span>
-            <span id="ch5-vf-meta">SWISS CAM • DAY · AWE</span>
-          </div>
+          <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span>
+          <span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
+          <div class="vf-hud-top"><span class="vf-rec-dot"></span><span id="ch5-vf-meta">SWISS CAM • DAY · AWE</span></div>
         </div>
-
-        <button id="ch5-train-btn" class="swiss-train-btn" aria-label="Blow Swiss train whistle">
-          <i data-icon="train"></i>
-          <span>Whistle</span>
-        </button>
-
-        <button id="ch5-quick-snap-btn" class="ch5-quick-snap-btn" aria-label="Snap photo of current pose" title="Quick Snap">
-          <i data-icon="camera"></i>
-        </button>
-
-        <button id="ch5-banana" class="ch5-banana" aria-label="Collect hidden banana">
-          <i data-icon="banana"></i>
-        </button>
-
+        <button id="ch5-train-btn" class="swiss-train-btn" aria-label="Blow Swiss train whistle"><i data-icon="train"></i><span>Whistle</span></button>
+        <button id="ch5-quick-snap-btn" class="ch5-quick-snap-btn" aria-label="Snap photo of current pose" title="Quick Snap"><i data-icon="camera"></i></button>
+        <button id="ch5-banana" class="ch5-banana" aria-label="Collect hidden banana"><i data-icon="banana"></i></button>
         <div id="ch5-badge" class="swiss-badge">
           <div class="swiss-badge-kicker">SWITZERLAND ACHIEVEMENT UNLOCKED</div>
           <div class="swiss-badge-title">PROFESSIONAL SLEEPER ABROAD</div>
           <p class="swiss-badge-sub">“She travelled halfway across the world just to sleep in another country.”</p>
         </div>
-
         <div id="ch5-sth" class="ch5-sth" data-pose="awe" role="button" aria-label="Tap STH">
           <div class="ch5-ground-shadow"></div>
           <img id="ch5-awe-img" class="ch5-sth-img pose-awe" src="assets/sth-swiss-awe.png?v=20" alt="STH gazing in awe at the Swiss Alps" />
@@ -642,12 +454,8 @@
           <div class="ch5-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
       </div>
-
       <div id="ch5-dock" class="ch5-bottom">
-        <div id="ch5-speech" class="ch5-speech-bar">
-          Welcome to Switzerland! Pick any pose & tap Camera or Quick Snap.
-        </div>
-
+        <div id="ch5-speech" class="ch5-speech-bar">Welcome to Switzerland! Pick any pose & tap Camera or Quick Snap.</div>
         <div class="ch5-explore-panel">
           <div class="swiss-tools">
             <button class="swiss-btn" data-swiss-pose="twirl"><i data-icon="wind"></i><span>Twirl</span></button>
@@ -656,19 +464,11 @@
             <button class="swiss-btn" data-swiss-pose="cocoa"><i data-icon="mug"></i><span>Cocoa</span></button>
             <button class="swiss-btn" data-swiss-pose="nap"><i data-icon="moon"></i><span>Nap</span></button>
           </div>
-
           <div class="ch5-action-row">
-            <button id="ch5-story-btn" class="swiss-story-btn">
-              <i data-icon="sparkles"></i>
-              <span>LIVE THE SWISS DREAM</span>
-            </button>
-            <button id="to-ch6-btn" class="ch5-next-btn">
-              <span>Ch 6</span>
-              <i data-icon="arrowRight"></i>
-            </button>
+            <button id="ch5-story-btn" class="swiss-story-btn"><i data-icon="sparkles"></i><span>LIVE THE SWISS DREAM</span></button>
+            <button id="to-ch6-btn" class="ch5-next-btn"><span>Ch 6</span><i data-icon="arrowRight"></i></button>
           </div>
         </div>
-
         <div class="ch5-cam-panel">
           <div class="cam-pose-label">PICK ANY POSE & TAP SHUTTER</div>
           <div class="cam-pose-strip">
@@ -681,35 +481,24 @@
             <button class="cam-pose-pill" data-cam-pose="nap">Nap</button>
           </div>
           <div class="cam-shutter-row">
-            <button id="ch5-cam-exit-btn" class="cam-side-btn">
-              <i data-icon="close"></i><span>Exit</span>
-            </button>
-            <button id="ch5-shutter-btn" class="cam-shutter-btn" aria-label="Capture photo">
-              <span class="cam-shutter-inner"><i data-icon="camera"></i></span>
-            </button>
-            <button id="ch5-cam-rand-btn" class="cam-side-btn">
-              <i data-icon="dice"></i><span>Random</span>
-            </button>
+            <button id="ch5-cam-exit-btn" class="cam-side-btn"><i data-icon="close"></i><span>Exit</span></button>
+            <button id="ch5-shutter-btn" class="cam-shutter-btn" aria-label="Capture photo"><span class="cam-shutter-inner"><i data-icon="camera"></i></span></button>
+            <button id="ch5-cam-rand-btn" class="cam-side-btn"><i data-icon="dice"></i><span>Random</span></button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==========================================
-         CHAPTER 6 — VIP LUXURY CHRISTMAS MALL (13-ASSET PRO)
-         ========================================== -->
+    <!-- CHAPTER 6 — SHOPPING MALL -->
     <section id="ch-6" class="scene mall-scene" data-chapter="CH 6 · SHOPPING" data-store="atrium">
-      <!-- 3 Switchable Mall Store Backdrops -->
       <div class="mall-bg-wrap">
         <img id="mall-bg-img" class="mall-bg-img bg-atrium" src="assets/mall.jpg?v=22" alt="Grand luxury Christmas shopping mall atrium" />
         <img id="mall-boutique-img" class="mall-bg-img bg-boutique" src="assets/mall-boutique.jpg?v=23" alt="Luxury Christmas designer boutique" />
         <img id="mall-cafe-img" class="mall-bg-img bg-cafe" src="assets/mall-cafe.jpg?v=23" alt="Cozy Parisian Christmas mall cafe" />
       </div>
-
       <div class="ch6-scrim"></div>
       <div id="ch6-flash" class="ch6-flash" aria-hidden="true"></div>
       <canvas id="ch6-fx-canvas"></canvas>
-
       <div class="ch6-header">
         <div class="ch6-title-row">
           <h2 class="ch6-title">Christmas Shopping</h2>
@@ -719,7 +508,6 @@
             <button class="store-pill-btn" data-mall-store="cafe">Cafe</button>
           </div>
         </div>
-
         <div id="ch6-wallet-card" class="wallet-card" data-card-theme="gold">
           <div class="wallet-top-row">
             <span class="wallet-kicker"><i data-icon="wallet"></i> <span id="ch6-card-label">STH GOLD CARD</span></span>
@@ -732,47 +520,24 @@
             <span id="ch6-balance" class="wallet-balance">$1,000.00</span>
             <span id="ch6-wallet-status" class="wallet-status-tag">VIP LIMIT ACTIVE</span>
           </div>
-          <div class="wallet-bar-track">
-            <div id="ch6-wallet-bar" class="wallet-bar-fill"></div>
-          </div>
+          <div class="wallet-bar-track"><div id="ch6-wallet-bar" class="wallet-bar-fill"></div></div>
         </div>
       </div>
-
       <div id="ch6-stage" class="ch6-stage">
-        <!-- Pro Camera Viewfinder Overlay -->
         <div id="ch6-viewfinder" class="ch6-viewfinder" aria-hidden="true">
-          <span class="vf-corner vf-tl"></span>
-          <span class="vf-corner vf-tr"></span>
-          <span class="vf-corner vf-bl"></span>
-          <span class="vf-corner vf-br"></span>
-          <div class="vf-hud-top">
-            <span class="vf-rec-dot"></span>
-            <span id="ch6-vf-meta">STH VOGUE • ATRIUM · READY</span>
-          </div>
+          <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span>
+          <span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
+          <div class="vf-hud-top"><span class="vf-rec-dot"></span><span id="ch6-vf-meta">STH VOGUE • ATRIUM · READY</span></div>
         </div>
-
-        <button id="ch6-receipt-btn" class="ch6-receipt-btn" aria-label="View shopping receipt">
-          <i data-icon="receipt"></i>
-          <span>Receipt</span>
-        </button>
-
-        <button id="ch6-banana" class="ch6-banana" aria-label="Collect hidden banana">
-          <i data-icon="banana"></i>
-        </button>
-
-        <button id="ch6-quick-snap-btn" class="ch6-quick-snap-btn" aria-label="Snap holiday magazine photo" title="Quick Snap">
-          <i data-icon="camera"></i>
-        </button>
-
+        <button id="ch6-receipt-btn" class="ch6-receipt-btn" aria-label="View shopping receipt"><i data-icon="receipt"></i><span>Receipt</span></button>
+        <button id="ch6-banana" class="ch6-banana" aria-label="Collect hidden banana"><i data-icon="banana"></i></button>
+        <button id="ch6-quick-snap-btn" class="ch6-quick-snap-btn" aria-label="Snap holiday magazine photo" title="Quick Snap"><i data-icon="camera"></i></button>
         <div id="ch6-declined-banner" class="declined-banner">CARD DECLINED!</div>
-
         <div id="ch6-verdict-card" class="shop-verdict-card">
           <div class="verdict-kicker">CHRISTMAS SHOPPING COMPLETE</div>
           <div class="verdict-title">$1,000.00 → $0.00</div>
           <p class="verdict-sub">“Financially irresponsible, emotionally satisfied.”</p>
         </div>
-
-        <!-- 10-Pose Luxury Shopping & Try-On Rig -->
         <div id="ch6-sth" class="ch6-sth" data-pose="ready" role="button" aria-label="Tap STH">
           <div class="ch6-marble-shadow"></div>
           <img id="ch6-ready-img" class="ch6-sth-img pose-ready" src="assets/sth-shop-ready.png?v=22" alt="STH holding up her shiny gold credit card" />
@@ -788,42 +553,23 @@
           <div class="ch6-fallback"><i data-icon="monkeyBadge"></i></div>
         </div>
       </div>
-
       <div class="ch6-bottom">
-        <div id="ch6-speech" class="ch6-speech-bar">
-          Switch stores, try on luxury outfits, shop, or snap magazine photos!
-        </div>
-
-        <!-- 3-TAB EXPLORE & CUSTOMIZATION DOCK -->
+        <div id="ch6-speech" class="ch6-speech-bar">Switch stores, try on luxury outfits, shop, or snap magazine photos!</div>
         <div class="ch6-explore-dock">
           <div class="mall-tabs">
             <button class="mall-tab active" data-mall-tab="shop"><i data-icon="bag"></i><span>Shop</span></button>
             <button class="mall-tab" data-mall-tab="wardrobe"><i data-icon="hanger"></i><span>Wardrobe</span></button>
             <button class="mall-tab" data-mall-tab="perks"><i data-icon="sparkles"></i><span>VIP Perks</span></button>
           </div>
-
-          <!-- Tab 1: Boutique Shopping -->
           <div id="mall-tab-shop" class="mall-tab-panel active">
             <div class="shop-items-grid">
-              <button class="shop-item-btn" data-shop-item="bag">
-                <i data-icon="bag"></i><span>Bag</span><span class="shop-price">$280</span>
-              </button>
-              <button class="shop-item-btn" data-shop-item="plush">
-                <i data-icon="heart"></i><span>Bear</span><span class="shop-price">$140</span>
-              </button>
-              <button class="shop-item-btn" data-shop-item="boots">
-                <i data-icon="crown"></i><span>Cape</span><span class="shop-price">$220</span>
-              </button>
-              <button class="shop-item-btn" data-shop-item="boba">
-                <i data-icon="mug"></i><span>Cafe</span><span class="shop-price">$60</span>
-              </button>
-              <button class="shop-item-btn" data-shop-item="ring">
-                <i data-icon="diamond"></i><span>Crown</span><span class="shop-price">$300</span>
-              </button>
+              <button class="shop-item-btn" data-shop-item="bag"><i data-icon="bag"></i><span>Bag</span><span class="shop-price">$280</span></button>
+              <button class="shop-item-btn" data-shop-item="plush"><i data-icon="heart"></i><span>Bear</span><span class="shop-price">$140</span></button>
+              <button class="shop-item-btn" data-shop-item="boots"><i data-icon="crown"></i><span>Cape</span><span class="shop-price">$220</span></button>
+              <button class="shop-item-btn" data-shop-item="boba"><i data-icon="mug"></i><span>Cafe</span><span class="shop-price">$60</span></button>
+              <button class="shop-item-btn" data-shop-item="ring"><i data-icon="diamond"></i><span>Crown</span><span class="shop-price">$300</span></button>
             </div>
           </div>
-
-          <!-- Tab 2: Outfits & Credit Card Skin Customizer -->
           <div id="mall-tab-wardrobe" class="mall-tab-panel">
             <div class="wardrobe-stack">
               <div class="wardrobe-row">
@@ -841,8 +587,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Tab 3: VIP Perks & Camera Studio -->
           <div id="mall-tab-perks" class="mall-tab-panel">
             <div class="perks-grid">
               <button id="ch6-perk-sale" class="perk-btn"><i data-icon="tag"></i><span>50% Sale</span></button>
@@ -851,20 +595,11 @@
               <button id="ch6-perk-refill" class="perk-btn"><i data-icon="refresh"></i><span>Refill $1K</span></button>
             </div>
           </div>
-
           <div class="ch6-action-row">
-            <button id="ch6-spree-btn" class="spree-btn">
-              <i data-icon="card"></i>
-              <span>AUTO SHOPPING SPREE</span>
-            </button>
-            <button id="to-ch7-btn" class="ch6-next-btn">
-              <span>Ch 7</span>
-              <i data-icon="arrowRight"></i>
-            </button>
+            <button id="ch6-spree-btn" class="spree-btn"><i data-icon="card"></i><span>AUTO SHOPPING SPREE</span></button>
+            <button id="to-ch7-btn" class="ch6-next-btn"><span>Ch 7</span><i data-icon="arrowRight"></i></button>
           </div>
         </div>
-
-        <!-- PRO CAMERA STUDIO PANEL (ALL 10 POSES & OUTFITS!) -->
         <div class="ch6-cam-panel">
           <div class="cam-pose-label">PICK ANY OUTFIT / POSE & TAP SHUTTER</div>
           <div class="mall-cam-grid">
@@ -880,39 +615,154 @@
             <button class="mall-cam-pill" data-mall-pose="broke">Broke</button>
           </div>
           <div class="cam-shutter-row">
-            <button id="ch6-cam-exit-btn" class="cam-side-btn">
-              <i data-icon="close"></i><span>Exit</span>
-            </button>
-            <button id="ch6-shutter-btn" class="cam-shutter-btn" aria-label="Capture mall magazine photo">
-              <span class="cam-shutter-inner"><i data-icon="camera"></i></span>
-            </button>
-            <button id="ch6-cam-rand-btn" class="cam-side-btn">
-              <i data-icon="dice"></i><span>Random</span>
-            </button>
+            <button id="ch6-cam-exit-btn" class="cam-side-btn"><i data-icon="close"></i><span>Exit</span></button>
+            <button id="ch6-shutter-btn" class="cam-shutter-btn" aria-label="Capture mall magazine photo"><span class="cam-shutter-inner"><i data-icon="camera"></i></span></button>
+            <button id="ch6-cam-rand-btn" class="cam-side-btn"><i data-icon="dice"></i><span>Random</span></button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ==========================================
-         CHAPTERS 7–8 FULL-SCREEN PAGES
+         CHAPTER 7 — THE CHRISTMAS MEMORY ROOM (10-ASSET PRO)
          ========================================== -->
-    <section id="ch-7" class="scene placeholder-scene" data-chapter="CH 7 · MEMORIES">
-      <div class="placeholder-card">
-        <span class="chapter-tag">CHAPTER 7</span>
-        <h2>The Christmas Memory Room</h2>
-        <p>Warm lights, floating frames, and personal notes.</p>
-        <div class="placeholder-nav">
-          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-6', true)">
-            <i data-icon="arrowLeft"></i><span>Ch 6</span>
-          </button>
-          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-8', true)">
-            <span>Ch 8</span><i data-icon="arrowRight"></i>
-          </button>
+    <section id="ch-7" class="scene memory-scene" data-chapter="CH 7 · MEMORIES" data-mood="fire">
+      <div class="mem-bg-wrap">
+        <img id="mem-fire-img" class="mem-bg-img bg-fire" src="assets/memory-fire.jpg?v=24" alt="Cozy Christmas memory room with glowing fireplace" />
+        <img id="mem-magic-img" class="mem-bg-img bg-magic" src="assets/memory-magic.jpg?v=24" alt="Enchanted memory room with floating candles and aurora" />
+        <img id="mem-moon-img" class="mem-bg-img bg-moon" src="assets/memory-moon.jpg?v=24" alt="Quiet winter moonlight memory room" />
+      </div>
+
+      <div class="ch7-scrim"></div>
+      <div id="ch7-flash" class="ch7-flash" aria-hidden="true"></div>
+      <canvas id="ch7-fx-canvas"></canvas>
+
+      <div class="ch7-header">
+        <h2 class="ch7-title">The Christmas Memory Room</h2>
+        <div class="mem-mood-bar" role="group" aria-label="Room lighting mood">
+          <button class="mood-pill-btn active" data-mem-mood="fire"><i data-icon="flame"></i><span>Fireside</span></button>
+          <button class="mood-pill-btn" data-mem-mood="magic"><i data-icon="sparkles"></i><span>Candles</span></button>
+          <button class="mood-pill-btn" data-mem-mood="moon"><i data-icon="moon"></i><span>Moonlight</span></button>
+        </div>
+      </div>
+
+      <div id="ch7-stage" class="ch7-stage">
+        <div id="ch7-viewfinder" class="ch7-viewfinder" aria-hidden="true">
+          <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span>
+          <span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
+          <div class="vf-hud-top"><span class="vf-rec-dot"></span><span id="ch7-vf-meta">MEMORY CAM • FIRESIDE · WAVE</span></div>
+        </div>
+
+        <button id="ch7-music-btn" class="ch7-music-btn" aria-label="Toggle music box lullaby">
+          <i data-icon="musicNotes"></i><span>Music Box</span>
+        </button>
+
+        <!-- Final Hidden Banana #8 -->
+        <button id="ch7-banana" class="ch7-banana" aria-label="Collect hidden banana">
+          <i data-icon="banana"></i>
+        </button>
+
+        <button id="ch7-wish-pill" class="ch7-wish-pill" aria-label="Open wishes">
+          <i data-icon="star"></i><span id="ch7-wish-count">0 WISHES</span>
+        </button>
+
+        <button id="ch7-quick-snap-btn" class="ch7-quick-snap-btn" aria-label="Snap keepsake card" title="Quick Snap">
+          <i data-icon="camera"></i>
+        </button>
+
+        <!-- 7-Pose Cozy Memory Room Rig -->
+        <div id="ch7-sth" class="ch7-sth" data-pose="wave" role="button" aria-label="Tap STH">
+          <div class="ch7-rug-shadow"></div>
+          <img id="ch7-wave-img" class="ch7-sth-img pose-wave" src="assets/sth-mem-wave.png?v=24" alt="STH waving warmly by the fire" />
+          <img id="ch7-album-img" class="ch7-sth-img pose-album" src="assets/sth-mem-album.png?v=24" alt="STH holding open a glowing Christmas photo album" />
+          <img id="ch7-letter-img" class="ch7-sth-img pose-letter" src="assets/sth-mem-letter.png?v=24" alt="STH hugging a wax-sealed Christmas letter" />
+          <img id="ch7-globe-img" class="ch7-sth-img pose-globe" src="assets/sth-mem-globe.png?v=24" alt="STH holding a glowing Christmas snow globe" />
+          <img id="ch7-heart-img" class="ch7-sth-img pose-heart" src="assets/sth-mem-heart.png?v=24" alt="STH making a cute heart shape with her hands" />
+          <img id="ch7-star-img" class="ch7-sth-img pose-star" src="assets/sth-mem-star.png?v=24" alt="STH holding a glowing golden wish star" />
+          <img id="ch7-hug-img" class="ch7-sth-img pose-hug" src="assets/sth-mem-hug.png?v=24" alt="STH opening both arms wide for a warm Christmas hug" />
+          <div class="ch7-fallback"><i data-icon="monkeyBadge"></i></div>
+        </div>
+      </div>
+
+      <div class="ch7-bottom">
+        <div id="ch7-speech" class="ch7-speech-bar">
+          Cozy fireside memories — open frames, read the letter, or make a wish.
+        </div>
+
+        <div class="ch7-explore-dock">
+          <div class="mem-tabs">
+            <button class="mem-tab active" data-mem-tab="frames"><i data-icon="book"></i><span>Memories</span></button>
+            <button class="mem-tab" data-mem-tab="moments"><i data-icon="heart"></i><span>Moments</span></button>
+            <button class="mem-tab" data-mem-tab="custom"><i data-icon="sparkles"></i><span>Customize</span></button>
+          </div>
+
+          <!-- Tab 1: 5 Chapter Memory Polaroids -->
+          <div id="mem-tab-frames" class="mem-tab-panel active">
+            <div class="mem-frames-grid">
+              <button class="mem-card-btn" data-mem-idx="0"><i data-icon="gift"></i><span>Start</span></button>
+              <button class="mem-card-btn" data-mem-idx="1"><i data-icon="tree"></i><span>Chaos</span></button>
+              <button class="mem-card-btn" data-mem-idx="2"><i data-icon="moon"></i><span>Sleep</span></button>
+              <button class="mem-card-btn" data-mem-idx="3"><i data-icon="snowflake"></i><span>Alps</span></button>
+              <button class="mem-card-btn" data-mem-idx="4"><i data-icon="bag"></i><span>Mall</span></button>
+            </div>
+          </div>
+
+          <!-- Tab 2: Letter, Wish Star, Snow Globe & Hug -->
+          <div id="mem-tab-moments" class="mem-tab-panel">
+            <div class="mem-moments-grid">
+              <button id="ch7-act-letter" class="mem-act-btn"><i data-icon="mail"></i><span>Letter</span></button>
+              <button id="ch7-act-wish" class="mem-act-btn"><i data-icon="star"></i><span>Wish</span></button>
+              <button id="ch7-act-globe" class="mem-act-btn"><i data-icon="globe"></i><span>Globe</span></button>
+              <button id="ch7-act-hug" class="mem-act-btn"><i data-icon="heart"></i><span>Hug</span></button>
+            </div>
+          </div>
+
+          <!-- Tab 3: Card Frame Style, Room FX & Camera Mode -->
+          <div id="mem-tab-custom" class="mem-tab-panel">
+            <div class="mem-custom-stack">
+              <div class="mem-custom-row">
+                <span class="mem-custom-label">Card</span>
+                <button class="mem-pill active" data-frame-style="gold">Gold</button>
+                <button class="mem-pill" data-frame-style="cream">Cream</button>
+                <button class="mem-pill" data-frame-style="midnight">Night</button>
+              </div>
+              <div class="mem-custom-row">
+                <span class="mem-custom-label">Room</span>
+                <button id="ch7-fx-fire" class="mem-pill active"><i data-icon="flame"></i>Embers</button>
+                <button id="ch7-fx-snow" class="mem-pill"><i data-icon="snowflake"></i>Swirl</button>
+                <button id="ch7-open-cam" class="mem-pill"><i data-icon="camera"></i>Camera</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ch7-action-row">
+            <button id="ch7-story-btn" class="mem-story-btn"><i data-icon="sparkles"></i><span>PLAY MEMORY REEL</span></button>
+            <button id="to-ch8-btn" class="ch7-next-btn"><span>Ch 8</span><i data-icon="arrowRight"></i></button>
+          </div>
+        </div>
+
+        <!-- Pro Camera Mode Panel -->
+        <div class="ch7-cam-panel">
+          <div class="cam-pose-label">PICK ANY COZY POSE & TAP SHUTTER</div>
+          <div class="mem-cam-strip">
+            <button class="mem-cam-pill active" data-mem-pose="wave">Wave</button>
+            <button class="mem-cam-pill" data-mem-pose="album">Album</button>
+            <button class="mem-cam-pill" data-mem-pose="letter">Letter</button>
+            <button class="mem-cam-pill" data-mem-pose="globe">Globe</button>
+            <button class="mem-cam-pill" data-mem-pose="heart">Heart</button>
+            <button class="mem-cam-pill" data-mem-pose="star">Wish</button>
+            <button class="mem-cam-pill" data-mem-pose="hug">Hug</button>
+          </div>
+          <div class="cam-shutter-row">
+            <button id="ch7-cam-exit-btn" class="cam-side-btn"><i data-icon="close"></i><span>Exit</span></button>
+            <button id="ch7-shutter-btn" class="cam-shutter-btn" aria-label="Capture keepsake card"><span class="cam-shutter-inner"><i data-icon="camera"></i></span></button>
+            <button id="ch7-cam-rand-btn" class="cam-side-btn"><i data-icon="dice"></i><span>Random</span></button>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- CHAPTER 8 — GRAND FINALE PLACEHOLDER -->
     <section id="ch-8" class="scene placeholder-scene" data-chapter="CH 8 · FINALE">
       <div class="placeholder-card">
         <span class="chapter-tag">CHAPTER 8</span>
@@ -931,7 +781,7 @@
 
   </main>
 
-  <!-- Polaroid Photo Preview Modal (Chapter 2) -->
+  <!-- Chapter 2 Polaroid Modal -->
   <div id="polaroid-modal" class="polaroid-modal" role="dialog" aria-modal="true" aria-label="STH Makeover Snapshot">
     <div class="polaroid-frame">
       <img id="polaroid-img" alt="Custom 3D STH makeover snapshot" />
@@ -940,7 +790,7 @@
     </div>
   </div>
 
-  <!-- Dynamic Swiss Postcard Souvenir Modal (Chapter 5) -->
+  <!-- Chapter 5 Swiss Postcard Modal -->
   <div id="postcard-modal" class="postcard-modal" role="dialog" aria-modal="true" aria-label="Greetings from Switzerland Postcard">
     <div class="postcard-card">
       <div id="postcard-frame" class="postcard-photo-frame" data-time="day">
@@ -957,7 +807,7 @@
     </div>
   </div>
 
-  <!-- Holiday Magazine Photo Modal (Chapter 6) -->
+  <!-- Chapter 6 Magazine & Receipt Modals -->
   <div id="mall-photo-modal" class="mall-photo-modal" role="dialog" aria-modal="true" aria-label="STH Holiday Magazine Cover">
     <div class="mag-card">
       <div class="mag-frame">
@@ -975,7 +825,6 @@
     </div>
   </div>
 
-  <!-- Luxury Mall Paper Receipt Modal (Chapter 6) -->
   <div id="receipt-modal" class="receipt-modal" role="dialog" aria-modal="true" aria-label="STH Shopping Receipt">
     <div class="receipt-paper">
       <div class="receipt-brand">GRAND CHRISTMAS MALL</div>
@@ -983,22 +832,89 @@
       <div class="receipt-divider"></div>
       <ul id="receipt-list" class="receipt-list"></ul>
       <div class="receipt-divider"></div>
-      <div class="receipt-summary-row">
-        <span>TOTAL SPENT</span>
-        <span id="receipt-spent">$0.00</span>
-      </div>
-      <div class="receipt-summary-row highlight">
-        <span>BALANCE LEFT</span>
-        <span id="receipt-left">$1,000.00</span>
-      </div>
-      <div class="receipt-summary-row">
-        <span>REGRETS</span>
-        <span>0</span>
-      </div>
+      <div class="receipt-summary-row"><span>TOTAL SPENT</span><span id="receipt-spent">$0.00</span></div>
+      <div class="receipt-summary-row highlight"><span>BALANCE LEFT</span><span id="receipt-left">$1,000.00</span></div>
+      <div class="receipt-summary-row"><span>REGRETS</span><span>0</span></div>
       <p class="receipt-footer-note">Financially irresponsible, emotionally satisfied.</p>
       <div class="receipt-actions">
         <button id="receipt-reset-btn" class="receipt-reset-btn">Refill $1,000</button>
         <button id="receipt-close-btn" class="receipt-close-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter 7 Modals: Memory Frame, Wax Letter, Wish Star & Keepsake Card -->
+  <div id="mem-frame-modal" class="mem-modal" role="dialog" aria-modal="true" aria-label="Christmas Memory Frame">
+    <div class="mem-frame-card">
+      <div class="mem-frame-photo-wrap">
+        <img id="mem-frame-img" src="assets/forest.jpg?v=9" alt="Christmas adventure memory" />
+        <span id="mem-frame-tag" class="mem-frame-tag">MEMORY #1</span>
+      </div>
+      <h3 id="mem-frame-title" class="mem-frame-title">The Sneaky Gift Thief</h3>
+      <p id="mem-frame-desc" class="mem-frame-desc"></p>
+      <div class="mem-frame-nav">
+        <button id="mem-frame-prev" class="mem-dark-btn" aria-label="Previous memory"><i data-icon="arrowLeft"></i></button>
+        <button id="mem-frame-close" class="mem-gold-btn">Close Frame</button>
+        <button id="mem-frame-next" class="mem-dark-btn" aria-label="Next memory"><i data-icon="arrowRight"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mem-letter-modal" class="mem-modal" role="dialog" aria-modal="true" aria-label="Personal Christmas Letter">
+    <div class="letter-shell">
+      <div id="letter-seal-wrap" class="letter-seal-wrap">
+        <h3 class="letter-heading">A Christmas Letter For You</h3>
+        <p style="font-size:12.5px;color:#5a4636;">Tap the red wax heart seal to open</p>
+        <button id="letter-open-seal-btn" class="wax-seal-btn" aria-label="Break wax seal">
+          <i data-icon="heart"></i>
+        </button>
+      </div>
+
+      <div id="letter-paper-wrap" class="letter-paper-wrap hidden">
+        <h3 id="letter-title-display" class="letter-heading">Dear STH,</h3>
+        <div id="letter-body-display" class="letter-body"></div>
+        <div id="letter-sign-display" class="letter-sign"></div>
+
+        <div id="letter-editor" class="letter-editor hidden">
+          <input id="letter-title-input" class="letter-input" type="text" placeholder="Greeting (e.g. Dear STH,)" />
+          <textarea id="letter-body-input" class="letter-textarea" placeholder="Write your personal Christmas note..."></textarea>
+          <input id="letter-sign-input" class="letter-input" type="text" placeholder="Signature..." />
+          <button id="letter-save-btn" class="mem-gold-btn">Save Personal Note</button>
+        </div>
+
+        <div class="mem-btn-row">
+          <button id="letter-edit-toggle" class="mem-gold-btn">Edit Note</button>
+          <button id="letter-close-btn" class="mem-dark-btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mem-wish-modal" class="mem-modal" role="dialog" aria-modal="true" aria-label="Make a Christmas Wish">
+    <div class="wish-card">
+      <h3 class="wish-title">Launch a Wish Star</h3>
+      <p class="wish-sub">Type a Christmas wish and watch it float softly in the room.</p>
+      <input id="wish-input" class="wish-input" type="text" maxlength="60" placeholder="e.g. Visit Switzerland soon..." />
+      <div id="wish-list-pills" class="wish-list-pills"></div>
+      <div class="mem-btn-row">
+        <button id="wish-launch-btn" class="mem-gold-btn">Launch Star</button>
+        <button id="wish-close-btn" class="mem-dark-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mem-photo-modal" class="mem-modal" role="dialog" aria-modal="true" aria-label="Christmas Keepsake Card">
+    <div id="mem-card-preview" class="keepsake-card" data-frame="gold">
+      <div class="keepsake-frame">
+        <img id="mem-photo-bg" class="keepsake-bg" src="assets/memory-fire.jpg?v=24" alt="Memory room backdrop" />
+        <span id="mem-photo-badge" class="keepsake-badge">MERRY CHRISTMAS • FIRESIDE</span>
+        <img id="mem-photo-sth" class="keepsake-sth" src="assets/sth-mem-wave.png?v=24" alt="STH Christmas Keepsake" />
+      </div>
+      <div id="mem-photo-caption" class="keepsake-caption">Welcome to Our Memory Room</div>
+      <p id="mem-photo-sub" class="keepsake-sub">Warm Fireside Memory Room</p>
+      <div class="mem-btn-row">
+        <button id="mem-photo-save" class="mem-gold-btn">Save Card</button>
+        <button id="mem-photo-close" class="mem-dark-btn">Snap More</button>
       </div>
     </div>
   </div>
@@ -1008,9 +924,7 @@
     <div class="parkour-card pixel-cabinet">
       <div class="parkour-top">
         <h3 class="pixel-title">STH PIXEL PARKOUR</h3>
-        <button id="parkour-close-btn" class="parkour-close" aria-label="Close">
-          <i data-icon="close"></i>
-        </button>
+        <button id="parkour-close-btn" class="parkour-close" aria-label="Close"><i data-icon="close"></i></button>
       </div>
       <div class="parkour-stats pixel-hud">
         <span>SCR <strong id="parkour-score">0</strong></span>
@@ -1034,9 +948,9 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
   <!-- Scripts in Exact Load Order (icons.js FIRST!) -->
-  <script src="js/icons.js?v=23"></script>
-  <script src="js/audio.js?v=22"></script>
-  <script src="js/app.js?v=23"></script>
+  <script src="js/icons.js?v=24"></script>
+  <script src="js/audio.js?v=24"></script>
+  <script src="js/app.js?v=24"></script>
   <script src="js/intro.js?v=17"></script>
   <script src="js/chapter1.js?v=17"></script>
   <script src="js/parkour.js?v=16"></script>
@@ -1045,5 +959,6 @@
   <script src="js/chapter4.js?v=19"></script>
   <script src="js/chapter5.js?v=21"></script>
   <script src="js/chapter6.js?v=23"></script>
+  <script src="js/chapter7.js?v=24"></script>
 </body>
 </html>
