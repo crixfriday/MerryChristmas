@@ -1,7 +1,6 @@
 /* ==========================================
-   CHAPTER 7 — THE CHRISTMAS MEMORY ROOM (v24)
-   3 Room Moods + 7 Poses + 5 Memory Frames + Wax-Sealed Editable Letter
-   + Floating Wish Stars + Music Box Lullaby + Pro Keepsake Camera
+   CHAPTER 7 — THE CHRISTMAS MEMORY ROOM (v25)
+   Personal Notes + Slower Reading Pace + Soft Emotional Christmas Song
    ========================================== */
 (function () {
   const sceneEl = document.getElementById('ch-7');
@@ -39,7 +38,6 @@
   const storyBtn = document.getElementById('ch7-story-btn');
   const nextCh8Btn = document.getElementById('to-ch8-btn');
 
-  // Action & Customize Buttons
   const actLetterBtn = document.getElementById('ch7-act-letter');
   const actWishBtn = document.getElementById('ch7-act-wish');
   const actGlobeBtn = document.getElementById('ch7-act-globe');
@@ -48,14 +46,12 @@
   const fxSnowBtn = document.getElementById('ch7-fx-snow');
   const openCamBtn = document.getElementById('ch7-open-cam');
 
-  // Camera Mode UI
   const vfMetaEl = document.getElementById('ch7-vf-meta');
   const camPosePills = document.querySelectorAll('.mem-cam-pill');
   const shutterBtn = document.getElementById('ch7-shutter-btn');
   const camExitBtn = document.getElementById('ch7-cam-exit-btn');
   const camRandBtn = document.getElementById('ch7-cam-rand-btn');
 
-  // Modals
   const frameModal = document.getElementById('mem-frame-modal');
   const frameImg = document.getElementById('mem-frame-img');
   const frameTag = document.getElementById('mem-frame-tag');
@@ -103,13 +99,13 @@
   };
 
   const POSE_META = {
-    wave: { label: 'WAVE', caption: 'Welcome to Our Memory Room' },
+    wave: { label: 'WAVE', caption: 'Hello from Your Jungle CEO' },
     album: { label: 'ALBUM', caption: 'Every Laugh Saved Forever' },
     letter: { label: 'LETTER', caption: 'A Special Christmas Note' },
     globe: { label: 'GLOBE', caption: 'Little World of Winter Magic' },
     heart: { label: 'HEART', caption: 'Thank You For Being You' },
     star: { label: 'WISH', caption: 'Make a Christmas Wish' },
-    hug: { label: 'HUG', caption: 'Big Warm Christmas Hug!' }
+    hug: { label: 'HUG', caption: 'Merry Christmas, STH!' }
   };
 
   const MEMORIES = [
@@ -147,8 +143,8 @@
 
   const DEFAULT_LETTER = {
     title: 'Dear STH,',
-    body: 'We teased you about tripping over trees, taking 3-hour showers, smashing alarm clocks, and emptying your wallet in 5 minutes...\n\nBut honestly, all those little quirks are what make you completely one of a kind. Thank you for bringing so much laughter, warmth, and chaos into this year.\n\nMay your Christmas be cozy, your sleep be 999% peaceful, and your Switzerland dream come true soon.',
-    sign: 'Merry Christmas — Always cheering for you'
+    body: 'Wishing you all the best, and I hope you get better at trying not to fall. LOL.',
+    sign: 'Merry Christmas — Your Jungle CEO'
   };
 
   function bindImage(imgEl, onReady) {
@@ -181,8 +177,6 @@
   let cameraMode = false;
   let storyPlaying = false;
   let musicPlaying = false;
-  let musicInterval = null;
-  let musicStep = 0;
   let currentMemoryIdx = 0;
   let letterOpened = false;
   let lastShot = { pose: 'wave', mood: 'fire', frame: 'gold', caption: '', sub: '' };
@@ -193,7 +187,7 @@
   try {
     const rawWishes = localStorage.getItem('sth_ch7_wishes');
     if (rawWishes) savedWishes = JSON.parse(rawWishes);
-    const rawLetter = localStorage.getItem('sth_ch7_letter');
+    const rawLetter = localStorage.getItem('sth_ch7_letter_v2');
     if (rawLetter) savedLetter = { ...DEFAULT_LETTER, ...JSON.parse(rawLetter) };
   } catch (e) {}
 
@@ -274,39 +268,31 @@
   }
 
   // ==========================================
-  // SOFT CHRISTMAS MUSIC BOX LULLABY
+  // SOFT EMOTIONAL CHRISTMAS SONG CONTROL
   // ==========================================
+  function startMusicBox(silentLabel = false) {
+    if (musicPlaying) return;
+    window.STH.audio.unlock();
+    window.STH.app.updateAudioIcon();
+    musicPlaying = true;
+    if (musicBtn) musicBtn.classList.add('playing');
+    window.STH.audio.startChristmasSong();
+    if (!silentLabel) setSpeech('Playing soft Christmas lullaby...');
+  }
+
   function stopMusicBox() {
     musicPlaying = false;
-    if (musicInterval) {
-      clearInterval(musicInterval);
-      musicInterval = null;
-    }
+    window.STH.audio.stopChristmasSong();
     if (musicBtn) musicBtn.classList.remove('playing');
   }
 
   function toggleMusicBox() {
-    window.STH.audio.unlock();
-    window.STH.app.updateAudioIcon();
-
     if (musicPlaying) {
       stopMusicBox();
-      setSpeech('Music box paused.');
-      return;
+      setSpeech('Music paused.');
+    } else {
+      startMusicBox(false);
     }
-
-    musicPlaying = true;
-    musicStep = 0;
-    musicBtn.classList.add('playing');
-    setSpeech('Playing cozy Christmas music box lullaby...');
-
-    const playNext = () => {
-      if (!isActive || !musicPlaying) return;
-      window.STH.audio.play('musicBoxNote');
-      musicStep += 1;
-    };
-    playNext();
-    musicInterval = setInterval(playNext, 1050);
   }
 
   // ==========================================
@@ -394,7 +380,6 @@
 
     elapsed += dt;
 
-    // 1. Warm Fireplace Embers / Magic Motes
     if (extraFireEmbers) {
       for (const e of embers) {
         e.phase += dt * 3;
@@ -417,7 +402,6 @@
       }
     }
 
-    // 2. User's Floating Wish Stars!
     for (const w of wishOrbs) {
       w.phase += dt * 1.9;
       const wx = w.x + Math.sin(w.phase) * 14;
@@ -439,7 +423,6 @@
       ctx.fill();
     }
 
-    // 3. Snow Globe Swirl Particles
     if (globeSnowActive && Math.random() < 0.25) spawnGlobeSwirl(1);
     for (let i = snowSwirl.length - 1; i >= 0; i--) {
       const s = snowSwirl[i];
@@ -457,7 +440,6 @@
       ctx.restore();
     }
 
-    // 4. Floating Warm Hearts
     for (let i = heartPuffs.length - 1; i >= 0; i--) {
       const h = heartPuffs[i];
       h.life -= dt;
@@ -552,7 +534,7 @@
     spawnWarmHearts(14);
     letterSealWrap.classList.add('hidden');
     letterPaperWrap.classList.remove('hidden');
-    setSpeech('You opened the Christmas letter! You can even customize the message.');
+    setSpeech('You opened the Christmas letter!');
   });
 
   letterEditToggle.addEventListener('click', () => {
@@ -565,7 +547,7 @@
       body: letterBodyInput.value.trim() || DEFAULT_LETTER.body,
       sign: letterSignInput.value.trim() || DEFAULT_LETTER.sign
     };
-    try { localStorage.setItem('sth_ch7_letter', JSON.stringify(savedLetter)); } catch (e) {}
+    try { localStorage.setItem('sth_ch7_letter_v2', JSON.stringify(savedLetter)); } catch (e) {}
     renderLetterDisplay();
     letterEditor.classList.add('hidden');
     window.STH.audio.play('wishChime');
@@ -736,7 +718,7 @@
   photoModal.addEventListener('click', (e) => { if (e.target === photoModal) photoModal.classList.remove('open'); });
 
   // ==========================================
-  // AUTO-PLAY HEARTWARMING MEMORY REEL
+  // SLOW PERSONAL MEMORY REEL (AUTO-PLAYS SOFT SONG!)
   // ==========================================
   function stopStory() {
     clearTimers();
@@ -750,7 +732,7 @@
     window.STH.app.updateAudioIcon();
     if (storyPlaying) {
       stopStory();
-      setSpeech('Free explore mode — open memories, letters, or make a wish!');
+      setSpeech('Memory reel paused — tap any moment or replay anytime.');
       return;
     }
 
@@ -759,17 +741,38 @@
     storyPlaying = true;
     sceneEl.classList.add('story-zoom');
     setStoryBtn('pause', 'STOP REEL');
+    startMusicBox(true);
 
     const beats = [
-      { mood: 'fire', pose: 'wave', fx: null, msg: 'Welcome to the Christmas Memory Room. Take a breath by the fire.' },
-      { mood: 'fire', pose: 'album', fx: 'page', msg: 'Every trip, every bonk, every 3-hour shower... all saved right here.' },
-      { mood: 'magic', pose: 'globe', fx: 'snow', msg: 'Floating candles & winter magic just for you.' },
-      { mood: 'magic', pose: 'star', fx: 'wish', msg: 'Make a wish — may your Switzerland dream come true soon.' },
-      { mood: 'moon', pose: 'letter', fx: 'hearts', msg: 'A personal Christmas note sealed with a heart...' },
-      { mood: 'fire', pose: 'hug', fx: 'hearts', msg: 'Thank you for being you, STH. Ready for the Grand Finale in Ch 8?' }
+      {
+        mood: 'fire', pose: 'wave', fx: null, duration: 4600,
+        msg: 'Hello, Monkey! This is your Jungle CEO.'
+      },
+      {
+        mood: 'fire', pose: 'album', fx: 'page', duration: 6600,
+        msg: 'Thanks for always making me smile and laugh whenever we watch horror movies together, especially with all your screaming. 🤣'
+      },
+      {
+        mood: 'magic', pose: 'globe', fx: 'snow', duration: 5800,
+        msg: 'Good job waking up early in the morning and spending less time in the shower these days!'
+      },
+      {
+        mood: 'magic', pose: 'star', fx: 'wish', duration: 7200,
+        msg: 'I genuinely hope you get everything you wish for in the coming year. I know how kind you are and how hard you’ve been trying. You deserve it.'
+      },
+      {
+        mood: 'moon', pose: 'letter', fx: 'hearts', duration: 6800,
+        msg: 'Thank you for being there for me when I was at my lowest. It really helped me a lot, and I’ll never forget that.'
+      },
+      {
+        mood: 'fire', pose: 'hug', fx: 'hearts', duration: 7000,
+        msg: 'Let’s watch some movies and play some games together again when you have some free time, alright? Merry Christmas, STH!'
+      }
     ];
 
-    beats.forEach((b, i) => {
+    let elapsedDelay = 0;
+    beats.forEach((b) => {
+      const startAt = elapsedDelay;
       later(() => {
         setMood(b.mood, false);
         setPose(b.pose);
@@ -777,15 +780,16 @@
         if (b.fx === 'page') window.STH.audio.play('pageFlip');
         else if (b.fx === 'snow') { spawnGlobeSwirl(28); window.STH.audio.play('snowGlobe'); }
         else if (b.fx === 'wish') window.STH.audio.play('wishChime');
-        else if (b.fx === 'hearts') { spawnWarmHearts(16); window.STH.audio.play('chime'); }
-      }, i * 2400);
+        else if (b.fx === 'hearts') { spawnWarmHearts(16); }
+      }, startAt);
+      elapsedDelay += b.duration;
     });
 
     later(() => {
       sceneEl.classList.remove('story-zoom');
       storyPlaying = false;
       setStoryBtn('refresh', 'REPLAY MEMORY REEL');
-    }, beats.length * 2400);
+    }, elapsedDelay);
   }
 
   // ==========================================
@@ -919,7 +923,7 @@
     setCameraMode(false);
     setMood('fire', false);
     setPose('wave');
-    setSpeech('Cozy fireside memories — open frames, read the letter, or make a wish.');
+    setSpeech('Cozy fireside memories — tap PLAY MEMORY REEL to read a note from your Jungle CEO.');
     requestAnimationFrame(() => {
       resizeCanvas();
       lastTs = 0;
