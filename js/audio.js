@@ -7,8 +7,6 @@ window.STH.audio = (function () {
   let songTimer = null;
   let songStep = 0;
 
-  // Soft Emotional Christmas Song ("Silent Night" in warm F Major)
-  // [melodyHz, beats, chordArrayOrNull]
   const CHRISTMAS_SONG = [
     [523.25, 1.5, [174.61, 220.0, 261.63]], [587.33, 0.5, null], [523.25, 1.0, null],
     [440.00, 3.0, [174.61, 261.63, 349.23]],
@@ -50,7 +48,6 @@ window.STH.audio = (function () {
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // Warm main celesta tone
     const osc = ctx.createOscillator();
     const overtone = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
@@ -95,7 +92,7 @@ window.STH.audio = (function () {
     freqs.forEach((f, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      const delay = idx * 0.045; // gentle harp-like strum
+      const delay = idx * 0.045;
 
       osc.type = 'sine';
       osc.frequency.setValueAtTime(f, now + delay);
@@ -114,7 +111,7 @@ window.STH.audio = (function () {
   function stepChristmasSong() {
     if (!songRunning || !enabled) return;
     const [freq, beats, chord] = CHRISTMAS_SONG[songStep % CHRISTMAS_SONG.length];
-    const beatMs = 460; // slow, emotional lullaby pace
+    const beatMs = 460;
     const durSec = (beats * beatMs) / 1000;
 
     if (chord) playWarmPad(chord, durSec);
@@ -422,6 +419,29 @@ window.STH.audio = (function () {
         noiseBurst(0.32, 3200, 0.08, 0);
         tone(1175, 1568, 0.18, 'sine', 0.07, 0.03);
         tone(1568, 2093, 0.24, 'sine', 0.07, 0.14);
+        break;
+      // Chapter 8 Grand Finale Fireworks SFX
+      case 'countTick':
+        tone(523.25, 523.25, 0.14, 'triangle', 0.14, 0);
+        tone(1046.5, 1046.5, 0.24, 'sine', 0.09, 0.03);
+        break;
+      case 'fwLaunch':
+        tone(280, 1280, 0.32, 'sine', 0.055, 0);
+        noiseBurst(0.28, 2400, 0.05, 0);
+        break;
+      case 'fwBoom':
+        tone(130, 36, 0.38, 'sine', 0.2, 0);
+        noiseBurst(0.45, 520, 0.22, 0);
+        noiseBurst(0.32, 2600, 0.09, 0.08);
+        break;
+      case 'finaleFanfare':
+        tone(120, 34, 0.5, 'sine', 0.22, 0);
+        noiseBurst(0.55, 560, 0.24, 0);
+        tone(523.25, 523.25, 0.16, 'triangle', 0.12, 0.06);
+        tone(659.25, 659.25, 0.16, 'triangle', 0.12, 0.18);
+        tone(783.99, 783.99, 0.2, 'triangle', 0.13, 0.3);
+        tone(1046.5, 1046.5, 0.55, 'sine', 0.15, 0.44);
+        tone(1318.5, 1318.5, 0.55, 'sine', 0.1, 0.44);
         break;
     }
   }
