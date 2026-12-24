@@ -193,11 +193,42 @@ window.STH.audio = (function () {
         tone(740, 1120, 0.18, 'sine', 0.09, 0.08);
         break;
       case 'slip':
-        // Classic cartoon slide-whistle up -> giant water splash -> wet thud!
         tone(340, 1450, 0.28, 'sine', 0.14, 0);
         tone(1200, 260, 0.22, 'sine', 0.12, 0.28);
         noiseBurst(0.55, 950, 0.22, 0.42);
         tone(180, 52, 0.24, 'sawtooth', 0.16, 0.44);
+        break;
+      // Chapter 4 Sleeping Kingdom SFX
+      case 'alarmRing':
+        for (let i = 0; i < 8; i++) {
+          tone(i % 2 === 0 ? 1180 : 1480, i % 2 === 0 ? 1240 : 1540, 0.06, 'square', 0.075, i * 0.065);
+        }
+        break;
+      case 'yeet':
+        tone(240, 980, 0.24, 'triangle', 0.14, 0);
+        noiseBurst(0.22, 1200, 0.1, 0.04);
+        break;
+      case 'crash':
+        noiseBurst(0.32, 850, 0.22, 0);
+        tone(240, 55, 0.22, 'sawtooth', 0.15, 0);
+        tone(920, 420, 0.14, 'square', 0.06, 0.05);
+        break;
+      case 'snore':
+        tone(115, 145, 0.36, 'sine', 0.055, 0);
+        tone(142, 96, 0.44, 'sine', 0.045, 0.38);
+        break;
+      case 'lightSwitch':
+        tone(1500, 700, 0.035, 'square', 0.08, 0);
+        tone(900, 1800, 0.04, 'square', 0.06, 0.04);
+        break;
+      case 'pillowPoof':
+        noiseBurst(0.28, 620, 0.14, 0);
+        tone(180, 110, 0.12, 'sine', 0.1, 0);
+        break;
+      case 'burrito':
+        noiseBurst(0.36, 900, 0.12, 0);
+        tone(320, 520, 0.18, 'triangle', 0.1, 0.05);
+        tone(520, 420, 0.2, 'triangle', 0.09, 0.22);
         break;
     }
   }
