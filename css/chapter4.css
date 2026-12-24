@@ -1,5 +1,5 @@
 /* ==========================================
-   CHAPTER 4 — THE SLEEPING KINGDOM
+   CHAPTER 4 — THE SLEEPING KINGDOM (5-POSE PRO ANIMATION)
    ========================================== */
 .sleep-scene {
   background: linear-gradient(180deg, #07101f 0%, #121d33 55%, #0c1220 100%);
@@ -18,29 +18,85 @@
   object-position: center 58%;
   z-index: 1;
   opacity: 0;
-  transition: opacity 0.45s ease, filter 0.35s ease;
+  transition: opacity 0.45s ease, filter 0.28s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
 .bedroom-bg-img.loaded { opacity: 1; }
 
-/* Lights-On Mode (Harsh Bright Morning Glow!) */
+/* Dramatic Camera Zoom-In During Alarm Throw! */
+.sleep-scene.action-zoom .bedroom-bg-img {
+  transform: scale(1.07);
+}
+
+.sleep-scene.action-zoom .ch4-stage {
+  transform: scale(1.05);
+}
+
+/* Lights-On Mode (Harsh Blinding Morning Glow + Sweeping Sunbeams!) */
 .sleep-scene.lights-on .bedroom-bg-img {
-  filter: brightness(1.38) contrast(1.06) saturate(1.1);
+  filter: brightness(1.48) contrast(1.08) saturate(1.12);
 }
 
 .ch4-light-overlay {
   position: absolute;
   inset: 0;
   z-index: 3;
-  background: radial-gradient(circle at 50% 28%, rgba(255, 248, 224, 0.48) 0%, rgba(255, 238, 194, 0.22) 60%, rgba(255, 255, 255, 0.12) 100%);
+  background: radial-gradient(circle at 50% 22%, rgba(255, 252, 232, 0.62) 0%, rgba(255, 238, 194, 0.28) 55%, rgba(255, 255, 255, 0.14) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.sleep-scene.lights-on .ch4-light-overlay {
+  opacity: 1;
+}
+
+.ch4-sunbeams {
+  position: absolute;
+  top: -15%;
+  left: -15%;
+  width: 130%;
+  height: 85%;
+  z-index: 4;
+  background: repeating-linear-gradient(
+    112deg,
+    rgba(255, 250, 224, 0) 0px,
+    rgba(255, 250, 224, 0.22) 28px,
+    rgba(255, 250, 224, 0) 64px
+  );
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.28s ease;
 }
 
-.sleep-scene.lights-on .ch4-light-overlay {
+.sleep-scene.lights-on .ch4-sunbeams {
   opacity: 1;
+  animation: sunbeamShimmer 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes sunbeamShimmer {
+  from { transform: translateX(-10px) scale(1); opacity: 0.72; }
+  to { transform: translateX(12px) scale(1.04); opacity: 1; }
+}
+
+/* Brief White Blinding Flash When Clicking Lights */
+.ch4-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  background: #fffdf2;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ch4-flash.boom {
+  animation: blindFlashPop 0.36s ease-out;
+}
+
+@keyframes blindFlashPop {
+  0% { opacity: 0.88; }
+  100% { opacity: 0; }
 }
 
 .ch4-scrim {
@@ -57,7 +113,7 @@
   pointer-events: none;
 }
 
-/* 60FPS Zzzs, Feathers & Flying Alarm Clock Canvas */
+/* 60FPS Zzzs, Sonic Waves, Speed Lines, Debris & Flying Alarm Canvas */
 #ch4-fx-canvas {
   position: absolute;
   inset: 0;
@@ -96,7 +152,7 @@
   gap: 5px;
   padding: 9px 16px 10px;
   border-radius: 16px;
-  background: rgba(9, 17, 32, 0.78);
+  background: rgba(9, 17, 32, 0.8);
   border: 1px solid rgba(244, 201, 122, 0.42);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(10px);
@@ -165,7 +221,7 @@
 }
 
 /* ==========================================
-   CENTER BEDROOM STAGE & 3-POSE SLEEP RIG
+   CENTER BEDROOM STAGE & 5-POSE SLEEP RIG
    ========================================== */
 .ch4-stage {
   position: relative;
@@ -175,9 +231,9 @@
   flex: 1;
   min-height: 230px;
   margin: 4px auto;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Hidden Banana #5 */
 .ch4-banana {
   position: absolute;
   right: 12px;
@@ -195,10 +251,7 @@
   transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
-.ch4-banana .prop-svg {
-  width: 24px;
-  height: 24px;
-}
+.ch4-banana .prop-svg { width: 24px; height: 24px; }
 
 .ch4-banana.collected {
   opacity: 0;
@@ -215,32 +268,28 @@
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  background: rgba(12, 22, 40, 0.62);
-  border: 1.5px solid rgba(244, 201, 122, 0.48);
+  background: rgba(12, 22, 40, 0.68);
+  border: 1.5px solid rgba(244, 201, 122, 0.5);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-  transition: transform 0.22s ease, opacity 0.2s ease;
+  transition: transform 0.22s ease, opacity 0.16s ease;
 }
 
-.ch4-alarm-prop .prop-svg {
-  width: 42px;
-  height: 42px;
-}
-
+.ch4-alarm-prop .prop-svg { width: 42px; height: 42px; }
 .ch4-alarm-prop:active { transform: scale(0.9); }
 
 .ch4-alarm-prop.ringing {
   border-color: #ff7b6b;
-  box-shadow: 0 0 24px rgba(255, 110, 90, 0.75);
-  animation: alarmShake 0.09s linear infinite;
+  box-shadow: 0 0 26px rgba(255, 110, 90, 0.85);
+  animation: alarmShake 0.08s linear infinite;
 }
 
 .ch4-alarm-prop.thrown {
   opacity: 0;
-  transform: scale(0.3);
+  transform: scale(0.25);
   pointer-events: none;
 }
 
@@ -260,11 +309,10 @@
 }
 
 @keyframes alarmShake {
-  0%, 100% { transform: translate(0, 0) rotate(-10deg) scale(1.1); }
-  50% { transform: translate(3px, -3px) rotate(10deg) scale(1.14); }
+  0%, 100% { transform: translate(0, 0) rotate(-11deg) scale(1.1); }
+  50% { transform: translate(3px, -3px) rotate(11deg) scale(1.15); }
 }
 
-/* Comic WAKE UP Banner */
 .wake-banner {
   position: absolute;
   top: 6%;
@@ -292,7 +340,6 @@
   transform: translateX(-50%) scale(1) rotate(-2deg);
 }
 
-/* Secret Sleeping Mode (Blanket Burrito) Banner */
 .burrito-badge {
   position: absolute;
   top: 4%;
@@ -333,14 +380,17 @@
   color: var(--warm-gold);
 }
 
-/* STH 3-Pose Bedroom Character Rig (Centered Cleanly on the Plush Bed!) */
+/* ==========================================
+   STH 5-POSE BEDROOM CHARACTER RIG
+   sleep | blinded | grumpy | throw | burrito
+   ========================================== */
 .ch4-sth {
   position: absolute;
   left: 50%;
   bottom: 18px;
   transform: translateX(-50%);
-  width: 225px;
-  height: 225px;
+  width: 230px;
+  height: 230px;
   z-index: 19;
   cursor: pointer;
 }
@@ -350,7 +400,7 @@
   bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
-  width: 158px;
+  width: 160px;
   height: 24px;
   border-radius: 50%;
   background: radial-gradient(ellipse, rgba(16, 12, 10, 0.58) 0%, transparent 72%);
@@ -366,7 +416,7 @@
   transform-origin: center bottom;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.52));
   opacity: 0;
-  transition: opacity 0.12s ease;
+  transition: opacity 0.08s ease;
   pointer-events: none;
 }
 
@@ -379,15 +429,16 @@
 }
 
 .ch4-fallback .prop-svg { width: 92px; height: 92px; }
-
 .ch4-sth.sleep-loaded .ch4-fallback { display: none; }
 
-/* Pose Switcher Rules */
+/* 5-Pose Visibility Switcher */
 .ch4-sth[data-pose="sleep"].sleep-loaded .pose-sleep { opacity: 1; }
+.ch4-sth[data-pose="blinded"].blinded-loaded .pose-blinded { opacity: 1; }
 .ch4-sth[data-pose="grumpy"].grumpy-loaded .pose-grumpy { opacity: 1; }
+.ch4-sth[data-pose="throw"].throw-loaded .pose-throw { opacity: 1; }
 .ch4-sth[data-pose="burrito"].burrito-loaded .pose-burrito { opacity: 1; }
 
-/* Living Breathing Snore Loop */
+/* Pose 1: Deep Breathing Sleep */
 .ch4-sth[data-pose="sleep"] .pose-sleep {
   animation: deepSleepBreathe 3.2s ease-in-out infinite;
 }
@@ -397,28 +448,59 @@
   50% { transform: scale(1.035, 0.965) translateY(3px); }
 }
 
-/* Angry Pop-Up & Alarm Yeet */
+/* Heavy Flop Back Into Bed After Throw */
+.ch4-sth.flopping .pose-sleep {
+  animation: bedFlopBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes bedFlopBounce {
+  0% { transform: translateY(-18px) scale(0.92, 1.08); }
+  55% { transform: translateY(6px) scale(1.12, 0.88); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* Pose 2: Vampire Blinded Recoil + Tremble! */
+.ch4-sth[data-pose="blinded"] .pose-blinded {
+  animation:
+    vampireRecoil 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    blindedTremble 0.22s ease-in-out infinite 0.34s;
+  filter: drop-shadow(0 0 22px rgba(255, 244, 196, 0.78)) brightness(1.08);
+}
+
+@keyframes vampireRecoil {
+  0% { transform: translateY(16px) scale(0.92, 1.08) rotate(4deg); }
+  55% { transform: translateY(-14px) scale(1.05, 0.96) rotate(-7deg); }
+  100% { transform: translateY(-2px) scale(1) rotate(-4deg); }
+}
+
+@keyframes blindedTremble {
+  0%, 100% { transform: translate(-2px, -2px) rotate(-4deg); }
+  50% { transform: translate(2px, -3px) rotate(-2deg); }
+}
+
+/* Pose 3: Grumpy Shoot-Up + Wind-Up Pull-Back */
 .ch4-sth[data-pose="grumpy"] .pose-grumpy {
-  animation: grumpyShootUp 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: grumpyWindUp 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
-@keyframes grumpyShootUp {
-  0% { transform: translateY(22px) scale(0.92, 1.08); }
-  55% { transform: translateY(-10px) scale(1.05, 0.97) rotate(-3deg); }
-  100% { transform: translateY(0) scale(1) rotate(0deg); }
+@keyframes grumpyWindUp {
+  0% { transform: translateY(22px) scale(0.92, 1.08) rotate(0deg); }
+  50% { transform: translateY(-10px) scale(1.06, 0.96) rotate(-4deg); }
+  100% { transform: translateX(-14px) translateY(-2px) scale(0.95, 1.06) rotate(-11deg); }
 }
 
-.ch4-sth.yeeting .pose-grumpy {
-  animation: yeetThrowWhip 0.34s ease-out;
+/* Pose 4: Explosive Forward Throw Follow-Through! */
+.ch4-sth[data-pose="throw"] .pose-throw {
+  animation: throwSnapWhip 0.42s cubic-bezier(0.18, 0.9, 0.25, 1.15) forwards;
 }
 
-@keyframes yeetThrowWhip {
-  0% { transform: rotate(-10deg) translateX(-8px); }
-  45% { transform: rotate(14deg) translateX(12px) scale(1.06, 0.95); }
-  100% { transform: rotate(0deg) translateX(0); }
+@keyframes throwSnapWhip {
+  0% { transform: translateX(-18px) rotate(-12deg) scale(0.94, 1.08); }
+  38% { transform: translateX(22px) translateY(-6px) rotate(9deg) scale(1.1, 0.92); }
+  100% { transform: translateX(8px) translateY(0) rotate(3deg) scale(1, 1); }
 }
 
-/* Burrito Cocoon Snug Roll */
+/* Pose 5: Burrito Cocoon Roll */
 .ch4-sth[data-pose="burrito"] .pose-burrito {
   animation: burritoSnug 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), burritoBreathe 2.8s ease-in-out infinite 0.5s;
 }
@@ -434,7 +516,7 @@
   50% { transform: scale(1.025, 0.975); }
 }
 
-/* Quick Nudge / Blanket Tug Wiggle */
+/* Quick Nudge Wiggle */
 .ch4-sth.nudged .ch4-sth-img {
   animation: bedNudge 0.42s ease !important;
 }
@@ -515,7 +597,7 @@
 
 .sleep-btn.active {
   border-color: var(--warm-gold);
-  background: rgba(244, 201, 122, 0.24);
+  background: rgba(244, 201, 122, 0.28);
 }
 
 .sleep-btn:active {
