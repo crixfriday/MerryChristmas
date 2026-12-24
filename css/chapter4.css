@@ -1,0 +1,564 @@
+/* ==========================================
+   CHAPTER 4 — THE SLEEPING KINGDOM
+   ========================================== */
+.sleep-scene {
+  background: linear-gradient(180deg, #07101f 0%, #121d33 55%, #0c1220 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(68px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+}
+
+.bedroom-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 58%;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.45s ease, filter 0.35s ease;
+  pointer-events: none;
+}
+
+.bedroom-bg-img.loaded { opacity: 1; }
+
+/* Lights-On Mode (Harsh Bright Morning Glow!) */
+.sleep-scene.lights-on .bedroom-bg-img {
+  filter: brightness(1.38) contrast(1.06) saturate(1.1);
+}
+
+.ch4-light-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(circle at 50% 28%, rgba(255, 248, 224, 0.48) 0%, rgba(255, 238, 194, 0.22) 60%, rgba(255, 255, 255, 0.12) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.sleep-scene.lights-on .ch4-light-overlay {
+  opacity: 1;
+}
+
+.ch4-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 12, 24, 0.84) 0%,
+    rgba(6, 12, 24, 0.14) 28%,
+    rgba(6, 12, 24, 0.12) 66%,
+    rgba(6, 10, 20, 0.94) 100%
+  );
+  pointer-events: none;
+}
+
+/* 60FPS Zzzs, Feathers & Flying Alarm Clock Canvas */
+#ch4-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 22;
+  pointer-events: none;
+}
+
+/* ==========================================
+   TOP HEADER & SLEEP VITAL MONITOR
+   ========================================== */
+.ch4-header {
+  position: relative;
+  z-index: 18;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.ch4-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 6.2vw, 28px);
+  line-height: 1.1;
+  color: var(--soft-cream);
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+  margin-bottom: 7px;
+}
+
+.sleep-status-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 16px 10px;
+  border-radius: 16px;
+  background: rgba(9, 17, 32, 0.78);
+  border: 1px solid rgba(244, 201, 122, 0.42);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.sleep-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--warm-gold);
+}
+
+.sleep-status-text {
+  font-family: var(--font-playful);
+  font-size: 13px;
+  color: var(--soft-cream);
+}
+
+.sleep-meter-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1px;
+}
+
+.sleep-meter-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--icy-blue);
+  white-space: nowrap;
+}
+
+.sleep-meter-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  padding: 1px;
+}
+
+.sleep-meter-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6bb9e8 0%, #f4c97a 100%);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+}
+
+.sleep-meter-fill.shield {
+  background: linear-gradient(90deg, #72efdd 0%, #6bb9e8 50%, #f4c97a 100%);
+}
+
+.sleep-meter-val {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--warm-gold);
+  min-width: 38px;
+  text-align: right;
+}
+
+/* ==========================================
+   CENTER BEDROOM STAGE & 3-POSE SLEEP RIG
+   ========================================== */
+.ch4-stage {
+  position: relative;
+  z-index: 16;
+  width: 100%;
+  max-width: 420px;
+  flex: 1;
+  min-height: 230px;
+  margin: 4px auto;
+}
+
+/* Hidden Banana #5 */
+.ch4-banana {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(9, 17, 32, 0.7);
+  border: 1px solid rgba(244, 201, 122, 0.45);
+  border-radius: 999px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.ch4-banana .prop-svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ch4-banana.collected {
+  opacity: 0;
+  transform: translateY(-30px) scale(1.6);
+  pointer-events: none;
+}
+
+/* Interactive Twin-Bell Alarm Clock on Bedside Nightstand */
+.ch4-alarm-prop {
+  position: absolute;
+  left: 6px;
+  bottom: 72px;
+  z-index: 21;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(12, 22, 40, 0.62);
+  border: 1.5px solid rgba(244, 201, 122, 0.48);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 0.22s ease, opacity 0.2s ease;
+}
+
+.ch4-alarm-prop .prop-svg {
+  width: 42px;
+  height: 42px;
+}
+
+.ch4-alarm-prop:active { transform: scale(0.9); }
+
+.ch4-alarm-prop.ringing {
+  border-color: #ff7b6b;
+  box-shadow: 0 0 24px rgba(255, 110, 90, 0.75);
+  animation: alarmShake 0.09s linear infinite;
+}
+
+.ch4-alarm-prop.thrown {
+  opacity: 0;
+  transform: scale(0.3);
+  pointer-events: none;
+}
+
+.alarm-count-tag {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #d94545;
+  color: #fff8eb;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+
+@keyframes alarmShake {
+  0%, 100% { transform: translate(0, 0) rotate(-10deg) scale(1.1); }
+  50% { transform: translate(3px, -3px) rotate(10deg) scale(1.14); }
+}
+
+/* Comic WAKE UP Banner */
+.wake-banner {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%) scale(0) rotate(-4deg);
+  z-index: 26;
+  background: linear-gradient(135deg, var(--warm-gold) 0%, #fff4d2 100%);
+  color: #1c1106;
+  font-family: var(--font-playful);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 8px 18px;
+  border-radius: 16px;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+}
+
+.wake-banner.pop {
+  opacity: 1;
+  transform: translateX(-50%) scale(1) rotate(-2deg);
+}
+
+/* Secret Sleeping Mode (Blanket Burrito) Banner */
+.burrito-badge {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%) scale(0.86);
+  z-index: 27;
+  width: 90%;
+  max-width: 320px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(8, 18, 34, 0.9);
+  border: 1.5px solid rgba(107, 185, 232, 0.6);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.burrito-badge.show {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.burrito-badge-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--sky-blue);
+  margin-bottom: 3px;
+}
+
+.burrito-badge-sub {
+  font-family: var(--font-playful);
+  font-size: 15px;
+  color: var(--warm-gold);
+}
+
+/* STH 3-Pose Bedroom Character Rig (Centered Cleanly on the Plush Bed!) */
+.ch4-sth {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: 225px;
+  height: 225px;
+  z-index: 19;
+  cursor: pointer;
+}
+
+.ch4-bed-shadow {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 158px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(16, 12, 10, 0.58) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.ch4-sth-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.52));
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  pointer-events: none;
+}
+
+.ch4-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ch4-fallback .prop-svg { width: 92px; height: 92px; }
+
+.ch4-sth.sleep-loaded .ch4-fallback { display: none; }
+
+/* Pose Switcher Rules */
+.ch4-sth[data-pose="sleep"].sleep-loaded .pose-sleep { opacity: 1; }
+.ch4-sth[data-pose="grumpy"].grumpy-loaded .pose-grumpy { opacity: 1; }
+.ch4-sth[data-pose="burrito"].burrito-loaded .pose-burrito { opacity: 1; }
+
+/* Living Breathing Snore Loop */
+.ch4-sth[data-pose="sleep"] .pose-sleep {
+  animation: deepSleepBreathe 3.2s ease-in-out infinite;
+}
+
+@keyframes deepSleepBreathe {
+  0%, 100% { transform: scale(1, 1) translateY(0); }
+  50% { transform: scale(1.035, 0.965) translateY(3px); }
+}
+
+/* Angry Pop-Up & Alarm Yeet */
+.ch4-sth[data-pose="grumpy"] .pose-grumpy {
+  animation: grumpyShootUp 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes grumpyShootUp {
+  0% { transform: translateY(22px) scale(0.92, 1.08); }
+  55% { transform: translateY(-10px) scale(1.05, 0.97) rotate(-3deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+.ch4-sth.yeeting .pose-grumpy {
+  animation: yeetThrowWhip 0.34s ease-out;
+}
+
+@keyframes yeetThrowWhip {
+  0% { transform: rotate(-10deg) translateX(-8px); }
+  45% { transform: rotate(14deg) translateX(12px) scale(1.06, 0.95); }
+  100% { transform: rotate(0deg) translateX(0); }
+}
+
+/* Burrito Cocoon Snug Roll */
+.ch4-sth[data-pose="burrito"] .pose-burrito {
+  animation: burritoSnug 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), burritoBreathe 2.8s ease-in-out infinite 0.5s;
+}
+
+@keyframes burritoSnug {
+  0% { transform: scale(0.84) rotate(-14deg); }
+  60% { transform: scale(1.07) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes burritoBreathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.025, 0.975); }
+}
+
+/* Quick Nudge / Blanket Tug Wiggle */
+.ch4-sth.nudged .ch4-sth-img {
+  animation: bedNudge 0.42s ease !important;
+}
+
+@keyframes bedNudge {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-10px) rotate(-5deg); }
+  65% { transform: translateX(9px) rotate(4deg); }
+}
+
+/* ==========================================
+   BOTTOM DIALOGUE & WAKE-UP CONTROLS
+   ========================================== */
+.ch4-bottom {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  max-width: 410px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ch4-speech-bar {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 13px;
+  background: rgba(9, 17, 32, 0.84);
+  border: 1px solid rgba(244, 201, 122, 0.35);
+  color: var(--soft-cream);
+  font-family: var(--font-playful);
+  font-size: 12px;
+  text-align: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, background 0.2s ease;
+}
+
+.ch4-speech-bar.pop {
+  transform: scale(1.02);
+  background: rgba(244, 201, 122, 0.22);
+}
+
+.sleep-tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.sleep-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(244, 201, 122, 0.3);
+  background: rgba(9, 17, 32, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--snow-white);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.sleep-btn i[data-icon] .ui-icon {
+  width: 21px;
+  height: 21px;
+  color: var(--warm-gold);
+}
+
+.sleep-btn.active {
+  border-color: var(--warm-gold);
+  background: rgba(244, 201, 122, 0.24);
+}
+
+.sleep-btn:active {
+  transform: scale(0.91);
+  border-color: var(--sky-blue);
+}
+
+.ch4-action-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.wakeup-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--warm-gold) 0%, #e5a342 100%);
+  color: #1b1106;
+  font-family: var(--font-playful);
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 8px 22px rgba(244, 201, 122, 0.38);
+  cursor: pointer;
+}
+
+.wakeup-btn:active { transform: scale(0.95); }
+
+.ch4-next-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(234, 244, 244, 0.32);
+  background: rgba(107, 185, 232, 0.2);
+  color: var(--snow-white);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
