@@ -2,6 +2,7 @@ window.STH = window.STH || {};
 
 window.STH.app = (function () {
   const SCENE_ORDER = ['ch-0', 'ch-1', 'ch-2', 'ch-3', 'ch-4', 'ch-5', 'ch-6', 'ch-7', 'ch-8'];
+  const BG_QUEUE_ORDER = ['ch-1', 'ch-2', 'ch-3', 'ch-4', 'ch-5', 'ch-6', 'ch-7', 'ch-8'];
   const collectedBananas = new Set();
   const TOTAL_BANANAS = 8;
 
@@ -9,65 +10,17 @@ window.STH.app = (function () {
   let experienceStarted = false;
   let currentSceneId = 'ch-0';
   let transitioning = false;
+  let didWarmup3D = false;
 
   const startListeners = [];
   const enterListeners = {};
   const leaveListeners = {};
 
-  const PRELOAD_IMAGES = [
-    'assets/forest.jpg?v=9',
-    'assets/sth-peek.png?v=9',
-    'assets/sth-run.png?v=9',
-    'assets/village.jpg?v=9',
-    'assets/sth-walk.png?v=9',
-    'assets/sth-trip.png?v=9',
-    'assets/sth-bonk.png?v=9',
-    'assets/sth-shy.png?v=9',
-    'assets/bathroom.jpg?v=14',
-    'assets/sth-robe.png?v=14',
-    'assets/sth-slip.png?v=15',
-    'assets/sth-splat.png?v=15',
-    'assets/bedroom.jpg?v=17',
-    'assets/sth-sleep.png?v=17',
-    'assets/sth-blinded.png?v=18',
-    'assets/sth-grumpy.png?v=17',
-    'assets/sth-throw.png?v=18',
-    'assets/sth-burrito.png?v=17',
-    'assets/sth-burrito-hide.png?v=19',
-    'assets/swiss-day.jpg?v=20',
-    'assets/swiss-sunset.jpg?v=20',
-    'assets/swiss-night.jpg?v=20',
-    'assets/sth-swiss-awe.png?v=20',
-    'assets/sth-swiss-twirl.png?v=20',
-    'assets/sth-swiss-snow.png?v=20',
-    'assets/sth-swiss-camera.png?v=20',
-    'assets/sth-swiss-cocoa.png?v=20',
-    'assets/sth-swiss-yawn.png?v=20',
-    'assets/sth-swiss-nap.png?v=20',
-    'assets/mall.jpg?v=22',
-    'assets/mall-boutique.jpg?v=23',
-    'assets/mall-cafe.jpg?v=23',
-    'assets/sth-shop-ready.png?v=22',
-    'assets/sth-shop-stars.png?v=22',
-    'assets/sth-shop-swipe.png?v=22',
-    'assets/sth-shop-bags.png?v=22',
-    'assets/sth-shop-buried.png?v=22',
-    'assets/sth-shop-broke.png?v=22',
-    'assets/sth-shop-proud.png?v=22',
-    'assets/sth-shop-glam.png?v=23',
-    'assets/sth-shop-cozy.png?v=23',
-    'assets/sth-shop-vip.png?v=23',
-    'assets/memory-fire.jpg?v=24',
-    'assets/memory-magic.jpg?v=24',
-    'assets/memory-moon.jpg?v=24',
-    'assets/sth-mem-wave.png?v=24',
-    'assets/sth-mem-album.png?v=24',
-    'assets/sth-mem-letter.png?v=24',
-    'assets/sth-mem-globe.png?v=24',
-    'assets/sth-mem-heart.png?v=24',
-    'assets/sth-mem-star.png?v=24',
-    'assets/sth-mem-hug.png?v=24'
-  ];
+  // Smart Chapter Asset Loader State
+  const loadedChapters = new Set();
+  const chapterPromises = {};
+  let bgQueueStarted = false;
+  let priorityActive = false;
 
   const appStage = document.getElementById('app-stage');
   const loaderScreen = document.getElementById('loader-screen');
@@ -93,6 +46,8 @@ window.STH.app = (function () {
   const bananaCount = document.getElementById('banana-count');
   const bananaPill = document.getElementById('banana-pill');
   const snowWipe = document.getElementById('snow-wipe');
+  const wipeLoader = document.getElementById('wipe-loader');
+  const wipeLoaderText = document.getElementById('wipe-loader-text');
   const drawerButtons = document.querySelectorAll('#drawer-list button');
 
   loaderScreen.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
@@ -103,25 +58,146 @@ window.STH.app = (function () {
     }
   }
 
-  function preloadSingleImage(url) {
+  // ==========================================
+  // SMART ON-DEMAND + BACKGROUND ASSET ENGINE
+  // ==========================================
+  function hydrateImageEl(img, shouldDecode) {
     return new Promise((resolve) => {
-      const img = new Image();
+      if (!img) { resolve(); return; }
+
+      const targetSrc = img.getAttribute('data-src');
+      if (!targetSrc && img.complete && img.naturalWidth > 0) {
+        resolve();
+        return;
+      }
+
       let settled = false;
       const done = () => {
         if (settled) return;
         settled = true;
         resolve();
       };
-      setTimeout(done, 8500);
-      img.onload = () => {
-        if (img.decode) img.decode().then(done).catch(done);
-        else done();
+
+      const safetyTimer = setTimeout(done, 10000);
+      const finish = () => {
+        clearTimeout(safetyTimer);
+        if (shouldDecode && img.decode) {
+          img.decode().then(done).catch(done);
+        } else {
+          done();
+        }
       };
-      img.onerror = done;
-      img.src = url;
+
+      img.addEventListener('load', finish, { once: true });
+      img.addEventListener('error', () => { clearTimeout(safetyTimer); done(); }, { once: true });
+
+      img.decoding = 'async';
+      if (targetSrc) {
+        img.src = targetSrc;
+        img.removeAttribute('data-src');
+      } else if (img.complete) {
+        finish();
+      }
     });
   }
 
+  function warmup3DOnce() {
+    if (didWarmup3D) return;
+    didWarmup3D = true;
+    if (typeof window.STH.warmup3D === 'function') {
+      try { window.STH.warmup3D(); } catch (e) {}
+    }
+  }
+
+  function loadChapterAssets(sceneId, opts = {}) {
+    if (loadedChapters.has(sceneId)) return Promise.resolve();
+    if (chapterPromises[sceneId]) return chapterPromises[sceneId];
+
+    const section = document.getElementById(sceneId);
+    if (!section) {
+      loadedChapters.add(sceneId);
+      return Promise.resolve();
+    }
+
+    const { concurrency = 2, decode = false, onProgress = null, pauseForPriority = false } = opts;
+    const imgs = Array.from(section.querySelectorAll('img[data-src], img[src]')).filter(
+      (img) => img.hasAttribute('data-src') || !(img.complete && img.naturalWidth > 0)
+    );
+
+    if (imgs.length === 0) {
+      if (sceneId === 'ch-2') warmup3DOnce();
+      loadedChapters.add(sceneId);
+      return Promise.resolve();
+    }
+
+    let index = 0;
+    let finished = 0;
+
+    const waitIfPaused = () =>
+      new Promise((resolve) => {
+        if (!pauseForPriority || !priorityActive) { resolve(); return; }
+        const check = setInterval(() => {
+          if (!priorityActive) {
+            clearInterval(check);
+            resolve();
+          }
+        }, 120);
+      });
+
+    const worker = async () => {
+      while (index < imgs.length) {
+        await waitIfPaused();
+        const myIndex = index++;
+        if (myIndex >= imgs.length) break;
+        await hydrateImageEl(imgs[myIndex], decode);
+        finished += 1;
+        if (onProgress) onProgress(finished, imgs.length);
+      }
+    };
+
+    const workers = Array.from({ length: Math.min(concurrency, imgs.length) }, () => worker());
+    chapterPromises[sceneId] = Promise.all(workers).then(() => {
+      if (sceneId === 'ch-2') warmup3DOnce();
+      loadedChapters.add(sceneId);
+      delete chapterPromises[sceneId];
+    });
+
+    return chapterPromises[sceneId];
+  }
+
+  // Quietly streams upcoming chapters in order while she plays
+  async function startBackgroundQueue() {
+    if (bgQueueStarted) return;
+    bgQueueStarted = true;
+
+    await new Promise((r) => setTimeout(r, 450));
+
+    for (const sceneId of BG_QUEUE_ORDER) {
+      if (loadedChapters.has(sceneId)) continue;
+
+      while (priorityActive) {
+        await new Promise((r) => setTimeout(r, 180));
+      }
+
+      if (sceneId === 'ch-2') {
+        warmup3DOnce();
+        loadedChapters.add('ch-2');
+      } else {
+        await loadChapterAssets(sceneId, {
+          concurrency: 2,
+          decode: false,
+          pauseForPriority: true
+        });
+      }
+
+      // Short breather so animations stay smooth at 60fps
+      await new Promise((r) => setTimeout(r, 150));
+    }
+  }
+
+  // ==========================================
+  // ULTRA-FAST STARTUP PRELOADER (CH 0 ONLY!)
+  // ==========================================
   function setLoaderProgress(pct, statusText) {
     const clamped = Math.max(0, Math.min(100, Math.round(pct)));
     loaderFill.style.width = `${clamped}%`;
@@ -134,54 +210,38 @@ window.STH.app = (function () {
   }
 
   async function runPreloader() {
-    let loadedImages = 0;
-    const imgStatusNames = [
+    const ch0Labels = [
       'Loading snowy forest...',
-      'Waking STH up (5 more minutes)...',
-      'Decorating Christmas village...',
-      'Tuning cartoon bonk physics...',
-      'Filling the 3-hour luxury shower...',
-      'Fluffing Christmas pillows...',
-      'Rolling the Blanket Burrito...',
-      'Booking flights to Switzerland...',
-      'Turning on the Northern Lights...',
-      'Lighting up the Grand Mall...',
-      'Polishing STH’s VIP credit cards...',
-      'Lighting the cozy fireplace...',
-      'Sealing the Christmas letter...',
-      'Polishing the snow globe...'
+      'Waking STH up...',
+      'Packing the Christmas gift...'
     ];
 
-    setLoaderProgress(5, 'Preparing STH Christmas world...');
+    setLoaderProgress(12, 'Preparing snowy forest...');
 
-    await Promise.all(
-      PRELOAD_IMAGES.map((url, idx) =>
-        preloadSingleImage(url).then(() => {
-          loadedImages += 1;
-          const pct = 5 + (loadedImages / PRELOAD_IMAGES.length) * 65;
-          setLoaderProgress(pct, imgStatusNames[idx % imgStatusNames.length]);
-        })
-      )
-    );
+    await loadChapterAssets('ch-0', {
+      concurrency: 3,
+      decode: true,
+      onProgress: (done, total) => {
+        const pct = 12 + (done / total) * 63;
+        setLoaderProgress(pct, ch0Labels[(done - 1) % ch0Labels.length]);
+      }
+    });
     if (chipArt) chipArt.classList.add('done');
 
-    setLoaderProgress(76, 'Loading festive & Myanmar fonts...');
+    setLoaderProgress(82, 'Loading festive fonts...');
     if (document.fonts && document.fonts.ready) {
       await Promise.race([
         document.fonts.ready,
-        new Promise((r) => setTimeout(r, 2500))
+        new Promise((r) => setTimeout(r, 1200))
       ]);
     }
     if (chipFonts) chipFonts.classList.add('done');
-    setLoaderProgress(85, 'Warming up 3D Hair Salon engine...');
 
-    await new Promise((r) => setTimeout(r, 180));
-    if (typeof window.STH.warmup3D === 'function') {
-      try { window.STH.warmup3D(); } catch (e) {}
-    }
+    setLoaderProgress(94, 'Setting up Christmas magic...');
+    await new Promise((r) => setTimeout(r, 120));
     if (chip3D) chip3D.classList.add('done');
 
-    setLoaderProgress(100, 'Everything is loaded & ready.');
+    setLoaderProgress(100, 'Ready to open!');
     if (loaderGlobe) loaderGlobe.classList.add('complete');
     loaderEnterBtn.classList.add('ready');
     loaderSoundNote.classList.add('ready');
@@ -204,6 +264,9 @@ window.STH.app = (function () {
     setTimeout(() => { loaderScreen.style.display = 'none'; }, 620);
 
     startListeners.forEach((fn) => fn());
+
+    // Start quiet background loading for Chapters 1 -> 7 right away
+    startBackgroundQueue();
   });
 
   function onExperienceStart(fn) {
@@ -252,25 +315,67 @@ window.STH.app = (function () {
     }
   }
 
-  function goToScene(sectionId, withWipe = true) {
+  async function goToScene(sectionId, withWipe = true) {
     const target = document.getElementById(sectionId);
     if (!target || transitioning) return;
     if (sectionId === currentSceneId) return;
 
-    if (!withWipe || reducedMotion) {
+    transitioning = true;
+    const needsLoad = !loadedChapters.has(sectionId);
+    const showWipe = withWipe && !reducedMotion;
+
+    if (showWipe || needsLoad) {
+      snowWipe.classList.add('active');
+    }
+
+    // If she jumped ahead before background queue reached this chapter, load it at top priority!
+    if (needsLoad) {
+      priorityActive = true;
+      const niceLabel = target.getAttribute('data-chapter') || 'CHAPTER';
+      if (wipeLoader && wipeLoaderText) {
+        wipeLoaderText.textContent = `Loading ${niceLabel}...`;
+        wipeLoader.classList.add('show');
+      }
+
+      if (sectionId === 'ch-2') {
+        warmup3DOnce();
+        loadedChapters.add('ch-2');
+      } else {
+        await loadChapterAssets(sectionId, {
+          concurrency: 4,
+          decode: true,
+          onProgress: (done, total) => {
+            if (wipeLoaderText) {
+              const pct = Math.round((done / total) * 100);
+              wipeLoaderText.textContent = `Loading ${niceLabel}... ${pct}%`;
+            }
+          }
+        });
+      }
+
+      priorityActive = false;
+      if (wipeLoader) wipeLoader.classList.remove('show');
       activateSceneImmediate(sectionId);
+      setTimeout(() => {
+        snowWipe.classList.remove('active');
+        transitioning = false;
+      }, 160);
       return;
     }
 
-    transitioning = true;
-    snowWipe.classList.add('active');
+    if (!showWipe) {
+      activateSceneImmediate(sectionId);
+      transitioning = false;
+      return;
+    }
+
     setTimeout(() => {
       activateSceneImmediate(sectionId);
       setTimeout(() => {
         snowWipe.classList.remove('active');
         transitioning = false;
       }, 150);
-    }, 360);
+    }, 340);
   }
 
   function goBack() {
@@ -445,6 +550,7 @@ window.STH.app = (function () {
     onExperienceStart,
     onSceneEnter,
     onSceneLeave,
+    ensureChapterLoaded: loadChapterAssets,
     spawnDust,
     spawnImpactBurst,
     lockIntroScroll: () => {},
