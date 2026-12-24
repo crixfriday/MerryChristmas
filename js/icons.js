@@ -1,6 +1,6 @@
 /* ==========================================
    CUSTOM LUXURY SVG ICON & PROP SYSTEM
-   Crisp vector UI icons + illustrated stage props (zero cheap emojis!)
+   Crisp vector UI icons + illustrated stage props
    ========================================== */
 window.STH = window.STH || {};
 
@@ -65,6 +65,12 @@ window.STH.icons = (function () {
     boot: `${UI_OPEN}<path d="M7 4h6v9l5 2a2 2 0 0 1 1 1.7V20H6V5a1 1 0 0 1 1-1z"/><line x1="6" y1="17" x2="19" y2="17"/></svg>`,
     hanger: `${UI_OPEN}<path d="M12 6a2 2 0 1 0-2-2"/><path d="M12 6v2l8.5 5.5A1.5 1.5 0 0 1 19.7 16H4.3a1.5 1.5 0 0 1-.8-2.5L12 8"/></svg>`,
     tag: `${UI_OPEN}<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/></svg>`,
+    // Chapter 7 Memory Room Icons
+    flame: `${UI_OPEN}<path d="M12 22c4 0 7-3 7-7 0-4.5-3.5-7.5-5-11-.5 2.5-2 4-3.5 4C9.5 6 8.5 4.5 9 2.5 6 5.5 5 10 5 15c0 4 3 7 7 7z"/></svg>`,
+    book: `${UI_OPEN}<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 0 2 19.5v-14z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 1 2.5 2.5v-14z"/></svg>`,
+    mail: `${UI_OPEN}<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>`,
+    star: `${UI_OPEN}<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>`,
+    globe: `${UI_OPEN}<circle cx="12" cy="11" r="7.5"/><path d="M7 20.5h10"/><path d="M9 18.5l-1 2h8l-1-2"/><circle cx="9.5" cy="9.5" r=".7" fill="currentColor"/><circle cx="14.5" cy="8.5" r=".7" fill="currentColor"/><circle cx="12.5" cy="12" r=".7" fill="currentColor"/></svg>`,
 
     banana: `${PROP_OPEN}
       <path d="M14 48c14 6 33-4 40-26 1.5-4.5 1-8-1-9.5-1.5 9-9 21-22 26-7.5 2.8-14 2.8-18 1.5-2.5 2-2 6.5 1 8z" fill="#FFD447" stroke="#A66E12" stroke-width="2.5" stroke-linejoin="round"/>
