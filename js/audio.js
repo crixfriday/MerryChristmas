@@ -3,10 +3,36 @@ window.STH = window.STH || {};
 window.STH.audio = (function () {
   let ctx = null;
   let enabled = false;
-  let musicBoxStep = 0;
+  let songRunning = false;
+  let songTimer = null;
+  let songStep = 0;
 
-  // Delicate Silent Night music-box notes (Hz)
-  const LULLABY = [784, 880, 784, 659, 784, 880, 784, 659, 1175, 1175, 988, 1046, 1046, 784];
+  // Soft Emotional Christmas Song ("Silent Night" in warm F Major)
+  // [melodyHz, beats, chordArrayOrNull]
+  const CHRISTMAS_SONG = [
+    [523.25, 1.5, [174.61, 220.0, 261.63]], [587.33, 0.5, null], [523.25, 1.0, null],
+    [440.00, 3.0, [174.61, 261.63, 349.23]],
+    [523.25, 1.5, [174.61, 220.0, 261.63]], [587.33, 0.5, null], [523.25, 1.0, null],
+    [440.00, 3.0, [174.61, 261.63, 349.23]],
+    [783.99, 2.0, [130.81, 196.0, 233.08]], [783.99, 1.0, null],
+    [659.25, 3.0, [130.81, 196.0, 261.63]],
+    [698.46, 2.0, [174.61, 220.0, 261.63]], [698.46, 1.0, null],
+    [523.25, 3.0, [174.61, 220.0, 349.23]],
+    [587.33, 2.0, [116.54, 174.61, 233.08]], [587.33, 1.0, null],
+    [698.46, 1.5, [116.54, 174.61, 293.66]], [659.25, 0.5, null], [587.33, 1.0, null],
+    [523.25, 1.5, [174.61, 220.0, 261.63]], [587.33, 0.5, null], [523.25, 1.0, null],
+    [440.00, 3.0, [174.61, 261.63, 349.23]],
+    [587.33, 2.0, [116.54, 174.61, 233.08]], [587.33, 1.0, null],
+    [698.46, 1.5, [116.54, 174.61, 293.66]], [659.25, 0.5, null], [587.33, 1.0, null],
+    [523.25, 1.5, [174.61, 220.0, 261.63]], [587.33, 0.5, null], [523.25, 1.0, null],
+    [440.00, 3.0, [174.61, 261.63, 349.23]],
+    [783.99, 2.0, [130.81, 196.0, 233.08]], [783.99, 1.0, null],
+    [932.33, 1.5, [130.81, 196.0, 233.08]], [783.99, 0.5, null], [659.25, 1.0, null],
+    [698.46, 3.0, [174.61, 220.0, 261.63]], [880.00, 3.0, [174.61, 261.63, 349.23]],
+    [698.46, 1.5, [174.61, 220.0, 261.63]], [523.25, 0.5, null], [440.00, 1.0, null],
+    [523.25, 1.5, [130.81, 196.0, 233.08]], [466.16, 0.5, null], [392.00, 1.0, null],
+    [349.23, 5.5, [174.61, 220.0, 261.63, 349.23]]
+  ];
 
   function initCtx() {
     if (!ctx) {
@@ -18,11 +44,109 @@ window.STH.audio = (function () {
     }
   }
 
+  function playSoftBell(freq, duration) {
+    if (!enabled) return;
+    initCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Warm main celesta tone
+    const osc = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    const overGain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, now);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(2200, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.072, now + 0.035);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(1.2, duration * 1.45));
+
+    overGain.gain.setValueAtTime(0.0001, now);
+    overGain.gain.linearRampToValueAtTime(0.016, now + 0.02);
+    overGain.gain.exponentialRampToValueAtTime(0.0005, now + Math.max(0.55, duration * 0.65));
+
+    osc.connect(filter);
+    overtone.connect(overGain);
+    overGain.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + Math.max(1.3, duration * 1.55));
+    overtone.stop(now + Math.max(0.7, duration * 0.75));
+  }
+
+  function playWarmPad(freqs, duration) {
+    if (!enabled || !freqs) return;
+    initCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const delay = idx * 0.045; // gentle harp-like strum
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + delay);
+
+      gain.gain.setValueAtTime(0.0001, now + delay);
+      gain.gain.linearRampToValueAtTime(0.028, now + delay + 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.0006, now + delay + Math.max(2.1, duration * 1.35));
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + Math.max(2.2, duration * 1.45));
+    });
+  }
+
+  function stepChristmasSong() {
+    if (!songRunning || !enabled) return;
+    const [freq, beats, chord] = CHRISTMAS_SONG[songStep % CHRISTMAS_SONG.length];
+    const beatMs = 460; // slow, emotional lullaby pace
+    const durSec = (beats * beatMs) / 1000;
+
+    if (chord) playWarmPad(chord, durSec);
+    playSoftBell(freq, durSec);
+
+    songStep = (songStep + 1) % CHRISTMAS_SONG.length;
+    songTimer = setTimeout(stepChristmasSong, beats * beatMs);
+  }
+
+  function startChristmasSong() {
+    if (songRunning) return;
+    unlock();
+    songRunning = true;
+    songStep = 0;
+    stepChristmasSong();
+  }
+
+  function stopChristmasSong() {
+    songRunning = false;
+    if (songTimer) {
+      clearTimeout(songTimer);
+      songTimer = null;
+    }
+  }
+
   function toggle() {
     enabled = !enabled;
     if (enabled) {
       initCtx();
       play('chime');
+    } else {
+      stopChristmasSong();
     }
     return enabled;
   }
@@ -279,14 +403,6 @@ window.STH.audio = (function () {
         tone(784, 784, 0.12, 'sine', 0.11, 0.18);
         tone(1046, 1046, 0.26, 'sine', 0.12, 0.26);
         break;
-      // Chapter 7 Memory Room SFX
-      case 'musicBoxNote': {
-        const note = LULLABY[musicBoxStep % LULLABY.length];
-        musicBoxStep += 1;
-        tone(note, note, 0.65, 'sine', 0.075, 0);
-        tone(note * 2, note * 2, 0.28, 'sine', 0.025, 0);
-        break;
-      }
       case 'wishChime':
         tone(784, 784, 0.18, 'sine', 0.08, 0);
         tone(988, 988, 0.2, 'sine', 0.08, 0.08);
@@ -314,6 +430,8 @@ window.STH.audio = (function () {
     toggle,
     unlock,
     play,
+    startChristmasSong,
+    stopChristmasSong,
     isEnabled: () => enabled
   };
 })();
