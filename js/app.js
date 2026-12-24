@@ -26,7 +26,11 @@ window.STH.app = (function () {
     'assets/bathroom.jpg?v=14',
     'assets/sth-robe.png?v=14',
     'assets/sth-slip.png?v=15',
-    'assets/sth-splat.png?v=15'
+    'assets/sth-splat.png?v=15',
+    'assets/bedroom.jpg?v=17',
+    'assets/sth-sleep.png?v=17',
+    'assets/sth-grumpy.png?v=17',
+    'assets/sth-burrito.png?v=17'
   ];
 
   const appStage = document.getElementById('app-stage');
@@ -63,9 +67,6 @@ window.STH.app = (function () {
     }
   }
 
-  // ==========================================
-  // 1. REAL MULTI-STAGE PRELOADER ENGINE
-  // ==========================================
   function preloadSingleImage(url) {
     return new Promise((resolve) => {
       const img = new Image();
@@ -110,7 +111,11 @@ window.STH.app = (function () {
       'Filling the 3-hour luxury shower...',
       'Preparing fluffy bathrobe...',
       'Waxing the slippery bathroom floor...',
-      'Balancing the rubber ducky...'
+      'Balancing the rubber ducky...',
+      'Fluffing Christmas pillows...',
+      'Checking if STH is still asleep...',
+      'Setting backup alarm clocks...',
+      'Rolling the Blanket Burrito...'
     ];
 
     setLoaderProgress(5, 'Preparing STH Christmas world...');
@@ -172,9 +177,6 @@ window.STH.app = (function () {
     else startListeners.push(fn);
   }
 
-  // ==========================================
-  // 2. FULL-SCREEN SCENE ROUTER
-  // ==========================================
   function onSceneEnter(sceneId, fn) {
     if (!enterListeners[sceneId]) enterListeners[sceneId] = [];
     enterListeners[sceneId].push(fn);
@@ -247,9 +249,6 @@ window.STH.app = (function () {
 
   if (backBtn) backBtn.addEventListener('click', goBack);
 
-  // ==========================================
-  // 3. REUSABLE CARTOON FX SPAWNERS (VECTOR STARS!)
-  // ==========================================
   function spawnDust(container, x, y, count = 3) {
     if (!container || reducedMotion) return;
     for (let i = 0; i < count; i++) {
@@ -290,9 +289,6 @@ window.STH.app = (function () {
     }
   }
 
-  // ==========================================
-  // 4. GLOBAL SNOW CANVAS
-  // ==========================================
   const canvas = document.getElementById('snow-canvas');
   const ctx = canvas.getContext('2d');
   let flakes = [];
@@ -338,9 +334,6 @@ window.STH.app = (function () {
     if (!animId && !reducedMotion) animId = requestAnimationFrame(drawSnow);
   }
 
-  // ==========================================
-  // 5. HUD & DRAWER CONTROLS (SVG ICONS!)
-  // ==========================================
   function updateAudioIcon() {
     setBtnIcon(audioBtn, window.STH.audio.isEnabled() ? 'soundOn' : 'soundOff');
   }
