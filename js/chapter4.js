@@ -1,11 +1,13 @@
 /* ==========================================
-   CHAPTER 4 — THE SLEEPING KINGDOM
-   3-Pose Sleep Rig + Flying Alarm Clock Physics + Feather Bursts
-   + Easter Egg #4 (Tap STH 3x -> Secret Blanket Burrito Mode!)
+   CHAPTER 4 — THE SLEEPING KINGDOM (v18 PRO ANIMATION)
+   5 Real Poses: sleep | blinded | grumpy | throw | burrito
+   + Sonic Alarm Rings, Anime Speed Lines, Hit-Stop Freeze,
+     Shattering Clock Debris, Wall Crack & Vampire Light Sizzle!
    ========================================== */
 (function () {
   const sceneEl = document.getElementById('ch-4');
   const bgImg = document.getElementById('bedroom-bg-img');
+  const flashEl = document.getElementById('ch4-flash');
   const canvas = document.getElementById('ch4-fx-canvas');
   const ctx = canvas.getContext('2d');
   const stageEl = document.getElementById('ch4-stage');
@@ -20,7 +22,9 @@
 
   const sthEl = document.getElementById('ch4-sth');
   const sleepImg = document.getElementById('ch4-sleep-img');
+  const blindedImg = document.getElementById('ch4-blinded-img');
   const grumpyImg = document.getElementById('ch4-grumpy-img');
+  const throwImg = document.getElementById('ch4-throw-img');
   const burritoImg = document.getElementById('ch4-burrito-img');
 
   const speechEl = document.getElementById('ch4-speech');
@@ -37,7 +41,9 @@
 
   bindImage(bgImg, () => bgImg.classList.add('loaded'));
   bindImage(sleepImg, () => sthEl.classList.add('sleep-loaded'));
+  bindImage(blindedImg, () => sthEl.classList.add('blinded-loaded'));
   bindImage(grumpyImg, () => sthEl.classList.add('grumpy-loaded'));
+  bindImage(throwImg, () => sthEl.classList.add('throw-loaded'));
   bindImage(burritoImg, () => sthEl.classList.add('burrito-loaded'));
 
   // ==========================================
@@ -47,24 +53,32 @@
   let rafId = null;
   let lastTs = 0;
   let elapsed = 0;
+  let hitstop = 0;
 
-  let pose = 'sleep'; // sleep | grumpy | burrito
+  let pose = 'sleep'; // sleep | blinded | grumpy | throw | burrito
   let busy = false;
   let lightsOn = false;
   let alarmsThrown = 0;
   let pokeCount = 0;
-  let sleepDepth = 100;
   let zzzTimer = 0;
+  let sizzleTimer = 0;
+  let ringPulseTimer = 0;
+  let isAlarmRinging = false;
   let snoreInterval = null;
   let timers = [];
 
-  // Canvas Particle Pools
+  // Canvas VFX Pools
   let W = 390;
   let H = 700;
   let zzzList = [];
   let feathers = [];
-  let sparks = [];
+  let sizzlePuffs = [];
+  let sonicRings = [];
+  let speedLines = [];
   let flyingClocks = [];
+  let clockDebris = [];
+  let wallCracks = [];
+  let smashPopups = [];
 
   function clearTimers() {
     timers.forEach((t) => clearTimeout(t));
@@ -73,6 +87,13 @@
 
   function later(fn, ms) {
     timers.push(setTimeout(fn, ms));
+  }
+
+  function triggerWhiteFlash() {
+    if (!flashEl) return;
+    flashEl.classList.remove('boom');
+    void flashEl.offsetWidth;
+    flashEl.classList.add('boom');
   }
 
   function setSpeech(text) {
@@ -94,7 +115,6 @@
   }
 
   function updateSleepMeter(value, isShield = false) {
-    sleepDepth = value;
     sleepBarEl.style.width = `${Math.min(100, Math.max(8, value))}%`;
     sleepBarEl.classList.toggle('shield', isShield);
     sleepValEl.textContent = `${value}%`;
@@ -107,8 +127,17 @@
     setTimeout(() => sthEl.classList.remove('nudged'), 440);
   }
 
+  function triggerBedFlop() {
+    setPose('sleep');
+    sthEl.classList.remove('flopping');
+    void sthEl.offsetWidth;
+    sthEl.classList.add('flopping');
+    spawnFeathers(8);
+    setTimeout(() => sthEl.classList.remove('flopping'), 480);
+  }
+
   // ==========================================
-  // 60FPS CANVAS ENGINE: ZZZs, FEATHERS & FLYING ALARMS
+  // 60FPS PRO ANIME VFX ENGINE
   // ==========================================
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -122,7 +151,7 @@
   function spawnZzz() {
     zzzList.push({
       x: W * 0.54 + (Math.random() - 0.5) * 34,
-      y: H * 0.55,
+      y: H * 0.54,
       size: 13 + Math.random() * 11,
       vx: 10 + Math.random() * 14,
       vy: -26 - Math.random() * 16,
@@ -130,6 +159,42 @@
       life: 2.3,
       maxLife: 2.3
     });
+  }
+
+  function spawnSizzleSteam(count = 2) {
+    for (let i = 0; i < count; i++) {
+      sizzlePuffs.push({
+        x: W * 0.5 + (Math.random() - 0.5) * 110,
+        y: H * 0.58 + (Math.random() - 0.5) * 55,
+        r: 7 + Math.random() * 10,
+        vx: (Math.random() - 0.5) * 24,
+        vy: -42 - Math.random() * 35,
+        life: 0.75 + Math.random() * 0.45,
+        maxLife: 1.2
+      });
+    }
+  }
+
+  function spawnSonicRing() {
+    const rect = alarmPropBtn.getBoundingClientRect();
+    const sRect = sceneEl.getBoundingClientRect();
+    const cx = rect.width ? rect.left - sRect.left + rect.width / 2 : 42;
+    const cy = rect.height ? rect.top - sRect.top + rect.height / 2 : H * 0.62;
+    sonicRings.push({ x: cx, y: cy, r: 24, maxR: 135, life: 0.55, maxLife: 0.55 });
+  }
+
+  function spawnAnimeSpeedLines() {
+    for (let i = 0; i < 16; i++) {
+      speedLines.push({
+        x: W * 0.1 + Math.random() * W * 0.45,
+        y: H * 0.34 + Math.random() * H * 0.4,
+        len: 45 + Math.random() * 85,
+        vx: 780 + Math.random() * 480,
+        width: 1.5 + Math.random() * 2.5,
+        life: 0.28 + Math.random() * 0.16,
+        maxLife: 0.44
+      });
+    }
   }
 
   function spawnFeathers(count = 16) {
@@ -148,35 +213,73 @@
     }
   }
 
-  function spawnCrashSparks(x, y) {
-    const colors = ['#ffd966', '#ff7b6b', '#ffffff', '#6bb9e8'];
-    for (let i = 0; i < 18; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const spd = 70 + Math.random() * 180;
-      sparks.push({
-        x,
-        y,
-        vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd - 40,
-        r: 2.5 + Math.random() * 3.5,
-        color: colors[i % colors.length],
-        life: 0.45 + Math.random() * 0.35,
-        maxLife: 0.8
-      });
-    }
-  }
-
   function launchFlyingAlarm() {
     flyingClocks.push({
-      x: W * 0.46,
-      y: H * 0.6,
-      vx: W * 1.15,
-      vy: -310,
+      x: W * 0.58,
+      y: H * 0.57,
+      vx: W * 1.48,
+      vy: -260,
       rot: 0,
-      vRot: 14,
-      crashed: false,
-      life: 1.4
+      vRot: 22,
+      trail: [],
+      life: 1.1
     });
+  }
+
+  function shatterClockAtWall(x, y) {
+    // 1. Brief Hit-Stop Freeze Frame for real game punch!
+    hitstop = 0.068;
+
+    // 2. Temporary Comic Wall Crack
+    wallCracks.push({ x, y, life: 2.4, maxLife: 2.4 });
+
+    // 3. Comic SMASH! Impact Burst
+    smashPopups.push({ x: x - 46, y: y - 18, scale: 0.3, life: 0.72, maxLife: 0.72 });
+
+    // 4. Flying Broken Parts: Brass Bells, Red Casing, Gear Cogs, Springs & Sparks!
+    const parts = [
+      { kind: 'bell', color: '#f4c97a', size: 7 },
+      { kind: 'bell', color: '#f4c97a', size: 7 },
+      { kind: 'cog', color: '#ffd966', size: 6 },
+      { kind: 'cog', color: '#d9c49e', size: 5 },
+      { kind: 'shard', color: '#d94545', size: 7 },
+      { kind: 'shard', color: '#d94545', size: 6 },
+      { kind: 'shard', color: '#fff8eb', size: 5 },
+      { kind: 'spring', color: '#bde3fa', size: 8 }
+    ];
+
+    parts.forEach((p) => {
+      clockDebris.push({
+        kind: p.kind,
+        color: p.color,
+        size: p.size,
+        x: x - 6,
+        y,
+        vx: -(95 + Math.random() * 195),
+        vy: -(110 + Math.random() * 190),
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 18,
+        life: 1.05 + Math.random() * 0.55,
+        maxLife: 1.6
+      });
+    });
+
+    // Bright yellow/white impact sparks
+    for (let i = 0; i < 14; i++) {
+      clockDebris.push({
+        kind: 'spark',
+        color: i % 2 === 0 ? '#ffd966' : '#ffffff',
+        size: 3 + Math.random() * 2.5,
+        x: x - 4,
+        y,
+        vx: -(70 + Math.random() * 220),
+        vy: (Math.random() - 0.5) * 260,
+        rot: 0,
+        vRot: 0,
+        life: 0.4 + Math.random() * 0.25,
+        maxLife: 0.65
+      });
+    }
   }
 
   function drawClockSprite(x, y, rot) {
@@ -184,14 +287,12 @@
     ctx.translate(x, y);
     ctx.rotate(rot);
 
-    // Twin brass bells
     ctx.fillStyle = '#f4c97a';
     ctx.beginPath();
     ctx.arc(-11, -13, 6, 0, Math.PI * 2);
     ctx.arc(11, -13, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Red body
     ctx.fillStyle = '#d94545';
     ctx.beginPath();
     ctx.arc(0, 0, 15, 0, Math.PI * 2);
@@ -200,7 +301,6 @@
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // White clock face + hands
     ctx.fillStyle = '#fff8eb';
     ctx.beginPath();
     ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
@@ -219,12 +319,17 @@
   }
 
   function updateCanvas(dt) {
+    if (hitstop > 0) {
+      hitstop -= dt;
+      return;
+    }
+
     ctx.clearRect(0, 0, W, H);
     if (document.body.classList.contains('reduced-motion')) return;
 
     elapsed += dt;
 
-    // Auto-spawn floating Zzzs while sleeping or burritoed
+    // Auto Zzzs while sleeping/burrito
     if (pose === 'sleep' || pose === 'burrito') {
       zzzTimer -= dt;
       if (zzzTimer <= 0) {
@@ -233,7 +338,99 @@
       }
     }
 
-    // 1. Floating Golden Zzzs
+    // Vampire Sizzle Smoke while blinded by bright room lights!
+    if (pose === 'blinded' && lightsOn) {
+      sizzleTimer -= dt;
+      if (sizzleTimer <= 0) {
+        spawnSizzleSteam(2);
+        sizzleTimer = 0.22;
+      }
+    }
+
+    // Expanding Red Sonic Alarm Rings while alarm rings!
+    if (isAlarmRinging) {
+      ringPulseTimer -= dt;
+      if (ringPulseTimer <= 0) {
+        spawnSonicRing();
+        ringPulseTimer = 0.16;
+      }
+    }
+
+    // 1. Anime Speed Lines (During Throw!)
+    for (let i = speedLines.length - 1; i >= 0; i--) {
+      const sl = speedLines[i];
+      sl.life -= dt;
+      sl.x += sl.vx * dt;
+      if (sl.life <= 0) { speedLines.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = (sl.life / sl.maxLife) * 0.72;
+      ctx.strokeStyle = '#fff8eb';
+      ctx.lineWidth = sl.width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sl.x, sl.y);
+      ctx.lineTo(sl.x - sl.len, sl.y + 8);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Sonic Alarm Rings
+    for (let i = sonicRings.length - 1; i >= 0; i--) {
+      const sr = sonicRings[i];
+      sr.life -= dt;
+      const t = 1 - sr.life / sr.maxLife;
+      sr.r = 24 + t * (sr.maxR - 24);
+      if (sr.life <= 0) { sonicRings.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = (1 - t) * 0.85;
+      ctx.strokeStyle = '#ff6b5e';
+      ctx.lineWidth = 3 * (1 - t) + 1;
+      ctx.beginPath();
+      ctx.arc(sr.x, sr.y, sr.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Wall Cracks (After Alarm Smash!)
+    for (let i = wallCracks.length - 1; i >= 0; i--) {
+      const cr = wallCracks[i];
+      cr.life -= dt;
+      if (cr.life <= 0) { wallCracks.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, cr.life / 0.8) * 0.85;
+      ctx.strokeStyle = '#101520';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      const branches = [[-36, -24], [-42, 4], [-32, 28], [-18, -36], [-20, 38]];
+      branches.forEach(([bx, by]) => {
+        ctx.beginPath();
+        ctx.moveTo(cr.x, cr.y);
+        ctx.lineTo(cr.x + bx * 0.5, cr.y + by * 0.35);
+        ctx.lineTo(cr.x + bx, cr.y + by);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // 4. Vampire Sizzle Steam Puffs
+    for (let i = sizzlePuffs.length - 1; i >= 0; i--) {
+      const sp = sizzlePuffs[i];
+      sp.life -= dt;
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.r += 16 * dt;
+      if (sp.life <= 0) { sizzlePuffs.splice(i, 1); continue; }
+      const alpha = (sp.life / sp.maxLife) * 0.52;
+      const g = ctx.createRadialGradient(sp.x, sp.y, 1, sp.x, sp.y, sp.r);
+      g.addColorStop(0, `rgba(255, 252, 232, ${alpha})`);
+      g.addColorStop(1, 'rgba(255, 252, 232, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Floating Golden Zzzs
     for (let i = zzzList.length - 1; i >= 0; i--) {
       const z = zzzList[i];
       z.life -= dt;
@@ -241,7 +438,6 @@
       z.x += (z.vx + Math.sin(z.wobble) * 12) * dt;
       z.y += z.vy * dt;
       if (z.life <= 0) { zzzList.splice(i, 1); continue; }
-
       const alpha = Math.min(1, z.life / 0.7) * Math.min(1, (z.maxLife - z.life) * 3);
       ctx.save();
       ctx.globalAlpha = alpha * 0.9;
@@ -253,7 +449,7 @@
       ctx.restore();
     }
 
-    // 2. Soft Pillow Feathers
+    // 6. Pillow Feathers
     for (let i = feathers.length - 1; i >= 0; i--) {
       const f = feathers[i];
       f.life -= dt;
@@ -263,7 +459,6 @@
       f.y += f.vy * dt;
       f.rot += f.vRot * dt;
       if (f.life <= 0) { feathers.splice(i, 1); continue; }
-
       ctx.save();
       ctx.globalAlpha = Math.min(1, f.life / 0.6);
       ctx.translate(f.x, f.y);
@@ -275,43 +470,110 @@
       ctx.restore();
     }
 
-    // 3. Flying Spinning Alarm Clock Projectile!
+    // 7. Flying Spinning Alarm Clock + Motion Trail!
     for (let i = flyingClocks.length - 1; i >= 0; i--) {
       const cl = flyingClocks[i];
       cl.life -= dt;
-      cl.vy += 580 * dt;
+      cl.trail.push({ x: cl.x, y: cl.y });
+      if (cl.trail.length > 7) cl.trail.shift();
+
+      cl.vy += 520 * dt;
       cl.x += cl.vx * dt;
       cl.y += cl.vy * dt;
       cl.rot += cl.vRot * dt;
 
-      if (!cl.crashed && cl.x >= W - 18) {
-        cl.crashed = true;
-        cl.x = W - 18;
-        cl.vx = -cl.vx * 0.32;
-        cl.vy = -120;
-        spawnCrashSparks(W - 18, cl.y);
+      // Motion smear trail behind clock
+      for (let t = 0; t < cl.trail.length; t++) {
+        const pt = cl.trail[t];
+        const ratio = (t + 1) / cl.trail.length;
+        ctx.fillStyle = `rgba(255, 217, 102, ${ratio * 0.38})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 12 * ratio, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (cl.x >= W - 16) {
+        shatterClockAtWall(W - 10, cl.y);
         window.STH.audio.play('crash');
         window.STH.app.shakeScreen(stageEl);
+        flyingClocks.splice(i, 1);
+        continue;
       }
 
       drawClockSprite(cl.x, cl.y, cl.rot);
-      if (cl.life <= 0 || cl.y > H + 40) flyingClocks.splice(i, 1);
+      if (cl.life <= 0) flyingClocks.splice(i, 1);
     }
 
-    // 4. Crash Sparks
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const s = sparks[i];
-      s.life -= dt;
-      s.vy += 380 * dt;
-      s.x += s.vx * dt;
-      s.y += s.vy * dt;
-      if (s.life <= 0) { sparks.splice(i, 1); continue; }
-      ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
-      ctx.fillStyle = s.color;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
+    // 8. Shattered Clock Debris (Bells, Cogs, Springs, Shards!)
+    for (let i = clockDebris.length - 1; i >= 0; i--) {
+      const d = clockDebris[i];
+      d.life -= dt;
+      d.vy += 520 * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.rot += d.vRot * dt;
+      if (d.life <= 0 || d.y > H + 30) { clockDebris.splice(i, 1); continue; }
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, d.life / 0.45);
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.rot);
+      ctx.fillStyle = d.color;
+      ctx.strokeStyle = d.color;
+
+      if (d.kind === 'bell') {
+        ctx.beginPath();
+        ctx.arc(0, 0, d.size, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (d.kind === 'cog') {
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, d.size, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (d.kind === 'spring') {
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-8, -3);
+        ctx.lineTo(-4, 3);
+        ctx.lineTo(0, -3);
+        ctx.lineTo(4, 3);
+        ctx.lineTo(8, -3);
+        ctx.stroke();
+      } else if (d.kind === 'shard') {
+        ctx.beginPath();
+        ctx.moveTo(0, -d.size);
+        ctx.lineTo(d.size * 0.8, d.size * 0.6);
+        ctx.lineTo(-d.size * 0.8, d.size * 0.4);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, d.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 9. Comic "SMASH!" Impact Popup
+    for (let i = smashPopups.length - 1; i >= 0; i--) {
+      const sm = smashPopups[i];
+      sm.life -= dt;
+      sm.scale += (1.08 - sm.scale) * Math.min(1, dt * 18);
+      if (sm.life <= 0) { smashPopups.splice(i, 1); continue; }
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, sm.life / 0.25);
+      ctx.translate(sm.x, sm.y);
+      ctx.rotate(-0.14);
+      ctx.scale(sm.scale, sm.scale);
+      ctx.font = '800 20px "Fredoka", sans-serif';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#1b1106';
+      ctx.strokeText('SMASH!', -34, 6);
+      ctx.fillStyle = '#ffd966';
+      ctx.fillText('SMASH!', -34, 6);
+      ctx.restore();
     }
   }
 
@@ -330,10 +592,11 @@
   function resetBedroom() {
     clearTimers();
     busy = false;
+    isAlarmRinging = false;
     alarmsThrown = 0;
     pokeCount = 0;
     lightsOn = false;
-    sceneEl.classList.remove('lights-on');
+    sceneEl.classList.remove('lights-on', 'action-zoom');
     lightsBtn.classList.remove('active');
     alarmPropBtn.classList.remove('ringing', 'thrown');
     alarmCountTag.textContent = 'ALARM #1';
@@ -349,6 +612,8 @@
   function activateBurritoMode(reasonText) {
     clearTimers();
     busy = false;
+    isAlarmRinging = false;
+    sceneEl.classList.remove('action-zoom');
     setPose('burrito');
     wakeBannerEl.classList.remove('pop');
     burritoBadgeEl.classList.add('show');
@@ -359,6 +624,20 @@
     spawnFeathers(10);
     setWakeButton('refresh', 'UNWRAP BLANKET (RESET)');
     setSpeech(reasonText || 'STH pulled the blanket over her head and refuses to wake up.');
+  }
+
+  function settleAfterThrow() {
+    sceneEl.classList.remove('action-zoom');
+    if (lightsOn) {
+      setPose('blinded');
+      updateSleepMeter(40, false);
+      statusTextEl.textContent = 'BLINDED BY BRIGHT LIGHTS.';
+      setSpeech('STH: "AND TURN OFF THE SUN WHILE YOU ARE AT IT!!"');
+    } else {
+      triggerBedFlop();
+      updateSleepMeter(100, false);
+      statusTextEl.textContent = alarmsThrown >= 2 ? 'STH replied: "5 more minutes."' : "She's not dead. She's just sleeping.";
+    }
   }
 
   function triggerAlarmSequence() {
@@ -376,72 +655,71 @@
     busy = true;
     clearTimers();
     alarmsThrown += 1;
+    isAlarmRinging = true;
     alarmPropBtn.classList.remove('thrown');
     alarmPropBtn.classList.add('ringing');
     window.STH.audio.play('alarmRing');
     updateSleepMeter(35, false);
     setSpeech(`ALARM #${alarmsThrown} RINGING AT MAXIMUM VOLUME!`);
 
-    // Beat 1: STH shoots up furious with bedhead
+    // Beat 1: Camera zooms in + STH shoots up furious in WIND-UP pose!
     later(() => {
+      sceneEl.classList.add('action-zoom');
       setPose('grumpy');
       statusTextEl.textContent = 'WARNING: MORNING RAGE DETECTED.';
       if (alarmsThrown === 1) {
         setSpeech('STH: "WHO SET AN ALARM ON CHRISTMAS?!"');
       } else if (alarmsThrown === 2) {
-        setSpeech('STH: "ANOTHER ONE?! THROWING IT OUT THE WINDOW!"');
+        setSpeech('STH: "ANOTHER ONE?! THROWING IT AT THE WALL!"');
       } else {
         setSpeech('STH: "I SAID 5 MORE MINUTES!!"');
       }
-    }, 680);
+    }, 560);
 
-    // Beat 2: YEET the spinning alarm clock across the bedroom!
+    // Beat 2: EXPLOSIVE THROW POSE + Anime Speed Lines + Spinning Clock Launch!
     later(() => {
+      isAlarmRinging = false;
       alarmPropBtn.classList.remove('ringing');
       alarmPropBtn.classList.add('thrown');
-      sthEl.classList.add('yeeting');
+      setPose('throw');
+      spawnAnimeSpeedLines();
       window.STH.audio.play('yeet');
       launchFlyingAlarm();
-      setTimeout(() => sthEl.classList.remove('yeeting'), 380);
-    }, 1300);
+    }, 1060);
 
     // Beat 3: Aftermath
     if (alarmsThrown === 1) {
       later(() => {
-        setPose('sleep');
-        updateSleepMeter(100, false);
-        statusTextEl.textContent = "She's not dead. She's just sleeping.";
+        settleAfterThrow();
         alarmCountTag.textContent = 'ALARM #2';
         alarmPropBtn.classList.remove('thrown');
-        setSpeech('Alarm #1 destroyed. A backup Alarm #2 just appeared.');
+        if (!lightsOn) setSpeech('Alarm #1 smashed! A backup Alarm #2 just appeared.');
         busy = false;
-      }, 2450);
+      }, 2150);
     } else if (alarmsThrown === 2) {
       later(() => {
+        sceneEl.classList.remove('action-zoom');
         wakeBannerEl.classList.add('pop');
         window.STH.audio.play('chime');
         setSpeech('WAKE UP. IT’S CHRISTMAS.');
-      }, 2250);
+      }, 1950);
 
       later(() => {
-        setPose('sleep');
-        updateSleepMeter(100, false);
-        statusTextEl.textContent = 'STH replied: "5 more minutes."';
-        setSpeech('STH: "5 more minutes..." (went straight back to sleep)');
+        settleAfterThrow();
+        if (!lightsOn) setSpeech('STH: "5 more minutes..." (went straight back to sleep)');
         alarmCountTag.textContent = 'ALARM #3';
         alarmPropBtn.classList.remove('thrown');
         busy = false;
-      }, 3350);
+      }, 3050);
 
       later(() => {
         wakeBannerEl.classList.remove('pop');
-      }, 4500);
+      }, 4200);
     } else {
-      // Alarm #3 pushes her straight into Blanket Burrito Fortress!
       later(() => {
         alarmPropBtn.classList.remove('thrown');
         activateBurritoMode('STH: "5 more minutes... until next Christmas."');
-      }, 2200);
+      }, 2000);
     }
   }
 
@@ -472,7 +750,7 @@
         triggerAlarmSequence();
       } else if (action === 'pillow') {
         if (busy) return;
-        spawnFeathers(18);
+        spawnFeathers(20);
         triggerNudge();
         window.STH.audio.play('pillowPoof');
         window.STH.app.shakeScreen(stageEl);
@@ -495,11 +773,30 @@
         sceneEl.classList.toggle('lights-on', lightsOn);
         lightsBtn.classList.toggle('active', lightsOn);
         window.STH.audio.play('lightSwitch');
-        triggerNudge();
+
         if (lightsOn) {
-          setSpeech('STH: "TURN OFF THE SUN!! MY EYES!!"');
+          triggerWhiteFlash();
+          window.STH.app.shakeScreen(stageEl);
+
+          if (pose === 'burrito') {
+            triggerNudge();
+            setSpeech('Nice try. The Blanket Burrito blocks 100% of sunlight.');
+          } else if (!busy) {
+            setPose('blinded');
+            spawnSizzleSteam(5);
+            updateSleepMeter(40, false);
+            statusTextEl.textContent = 'VAMPIRE ALERT: BLINDED BY LIGHT!';
+            setSpeech('STH: "MY EYES!! TURN OFF THE SUN!!"');
+          }
         } else {
-          setSpeech('Cozy night lighting restored. Snoring resumes immediately.');
+          if (pose === 'blinded' && !busy) {
+            triggerBedFlop();
+            updateSleepMeter(100, false);
+            statusTextEl.textContent = "She's not dead. She's just sleeping.";
+            setSpeech('Cozy darkness restored. Snoring resumed in 0.2 seconds.');
+          } else {
+            setSpeech('Night lights restored.');
+          }
         }
       }
     });
@@ -518,6 +815,14 @@
       return;
     }
 
+    if (pose === 'blinded') {
+      triggerNudge();
+      spawnSizzleSteam(4);
+      window.STH.audio.play('peek');
+      setSpeech('STH: "I CANNOT SEE! TURN THE LIGHTS OFF FIRST!"');
+      return;
+    }
+
     pokeCount += 1;
     triggerNudge();
 
@@ -532,10 +837,10 @@
       setSpeech('Poke 2/3: STH glared at you... one more poke and she hides!');
       later(() => {
         if (pose === 'grumpy' && !busy) {
-          setPose('sleep');
+          triggerBedFlop();
           updateSleepMeter(95, false);
         }
-      }, 1500);
+      }, 1450);
     } else {
       activateBurritoMode('SECRET SLEEPING MODE! Tapped 3 times — she refuses to wake up.');
     }
@@ -572,6 +877,7 @@
 
   window.STH.app.onSceneLeave('ch-4', () => {
     isActive = false;
+    isAlarmRinging = false;
     clearTimers();
     if (snoreInterval) {
       clearInterval(snoreInterval);
