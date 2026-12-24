@@ -3,6 +3,10 @@ window.STH = window.STH || {};
 window.STH.audio = (function () {
   let ctx = null;
   let enabled = false;
+  let musicBoxStep = 0;
+
+  // Delicate Silent Night music-box notes (Hz)
+  const LULLABY = [784, 880, 784, 659, 784, 880, 784, 659, 1175, 1175, 988, 1046, 1046, 784];
 
   function initCtx() {
     if (!ctx) {
@@ -128,7 +132,6 @@ window.STH.audio = (function () {
       case 'light':
         tone(1046 + Math.random() * 400, 1480, 0.16, 'sine', 0.08);
         break;
-      // 8-bit Pixel Arcade SFX
       case 'pxJump':
         tone(240, 580, 0.11, 'square', 0.07);
         break;
@@ -150,7 +153,6 @@ window.STH.audio = (function () {
         tone(784, 784, 0.07, 'square', 0.06, 0.14);
         tone(1046, 1046, 0.16, 'square', 0.07, 0.21);
         break;
-      // Chapter 2 Hair Salon SFX
       case 'dryer':
         noiseBurst(0.95, 780, 0.16);
         tone(160, 210, 0.9, 'sawtooth', 0.04, 0);
@@ -172,7 +174,6 @@ window.STH.audio = (function () {
         noiseBurst(0.32, 1600, 0.07);
         tone(660, 990, 0.22, 'sine', 0.08, 0.05);
         break;
-      // Chapter 3 Shower Department SFX
       case 'shower':
         noiseBurst(1.15, 1350, 0.14, 0);
         break;
@@ -198,7 +199,6 @@ window.STH.audio = (function () {
         noiseBurst(0.55, 950, 0.22, 0.42);
         tone(180, 52, 0.24, 'sawtooth', 0.16, 0.44);
         break;
-      // Chapter 4 Sleeping Kingdom SFX
       case 'alarmRing':
         for (let i = 0; i < 8; i++) {
           tone(i % 2 === 0 ? 1180 : 1480, i % 2 === 0 ? 1240 : 1540, 0.06, 'square', 0.075, i * 0.065);
@@ -230,7 +230,6 @@ window.STH.audio = (function () {
         tone(320, 520, 0.18, 'triangle', 0.1, 0.05);
         tone(520, 420, 0.2, 'triangle', 0.09, 0.22);
         break;
-      // Chapter 5 Switzerland Dream SFX
       case 'windChime':
         tone(659, 659, 0.22, 'sine', 0.08, 0);
         tone(784, 784, 0.24, 'sine', 0.08, 0.09);
@@ -257,7 +256,6 @@ window.STH.audio = (function () {
         tone(440, 290, 0.48, 'sine', 0.08, 0);
         tone(290, 185, 0.42, 'sine', 0.06, 0.46);
         break;
-      // Chapter 6 Christmas Shopping SFX
       case 'cardTap':
         tone(1174, 1174, 0.07, 'sine', 0.1, 0);
         tone(1760, 1760, 0.12, 'sine', 0.1, 0.07);
@@ -280,6 +278,34 @@ window.STH.audio = (function () {
         tone(659, 659, 0.09, 'sine', 0.1, 0.11);
         tone(784, 784, 0.12, 'sine', 0.11, 0.18);
         tone(1046, 1046, 0.26, 'sine', 0.12, 0.26);
+        break;
+      // Chapter 7 Memory Room SFX
+      case 'musicBoxNote': {
+        const note = LULLABY[musicBoxStep % LULLABY.length];
+        musicBoxStep += 1;
+        tone(note, note, 0.65, 'sine', 0.075, 0);
+        tone(note * 2, note * 2, 0.28, 'sine', 0.025, 0);
+        break;
+      }
+      case 'wishChime':
+        tone(784, 784, 0.18, 'sine', 0.08, 0);
+        tone(988, 988, 0.2, 'sine', 0.08, 0.08);
+        tone(1175, 1175, 0.22, 'sine', 0.08, 0.16);
+        tone(1568, 1568, 0.42, 'sine', 0.09, 0.24);
+        break;
+      case 'pageFlip':
+        noiseBurst(0.18, 2400, 0.09, 0);
+        tone(520, 740, 0.1, 'sine', 0.05, 0.04);
+        break;
+      case 'waxSeal':
+        noiseBurst(0.12, 1300, 0.14, 0);
+        tone(660, 990, 0.18, 'sine', 0.09, 0.06);
+        tone(990, 1320, 0.3, 'sine', 0.09, 0.16);
+        break;
+      case 'snowGlobe':
+        noiseBurst(0.32, 3200, 0.08, 0);
+        tone(1175, 1568, 0.18, 'sine', 0.07, 0.03);
+        tone(1568, 2093, 0.24, 'sine', 0.07, 0.14);
         break;
     }
   }
