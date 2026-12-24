@@ -1,6 +1,7 @@
 /* ==========================================
-   CHAPTER 5 — THE SWITZERLAND DREAM (10-ASSET PRO CINEMATIC)
+   CHAPTER 5 — THE SWITZERLAND DREAM (v21 PRO CAMERA MODE)
    3 Seamless Backdrops (Day / Sunset / Aurora Night) + 7 STH Poses
+   + Quick Snap + Full Camera Viewfinder Mode + Saveable Postcard
    ========================================== */
 .swiss-scene {
   background: linear-gradient(180deg, #1b4965 0%, #2a6f5b 55%, #122922 100%);
@@ -40,7 +41,6 @@
 .swiss-scene[data-time="sunset"] .bg-sunset.loaded { opacity: 1; }
 .swiss-scene[data-time="night"] .bg-night.loaded { opacity: 1; }
 
-/* Soft Atmospheric Readability Scrims */
 .ch5-scrim {
   position: absolute;
   inset: 0;
@@ -70,11 +70,10 @@
 }
 
 @keyframes swissCameraFlash {
-  0% { opacity: 0.92; }
+  0% { opacity: 0.94; }
   100% { opacity: 0; }
 }
 
-/* 60FPS Live Alpine Canvas (Train Steam, Petals, Snow, Cocoa Steam, Fireflies, Zzz) */
 #ch5-fx-canvas {
   position: absolute;
   inset: 0;
@@ -163,11 +162,11 @@
   margin: 4px auto;
 }
 
-/* Interactive Viaduct Train Whistle Hotspot (Right Upper Bridge!) */
+/* Interactive Viaduct Train Whistle Hotspot */
 .swiss-train-btn {
   position: absolute;
   right: 8px;
-  top: 14%;
+  top: 10%;
   z-index: 22;
   display: inline-flex;
   align-items: center;
@@ -182,7 +181,7 @@
   font-size: 10px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.2s ease;
+  transition: transform 0.14s ease, opacity 0.25s ease, border-color 0.2s ease;
 }
 
 .swiss-train-btn .ui-icon {
@@ -196,7 +195,39 @@
   border-color: var(--sky-blue);
 }
 
-/* Hidden Banana #6 tucked near wooden alpine fence */
+/* Always-Ready Floating Quick-Snap Shutter Button */
+.ch5-quick-snap-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 16px;
+  z-index: 23;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: rgba(8, 22, 26, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--warm-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.25s ease, background 0.2s ease;
+}
+
+.ch5-quick-snap-btn .ui-icon {
+  width: 21px;
+  height: 21px;
+}
+
+.ch5-quick-snap-btn:active {
+  transform: scale(0.88);
+  background: rgba(244, 201, 122, 0.3);
+}
+
+/* Hidden Banana #6 */
 .ch5-banana {
   position: absolute;
   left: 10px;
@@ -222,7 +253,81 @@
   pointer-events: none;
 }
 
-/* Achievement Punchline Card (Appears when STH falls asleep in Switzerland!) */
+/* ==========================================
+   PRO CAMERA VIEWFINDER OVERLAY (IN CAMERA MODE)
+   ========================================== */
+.ch5-viewfinder {
+  position: absolute;
+  inset: 8px 6px 10px;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.25s ease, transform 0.28s ease;
+}
+
+.swiss-scene.cam-active .ch5-viewfinder {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Hide stage distractions while framing a shot in Camera Mode */
+.swiss-scene.cam-active .swiss-train-btn,
+.swiss-scene.cam-active .ch5-quick-snap-btn,
+.swiss-scene.cam-active .ch5-banana,
+.swiss-scene.cam-active .swiss-badge {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.vf-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(255, 248, 235, 0.88);
+  border-style: solid;
+  border-width: 0;
+}
+
+.vf-tl { top: 0; left: 0; border-top-width: 2.5px; border-left-width: 2.5px; border-radius: 4px 0 0 0; }
+.vf-tr { top: 0; right: 0; border-top-width: 2.5px; border-right-width: 2.5px; border-radius: 0 4px 0 0; }
+.vf-bl { bottom: 0; left: 0; border-bottom-width: 2.5px; border-left-width: 2.5px; border-radius: 0 0 0 4px; }
+.vf-br { bottom: 0; right: 0; border-bottom-width: 2.5px; border-right-width: 2.5px; border-radius: 0 0 4px 0; }
+
+.vf-hud-top {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(6, 18, 20, 0.68);
+  border: 1px solid rgba(255, 248, 235, 0.24);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fff8eb;
+  white-space: nowrap;
+}
+
+.vf-rec-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff5b5b;
+  box-shadow: 0 0 8px #ff5b5b;
+  animation: recBlink 1.2s ease-in-out infinite;
+}
+
+@keyframes recBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* Achievement Punchline Card */
 .swiss-badge {
   position: absolute;
   top: 4%;
@@ -326,12 +431,13 @@
   pointer-events: none;
 }
 
-/* Match STH's Lighting Dynamically to Day / Sunset / Aurora Night! */
-.swiss-scene[data-time="sunset"] .ch5-sth-img {
+.swiss-scene[data-time="sunset"] .ch5-sth-img,
+.postcard-photo-frame[data-time="sunset"] .postcard-sth {
   filter: drop-shadow(0 12px 18px rgba(42, 18, 12, 0.55)) sepia(0.14) saturate(1.12) brightness(1.02);
 }
 
-.swiss-scene[data-time="night"] .ch5-sth-img {
+.swiss-scene[data-time="night"] .ch5-sth-img,
+.postcard-photo-frame[data-time="night"] .postcard-sth {
   filter: drop-shadow(0 12px 22px rgba(6, 16, 30, 0.72)) brightness(0.9) contrast(1.06) hue-rotate(-6deg);
 }
 
@@ -355,7 +461,6 @@
 .ch5-sth[data-pose="yawn"].yawn-loaded .pose-yawn { opacity: 1; }
 .ch5-sth[data-pose="nap"].nap-loaded .pose-nap { opacity: 1; }
 
-/* Pose 1: Awe Breathing Wonder */
 .ch5-sth[data-pose="awe"] .pose-awe {
   animation: swissAweBounce 0.46s cubic-bezier(0.34, 1.56, 0.64, 1), swissIdleFloat 2.6s ease-in-out infinite 0.46s;
 }
@@ -371,7 +476,6 @@
   50% { transform: scale(0.985, 1.02) translateY(-4px); }
 }
 
-/* Pose 2: Joyful Alpine Hill Twirl */
 .ch5-sth[data-pose="twirl"] .pose-twirl {
   animation: alpineTwirlSpin 1.35s ease-in-out infinite;
 }
@@ -383,7 +487,6 @@
   75% { transform: translateY(-14px) rotate(-3deg) scale(1.04); }
 }
 
-/* Pose 3: Playful Snow Toss Hop */
 .ch5-sth[data-pose="snow"] .pose-snow {
   animation: snowTossHop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1), snowLaughBob 1.6s ease-in-out infinite 0.65s;
 }
@@ -399,7 +502,6 @@
   50% { transform: translateY(-6px) rotate(1.5deg); }
 }
 
-/* Pose 4: Tourist Selfie Strike */
 .ch5-sth[data-pose="camera"] .pose-camera {
   animation: selfiePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -410,7 +512,6 @@
   100% { transform: scale(1) rotate(0deg) translateY(0); }
 }
 
-/* Pose 5: Cozy Hot Cocoa Sway */
 .ch5-sth[data-pose="cocoa"] .pose-cocoa {
   animation: cocoaCozySway 2.8s ease-in-out infinite;
 }
@@ -420,7 +521,6 @@
   50% { transform: rotate(2.5deg) scale(1.02, 0.985); }
 }
 
-/* Pose 6: Big Sleepy Yawn Stretch */
 .ch5-sth[data-pose="yawn"] .pose-yawn {
   animation: sleepyStretch 1.9s ease-in-out infinite;
 }
@@ -431,7 +531,6 @@
   80% { transform: scale(1.03, 0.97) translateY(2px) rotate(1deg); }
 }
 
-/* Pose 7: Peaceful Swiss Meadow Nap */
 .ch5-sth[data-pose="nap"] .pose-nap {
   animation: meadowNapDrop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), meadowNapBreathe 3.2s ease-in-out infinite 0.5s;
 }
@@ -447,7 +546,6 @@
   50% { transform: scale(1.03, 0.97) translateY(3px); }
 }
 
-/* Quick Tap Hop */
 .ch5-sth.tapped .ch5-sth-img {
   animation: swissTapHop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
@@ -460,7 +558,7 @@
 }
 
 /* ==========================================
-   BOTTOM DIALOGUE & SWISS ACTIVITY DOCK
+   BOTTOM DOCK (EXPLORE MODE + CAMERA STUDIO MODE)
    ========================================== */
 .ch5-bottom {
   position: relative;
@@ -495,6 +593,33 @@
 .ch5-speech-bar.pop {
   transform: scale(1.02);
   background: rgba(107, 185, 232, 0.24);
+}
+
+.ch5-explore-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ch5-cam-panel {
+  display: none;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px;
+  border-radius: 18px;
+  background: rgba(6, 18, 20, 0.86);
+  border: 1px solid rgba(244, 201, 122, 0.38);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.swiss-scene.cam-active .ch5-explore-panel,
+.swiss-scene.cam-active .ch5-speech-bar {
+  display: none;
+}
+
+.swiss-scene.cam-active .ch5-cam-panel {
+  display: flex;
 }
 
 .swiss-tools {
@@ -580,6 +705,103 @@
   cursor: pointer;
 }
 
+/* Camera Studio 7-Pose Selector Strip */
+.cam-pose-label {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--warm-gold);
+}
+
+.cam-pose-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cam-pose-pill {
+  padding: 7px 2px;
+  border-radius: 10px;
+  border: 1px solid rgba(234, 244, 244, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(234, 244, 244, 0.85);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.cam-pose-pill.active {
+  border-color: var(--sky-blue);
+  background: rgba(107, 185, 232, 0.3);
+  color: #ffffff;
+}
+
+.cam-pose-pill:active {
+  transform: scale(0.92);
+}
+
+.cam-shutter-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.cam-side-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(234, 244, 244, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--soft-cream);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cam-side-btn:active { transform: scale(0.93); }
+
+/* Tactile iPhone-Style Round Shutter Button */
+.cam-shutter-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  background: transparent;
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 22px rgba(244, 201, 122, 0.45);
+  transition: transform 0.12s ease;
+}
+
+.cam-shutter-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffffff 0%, #fff2d6 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #173d31;
+}
+
+.cam-shutter-inner .ui-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.cam-shutter-btn:active {
+  transform: scale(0.88);
+}
+
 /* ==========================================
    SWISS POSTCARD SOUVENIR MODAL
    ========================================== */
@@ -640,9 +862,14 @@
   bottom: -4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 72%;
+  width: 74%;
   height: auto;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+
+.postcard-sth.is-nap {
+  bottom: 8px;
+  width: 78%;
 }
 
 .postcard-stamp {
@@ -671,11 +898,28 @@
 .postcard-sub {
   font-size: 11px;
   color: #556266;
-  margin-bottom: 11px;
+  margin-bottom: 12px;
+}
+
+.postcard-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.postcard-save {
+  padding: 10px 12px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6bb9e8 0%, #3d95cf 100%);
+  color: #06141a;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
 }
 
 .postcard-close {
-  padding: 9px 20px;
+  padding: 10px 12px;
   border: none;
   border-radius: 999px;
   background: #173d31;
@@ -683,4 +927,9 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.postcard-save:active,
+.postcard-close:active {
+  transform: scale(0.95);
 }
