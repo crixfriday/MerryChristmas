@@ -1,8 +1,8 @@
 /* ==========================================
-   CHAPTER 5 — THE SWITZERLAND DREAM (10-ASSET PRO ENGINE)
-   3 Seamless Backdrops (Day / Sunset / Aurora Night)
-   + 7 STH Poses (awe, twirl, snow, camera, cocoa, yawn, nap)
-   + 60FPS Canvas Alpine Weather, Train Steam, Cocoa Steam & Postcard Modal
+   CHAPTER 5 — THE SWITZERLAND DREAM (v21 PRO CAMERA MODE)
+   - Quick Snap captures ANY active pose + ANY sky anytime
+   - Camera Mode opens a viewfinder + 7-pose picker + Shutter button
+   - Save Photo renders a real downloadable PNG postcard
    ========================================== */
 (function () {
   const sceneEl = document.getElementById('ch-5');
@@ -30,16 +30,72 @@
   const speechEl = document.getElementById('ch5-speech');
   const storyBtn = document.getElementById('ch5-story-btn');
   const trainBtn = document.getElementById('ch5-train-btn');
+  const quickSnapBtn = document.getElementById('ch5-quick-snap-btn');
   const ch5Banana = document.getElementById('ch5-banana');
   const nextCh6Btn = document.getElementById('to-ch6-btn');
   const timeBtns = document.querySelectorAll('.time-pill-btn');
   const swissBtns = document.querySelectorAll('.swiss-btn');
 
+  // Camera Mode UI
+  const vfMetaEl = document.getElementById('ch5-vf-meta');
+  const camPosePills = document.querySelectorAll('.cam-pose-pill');
+  const shutterBtn = document.getElementById('ch5-shutter-btn');
+  const camExitBtn = document.getElementById('ch5-cam-exit-btn');
+  const camRandBtn = document.getElementById('ch5-cam-rand-btn');
+
   // Swiss Postcard Modal
   const postcardModal = document.getElementById('postcard-modal');
+  const postcardFrame = document.getElementById('postcard-frame');
   const postcardBg = document.getElementById('postcard-bg');
+  const postcardSth = document.getElementById('postcard-sth');
+  const postcardCaption = document.getElementById('postcard-caption');
   const postcardSub = document.getElementById('postcard-sub');
+  const postcardSave = document.getElementById('postcard-save');
   const postcardClose = document.getElementById('postcard-close');
+
+  const POSE_META = {
+    awe: {
+      label: 'AWE',
+      caption: 'Dream Come True in the Alps!',
+      line: 'STH: "I am never leaving Switzerland!"'
+    },
+    twirl: {
+      label: 'TWIRL',
+      caption: 'Main Character Spin!',
+      line: 'The hills are alive! STH refuses to stop spinning.'
+    },
+    snow: {
+      label: 'SNOW',
+      caption: 'Swiss Snow Celebration!',
+      line: 'Fresh Swiss snow! 10/10 would throw again.'
+    },
+    camera: {
+      label: 'SELFIE',
+      caption: 'Greetings from Switzerland!',
+      line: 'Peace sign ready! Tap the shutter whenever you want.'
+    },
+    cocoa: {
+      label: 'COCOA',
+      caption: 'Hot Chocolate & Mountain Views',
+      line: 'Swiss hot chocolate + marshmallows = maximum cozy.'
+    },
+    yawn: {
+      label: 'YAWN',
+      caption: 'Fresh Mountain Air = Sleepy',
+      line: 'Too much fresh mountain air... getting sleepy...'
+    },
+    nap: {
+      label: 'NAP',
+      caption: 'Professional Sleeper Abroad',
+      line: '"She travelled halfway across the world just to sleep in another country."'
+    }
+  };
+
+  const TIME_META = {
+    day: { label: 'DAY', bg: 'assets/swiss-day.jpg?v=20', sub: 'Sunny Matterhorn' },
+    sunset: { label: 'SUNSET', bg: 'assets/swiss-sunset.jpg?v=20', sub: 'Golden Hour Alps' },
+    night: { label: 'AURORA', bg: 'assets/swiss-night.jpg?v=20', sub: 'Starry Northern Lights' }
+  };
 
   function bindImage(imgEl, onReady) {
     if (!imgEl) return;
@@ -63,9 +119,11 @@
   let lastTs = 0;
   let elapsed = 0;
 
-  let currentTime = 'day'; // day | sunset | night
-  let currentPose = 'awe'; // awe | twirl | snow | camera | cocoa | yawn | nap
+  let currentTime = 'day';
+  let currentPose = 'awe';
   let storyPlaying = false;
+  let cameraMode = false;
+  let lastShot = { pose: 'awe', time: 'day', caption: '', sub: '' };
   let timers = [];
 
   let W = 390;
@@ -110,31 +168,206 @@
     storyBtn.innerHTML = `<i data-icon="${iconName}">${ic}</i><span>${label}</span>`;
   }
 
+  function updateViewfinderHud() {
+    if (!vfMetaEl) return;
+    const tLabel = (TIME_META[currentTime] && TIME_META[currentTime].label) || 'DAY';
+    const pLabel = (POSE_META[currentPose] && POSE_META[currentPose].label) || 'AWE';
+    vfMetaEl.textContent = `SWISS CAM • ${tLabel} · ${pLabel}`;
+  }
+
+  function setCameraMode(on) {
+    cameraMode = on;
+    sceneEl.classList.toggle('cam-active', on);
+    if (on) {
+      if (storyPlaying) stopStory();
+      updateViewfinderHud();
+    }
+  }
+
   function setTimeOfDay(mode, announce = false) {
     currentTime = mode;
     sceneEl.setAttribute('data-time', mode);
     timeBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-swiss-time') === mode));
     seedAmbientParticles();
+    updateViewfinderHud();
 
-    if (announce) {
+    if (announce && !cameraMode) {
       window.STH.audio.play('windChime');
       if (mode === 'day') setSpeech('Crisp Swiss Alps midday — fresh snow & emerald hills.');
       else if (mode === 'sunset') setSpeech('Golden-hour alpenglow over the Matterhorn.');
       else setSpeech('Starry alpine night with dancing Northern Lights.');
+    } else if (announce) {
+      window.STH.audio.play('windChime');
     }
+  }
+
+  function triggerPoseFx(poseName) {
+    if (poseName === 'snow') { spawnSnowTossBurst(); window.STH.audio.play('snowToss'); }
+    else if (poseName === 'twirl') { spawnTwirlPetals(14); window.STH.audio.play('windChime'); }
+    else if (poseName === 'cocoa') { spawnCocoaSteam(); window.STH.audio.play('cocoaSip'); }
+    else if (poseName === 'yawn') { window.STH.audio.play('yawn'); }
+    else if (poseName === 'nap') { spawnZzz(); window.STH.audio.play('snore'); }
+    else { window.STH.audio.play('peek'); }
   }
 
   function setPose(poseName) {
     currentPose = poseName;
     sthEl.setAttribute('data-pose', poseName);
     swissBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-swiss-pose') === poseName));
+    camPosePills.forEach((p) => p.classList.toggle('active', p.getAttribute('data-cam-pose') === poseName));
+    updateViewfinderHud();
 
-    if (poseName === 'nap') {
+    if (poseName === 'nap' && !cameraMode) {
       badgeEl.classList.add('show');
     } else {
       badgeEl.classList.remove('show');
     }
   }
+
+  // ==========================================
+  // CAPTURE ANY CURRENT POSE + ANY CURRENT SKY!
+  // ==========================================
+  function captureCurrentMoment() {
+    window.STH.audio.unlock();
+    window.STH.app.updateAudioIcon();
+    if (storyPlaying) stopStory();
+
+    triggerFlash();
+    window.STH.audio.play('camera');
+
+    const pInfo = POSE_META[currentPose] || POSE_META.awe;
+    const tInfo = TIME_META[currentTime] || TIME_META.day;
+    const activePoseImg = poseImgs[currentPose] || poseImgs.awe;
+
+    lastShot = {
+      pose: currentPose,
+      time: currentTime,
+      caption: pInfo.caption,
+      sub: `${tInfo.sub} • Pose: ${pInfo.label}`
+    };
+
+    postcardFrame.setAttribute('data-time', currentTime);
+    postcardBg.src = tInfo.bg;
+    postcardSth.src = activePoseImg ? activePoseImg.src : 'assets/sth-swiss-awe.png?v=20';
+    postcardSth.classList.toggle('is-nap', currentPose === 'nap');
+    postcardCaption.textContent = lastShot.caption;
+    postcardSub.textContent = lastShot.sub;
+    postcardSave.textContent = 'Save Photo';
+
+    later(() => {
+      postcardModal.classList.add('open');
+    }, 220);
+  }
+
+  // Export real high-res PNG postcard (uses iPhone Share/Save sheet or download)
+  async function savePostcardPng() {
+    const out = document.createElement('canvas');
+    const cw = 900;
+    const ch = 1220;
+    out.width = cw;
+    out.height = ch;
+    const octx = out.getContext('2d');
+
+    // White postcard paper background
+    octx.fillStyle = '#fffdf7';
+    octx.fillRect(0, 0, cw, ch);
+
+    const pad = 42;
+    const frameW = cw - pad * 2;
+    const frameH = Math.round(frameW * 1.25);
+
+    const bgEl = currentTime === 'sunset' ? bgSunset : currentTime === 'night' ? bgNight : bgDay;
+    const sthImgEl = poseImgs[lastShot.pose] || poseImgs.awe;
+
+    // Draw cropped Swiss Alps backdrop (object-fit: cover)
+    octx.save();
+    octx.beginPath();
+    octx.rect(pad, pad, frameW, frameH);
+    octx.clip();
+
+    if (bgEl && bgEl.complete && bgEl.naturalWidth > 0) {
+      const scale = Math.max(frameW / bgEl.naturalWidth, frameH / bgEl.naturalHeight);
+      const dw = bgEl.naturalWidth * scale;
+      const dh = bgEl.naturalHeight * scale;
+      const dx = pad + (frameW - dw) / 2;
+      const dy = pad + (frameH - dh) * 0.45;
+      octx.drawImage(bgEl, dx, dy, dw, dh);
+    } else {
+      octx.fillStyle = '#143642';
+      octx.fillRect(pad, pad, frameW, frameH);
+    }
+
+    // Draw STH in her exact captured pose
+    if (sthImgEl && sthImgEl.complete && sthImgEl.naturalWidth > 0) {
+      const isNap = lastShot.pose === 'nap';
+      const sw = frameW * (isNap ? 0.78 : 0.74);
+      const sh = sw * (sthImgEl.naturalHeight / sthImgEl.naturalWidth);
+      const sx = pad + (frameW - sw) / 2;
+      const sy = pad + frameH - sh - (isNap ? 24 : -10);
+      octx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      octx.shadowBlur = 24;
+      octx.shadowOffsetY = 12;
+      octx.drawImage(sthImgEl, sx, sy, sw, sh);
+      octx.shadowColor = 'transparent';
+    }
+
+    // Red SWISS ALPS postal stamp
+    octx.save();
+    octx.translate(pad + frameW - 110, pad + 56);
+    octx.rotate(0.1);
+    octx.fillStyle = 'rgba(217, 69, 69, 0.92)';
+    octx.fillRect(-74, -22, 148, 44);
+    octx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    octx.lineWidth = 3;
+    octx.setLineDash([6, 4]);
+    octx.strokeRect(-70, -18, 140, 36);
+    octx.fillStyle = '#ffffff';
+    octx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    octx.fillText('SWISS ALPS', 0, 1);
+    octx.restore();
+    octx.restore();
+
+    // Postcard bottom caption
+    octx.fillStyle = '#173d31';
+    octx.font = '700 38px "Fredoka", sans-serif';
+    octx.textAlign = 'center';
+    octx.fillText(lastShot.caption, cw / 2, pad + frameH + 66);
+
+    octx.fillStyle = '#556266';
+    octx.font = '600 24px "Plus Jakarta Sans", sans-serif';
+    octx.fillText(lastShot.sub, cw / 2, pad + frameH + 106);
+
+    try {
+      const blob = await new Promise((resolve) => out.toBlob(resolve, 'image/png'));
+      if (blob && navigator.canShare) {
+        const file = new File([blob], `sth-switzerland-${lastShot.pose}.png`, { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'STH in Switzerland' });
+          postcardSave.textContent = 'Saved!';
+          return;
+        }
+      }
+      const link = document.createElement('a');
+      link.download = `sth-switzerland-${lastShot.pose}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      postcardSave.textContent = 'Saved!';
+    } catch (err) {
+      postcardSave.textContent = 'Take Screenshot';
+    }
+  }
+
+  postcardSave.addEventListener('click', () => {
+    window.STH.audio.play('chime');
+    savePostcardPng();
+  });
+
+  postcardClose.addEventListener('click', () => postcardModal.classList.remove('open'));
+  postcardModal.addEventListener('click', (e) => {
+    if (e.target === postcardModal) postcardModal.classList.remove('open');
+  });
 
   // ==========================================
   // 60FPS ALPINE ATMOSPHERE CANVAS ENGINE
@@ -246,14 +479,12 @@
 
     elapsed += dt;
 
-    // Gentle continuous Swiss train chimney steam on the stone viaduct
     steamTimer -= dt;
     if (steamTimer <= 0) {
       spawnTrainSteamPuff(1);
       steamTimer = 0.48;
     }
 
-    // Continuous pose-specific VFX!
     if (currentPose === 'cocoa') {
       cocoaTimer -= dt;
       if (cocoaTimer <= 0) {
@@ -274,7 +505,6 @@
       }
     }
 
-    // 1. Subtle Lake Shimmer Sparkles (Mid-screen lake band)
     for (let i = 0; i < 6; i++) {
       const shimmer = Math.sin(elapsed * 3.2 + i * 1.4);
       if (shimmer > 0.35) {
@@ -290,7 +520,6 @@
       }
     }
 
-    // 2. Viaduct Train Steam Puffs
     for (let i = trainSteam.length - 1; i >= 0; i--) {
       const st = trainSteam[i];
       st.life -= dt;
@@ -308,7 +537,6 @@
       ctx.fill();
     }
 
-    // 3. Ambient Alpine Petals (Day), Golden Dust (Sunset), or Glowing Fireflies (Night)
     for (const p of ambientParticles) {
       p.phase += dt * 2.4;
       p.x += (p.vx + Math.sin(p.phase) * 10) * dt;
@@ -346,7 +574,6 @@
       ctx.restore();
     }
 
-    // 4. Action Particles (Snow Toss & Twirl Petals)
     for (let i = actionParticles.length - 1; i >= 0; i--) {
       const a = actionParticles[i];
       a.life -= dt;
@@ -374,7 +601,6 @@
       ctx.restore();
     }
 
-    // 5. Rising Hot Cocoa Steam
     for (let i = cocoaSteam.length - 1; i >= 0; i--) {
       const cs = cocoaSteam[i];
       cs.life -= dt;
@@ -393,7 +619,6 @@
       ctx.fill();
     }
 
-    // 6. Floating Swiss Nap Zzzs
     for (let i = zzzList.length - 1; i >= 0; i--) {
       const z = zzzList[i];
       z.life -= dt;
@@ -422,7 +647,7 @@
     rafId = requestAnimationFrame(loop);
   }
 
-  // Subtle Touch Parallax on the Swiss Alps Backdrop
+  // Subtle Touch Parallax
   let dragStartX = null;
   stageEl.addEventListener('pointerdown', (e) => { dragStartX = e.clientX; });
   stageEl.addEventListener('pointermove', (e) => {
@@ -436,30 +661,6 @@
   };
   stageEl.addEventListener('pointerup', resetParallax);
   stageEl.addEventListener('pointercancel', resetParallax);
-
-  // ==========================================
-  // INTERACTIVE SWISS POSTCARD SOUVENIR
-  // ==========================================
-  function openPostcard() {
-    const bgMap = {
-      day: 'assets/swiss-day.jpg?v=20',
-      sunset: 'assets/swiss-sunset.jpg?v=20',
-      night: 'assets/swiss-night.jpg?v=20'
-    };
-    const subMap = {
-      day: 'Sunny Alps • 0% stress, 100% main character',
-      sunset: 'Golden Hour Matterhorn • 400 selfies taken',
-      night: 'Aurora Borealis Night • Still refused to leave the lake'
-    };
-    postcardBg.src = bgMap[currentTime] || bgMap.day;
-    postcardSub.textContent = subMap[currentTime] || subMap.day;
-    postcardModal.classList.add('open');
-  }
-
-  postcardClose.addEventListener('click', () => postcardModal.classList.remove('open'));
-  postcardModal.addEventListener('click', (e) => {
-    if (e.target === postcardModal) postcardModal.classList.remove('open');
-  });
 
   // ==========================================
   // 7-POSE AUTO-PLAY CINEMATIC SWISS STORY
@@ -477,22 +678,21 @@
 
     if (storyPlaying) {
       stopStory();
-      setSpeech('Free explore mode! Tap any pose or sky time.');
+      setSpeech('Free explore mode! Tap any pose, sky, or Quick Snap.');
       return;
     }
 
+    setCameraMode(false);
     clearTimers();
     storyPlaying = true;
     setStoryBtn('pause', 'STOP MOVIE');
 
-    // Beat 1: Midday Arrival — Pure Awe
     setTimeOfDay('day');
     setPose('awe');
     sceneEl.classList.add('story-zoom');
     window.STH.audio.play('windChime');
     setSpeech('STH finally arrives in Switzerland. Pure dream come true.');
 
-    // Beat 2: Joyful Twirl on the Alpine Hills
     later(() => {
       setPose('twirl');
       spawnTwirlPetals(16);
@@ -500,7 +700,6 @@
       setSpeech('Twirling across the green hills like a movie character!');
     }, 2200);
 
-    // Beat 3: Playful Snow Toss
     later(() => {
       setPose('snow');
       spawnSnowTossBurst();
@@ -509,7 +708,6 @@
       setSpeech('Throwing Swiss mountain snow in the air!');
     }, 4500);
 
-    // Beat 4: Golden Sunset + Tourist Selfie Flash!
     later(() => {
       setTimeOfDay('sunset');
       setPose('camera');
@@ -518,7 +716,6 @@
       setSpeech('Golden hour at the Matterhorn! 400 photos in 3 minutes.');
     }, 6900);
 
-    // Beat 5: Cozy Swiss Hot Chocolate
     later(() => {
       setPose('cocoa');
       spawnCocoaSteam();
@@ -526,7 +723,6 @@
       setSpeech('Warm Swiss hot chocolate by the lake... getting super cozy.');
     }, 9300);
 
-    // Beat 6: Starry Aurora Night + Big Sleepy Yawn
     later(() => {
       setTimeOfDay('night');
       setPose('yawn');
@@ -535,7 +731,6 @@
       setSpeech('The Northern Lights are out... wait, why is she yawning?!');
     }, 11800);
 
-    // Beat 7: Punchline — Falls Fast Asleep in Switzerland!
     later(() => {
       sceneEl.classList.remove('story-zoom');
       setPose('nap');
@@ -548,7 +743,7 @@
   }
 
   // ==========================================
-  // INTERACTIVE CONTROLS
+  // INTERACTIVE CONTROLS & CAMERA MODE
   // ==========================================
   timeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -566,28 +761,29 @@
       window.STH.app.updateAudioIcon();
       if (storyPlaying) stopStory();
 
+      if (action === 'camera') {
+        // Enter Pro Camera Mode keeping the user's current pose!
+        setCameraMode(true);
+        window.STH.audio.play('chime');
+        return;
+      }
+
       if (action === 'twirl') {
         setPose('twirl');
         spawnTwirlPetals(16);
         window.STH.audio.play('windChime');
-        setSpeech('The hills are alive! STH refuses to stop spinning.');
+        setSpeech(POSE_META.twirl.line);
       } else if (action === 'snow') {
         setPose('snow');
         spawnSnowTossBurst();
         window.STH.audio.play('snowToss');
         window.STH.app.shakeScreen(stageEl);
-        setSpeech('Fresh Swiss snow! 10/10 would throw again.');
-      } else if (action === 'camera') {
-        setPose('camera');
-        triggerFlash();
-        window.STH.audio.play('camera');
-        setSpeech('Cheese! Postcard snapped from the Swiss Alps.');
-        later(() => openPostcard(), 340);
+        setSpeech(POSE_META.snow.line);
       } else if (action === 'cocoa') {
         setPose('cocoa');
         spawnCocoaSteam();
         window.STH.audio.play('cocoaSip');
-        setSpeech('Swiss hot chocolate + marshmallows = maximum cozy.');
+        setSpeech(POSE_META.cocoa.line);
       } else if (action === 'nap') {
         setPose('yawn');
         window.STH.audio.play('yawn');
@@ -596,13 +792,43 @@
           setPose('nap');
           spawnZzz();
           window.STH.audio.play('snore');
-          setSpeech('"She travelled halfway across the world just to sleep in another country."');
+          setSpeech(POSE_META.nap.line);
         }, 1250);
       }
     });
   });
 
-  // Tap STH directly to cycle cute poses!
+  // Camera Mode 7-Pose Strip
+  camPosePills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const p = pill.getAttribute('data-cam-pose');
+      setPose(p);
+      triggerPoseFx(p);
+    });
+  });
+
+  // Camera Mode Big Shutter + Floating Quick-Snap Button
+  shutterBtn.addEventListener('click', captureCurrentMoment);
+  quickSnapBtn.addEventListener('click', captureCurrentMoment);
+
+  camExitBtn.addEventListener('click', () => {
+    setCameraMode(false);
+    window.STH.audio.play('chime');
+    if (currentPose === 'nap') badgeEl.classList.add('show');
+    setSpeech('Exited Camera Mode. Tap the floating shutter anytime to snap!');
+  });
+
+  camRandBtn.addEventListener('click', () => {
+    const poses = ['awe', 'twirl', 'snow', 'camera', 'cocoa', 'yawn', 'nap'];
+    const times = ['day', 'sunset', 'night'];
+    const nextPose = poses[Math.floor(Math.random() * poses.length)];
+    const nextTime = times[Math.floor(Math.random() * times.length)];
+    setTimeOfDay(nextTime, false);
+    setPose(nextPose);
+    triggerPoseFx(nextPose);
+  });
+
+  // Tap STH directly to cycle poses (works in BOTH Explore & Camera Mode!)
   sthEl.addEventListener('click', () => {
     window.STH.audio.unlock();
     window.STH.app.updateAudioIcon();
@@ -613,36 +839,15 @@
     sthEl.classList.add('tapped');
     setTimeout(() => sthEl.classList.remove('tapped'), 380);
 
-    if (currentPose === 'nap') {
-      setPose('awe');
-      window.STH.audio.play('peek');
-      setSpeech('STH woke up! "Wait, did I miss the sunrise again?!"');
-    } else {
-      const cycle = ['awe', 'twirl', 'snow', 'camera', 'cocoa', 'yawn', 'nap'];
-      const next = cycle[(cycle.indexOf(currentPose) + 1) % cycle.length];
-      setPose(next);
-      if (next === 'snow') { spawnSnowTossBurst(); window.STH.audio.play('snowToss'); }
-      else if (next === 'twirl') { spawnTwirlPetals(12); window.STH.audio.play('windChime'); }
-      else if (next === 'camera') { triggerFlash(); window.STH.audio.play('camera'); }
-      else if (next === 'cocoa') { spawnCocoaSteam(); window.STH.audio.play('cocoaSip'); }
-      else if (next === 'yawn') { window.STH.audio.play('yawn'); }
-      else if (next === 'nap') { spawnZzz(); window.STH.audio.play('snore'); }
-      else { window.STH.audio.play('peek'); }
-
-      const lines = {
-        awe: 'STH: "I am never leaving Switzerland!"',
-        twirl: 'Spinning across the green alpine hills!',
-        snow: 'Snow fight in the Swiss Alps!',
-        camera: 'Selfie time! Tap Photo below to view your Swiss Postcard.',
-        cocoa: 'Warm marshmallow cocoa with a Matterhorn view.',
-        yawn: 'Too much fresh mountain air... getting sleepy...',
-        nap: '"She travelled halfway across the world just to sleep in another country."'
-      };
-      setSpeech(lines[next]);
+    const cycle = ['awe', 'twirl', 'snow', 'camera', 'cocoa', 'yawn', 'nap'];
+    const next = cycle[(cycle.indexOf(currentPose) + 1) % cycle.length];
+    setPose(next);
+    triggerPoseFx(next);
+    if (!cameraMode && POSE_META[next]) {
+      setSpeech(POSE_META[next].line);
     }
   });
 
-  // Tap Swiss Express Train Whistle!
   trainBtn.addEventListener('click', () => {
     window.STH.audio.unlock();
     window.STH.app.updateAudioIcon();
@@ -667,9 +872,10 @@
   window.STH.app.onSceneEnter('ch-5', () => {
     isActive = true;
     stopStory();
+    setCameraMode(false);
     setTimeOfDay('day');
     setPose('awe');
-    setSpeech('Welcome to Switzerland! Tap LIVE THE SWISS DREAM or explore poses.');
+    setSpeech('Welcome to Switzerland! Pick any pose & tap Camera or Quick Snap.');
     requestAnimationFrame(() => {
       resizeCanvas();
       lastTs = 0;
@@ -680,6 +886,7 @@
   window.STH.app.onSceneLeave('ch-5', () => {
     isActive = false;
     stopStory();
+    setCameraMode(false);
     postcardModal.classList.remove('open');
     if (rafId) {
       cancelAnimationFrame(rafId);
