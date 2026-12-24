@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/chapter3.css?v=17" />
   <link rel="stylesheet" href="css/chapter4.css?v=19" />
   <link rel="stylesheet" href="css/chapter5.css?v=21" />
+  <link rel="stylesheet" href="css/chapter6.css?v=22" />
   <link rel="stylesheet" href="css/loader.css?v=17" />
 </head>
 <body class="is-loading">
@@ -569,7 +570,7 @@
     </section>
 
     <!-- ==========================================
-         CHAPTER 5 — THE SWITZERLAND DREAM (PRO CAMERA MODE)
+         CHAPTER 5 — THE SWITZERLAND DREAM
          ========================================== -->
     <section id="ch-5" class="scene swiss-scene" data-chapter="CH 5 · SWITZERLAND" data-time="day">
       <div id="ch5-bg-wrap" class="swiss-bg-wrap">
@@ -599,7 +600,6 @@
       </div>
 
       <div id="ch5-stage" class="ch5-stage">
-        <!-- Camera Viewfinder Overlay (Shows in Camera Mode) -->
         <div id="ch5-viewfinder" class="ch5-viewfinder" aria-hidden="true">
           <span class="vf-corner vf-tl"></span>
           <span class="vf-corner vf-tr"></span>
@@ -611,30 +611,25 @@
           </div>
         </div>
 
-        <!-- Interactive Viaduct Train Whistle -->
         <button id="ch5-train-btn" class="swiss-train-btn" aria-label="Blow Swiss train whistle">
           <i data-icon="train"></i>
           <span>Whistle</span>
         </button>
 
-        <!-- Always-Ready Quick-Snap Button (Captures Current Pose Anytime!) -->
         <button id="ch5-quick-snap-btn" class="ch5-quick-snap-btn" aria-label="Snap photo of current pose" title="Quick Snap">
           <i data-icon="camera"></i>
         </button>
 
-        <!-- Hidden Banana #6 -->
         <button id="ch5-banana" class="ch5-banana" aria-label="Collect hidden banana">
           <i data-icon="banana"></i>
         </button>
 
-        <!-- Achievement Punchline Card -->
         <div id="ch5-badge" class="swiss-badge">
           <div class="swiss-badge-kicker">SWITZERLAND ACHIEVEMENT UNLOCKED</div>
           <div class="swiss-badge-title">PROFESSIONAL SLEEPER ABROAD</div>
           <p class="swiss-badge-sub">“She travelled halfway across the world just to sleep in another country.”</p>
         </div>
 
-        <!-- 7-Pose Switzerland Character Rig -->
         <div id="ch5-sth" class="ch5-sth" data-pose="awe" role="button" aria-label="Tap STH">
           <div class="ch5-ground-shadow"></div>
           <img id="ch5-awe-img" class="ch5-sth-img pose-awe" src="assets/sth-swiss-awe.png?v=20" alt="STH gazing in awe at the Swiss Alps" />
@@ -653,7 +648,6 @@
           Welcome to Switzerland! Pick any pose & tap Camera or Quick Snap.
         </div>
 
-        <!-- EXPLORE MODE PANEL -->
         <div class="ch5-explore-panel">
           <div class="swiss-tools">
             <button class="swiss-btn" data-swiss-pose="twirl"><i data-icon="wind"></i><span>Twirl</span></button>
@@ -675,7 +669,6 @@
           </div>
         </div>
 
-        <!-- CAMERA STUDIO MODE PANEL (PICK ANY OF THE 7 POSES + SNAP!) -->
         <div class="ch5-cam-panel">
           <div class="cam-pose-label">PICK ANY POSE & TAP SHUTTER</div>
           <div class="cam-pose-strip">
@@ -703,24 +696,107 @@
     </section>
 
     <!-- ==========================================
-         CHAPTERS 6–8 FULL-SCREEN PAGES
+         CHAPTER 6 — MONKEY'S CHRISTMAS SHOPPING (8-ASSET PRO)
          ========================================== -->
-    <section id="ch-6" class="scene placeholder-scene" data-chapter="CH 6 · SHOPPING">
-      <div class="placeholder-card">
-        <span class="chapter-tag">CHAPTER 6</span>
-        <h2>Monkey's Christmas Shopping</h2>
-        <p>$1,000 → $0.00. Financially irresponsible, emotionally satisfied.</p>
-        <div class="placeholder-nav">
-          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-5', true)">
-            <i data-icon="arrowLeft"></i><span>Ch 5</span>
+    <section id="ch-6" class="scene mall-scene" data-chapter="CH 6 · SHOPPING">
+      <img id="mall-bg-img" class="mall-bg-img" src="assets/mall.jpg?v=22" alt="Grand luxury Christmas shopping mall" />
+      <div class="ch6-scrim"></div>
+
+      <!-- 60FPS Gold Coins, Card Ripple Waves, Price Tags & Confetti Canvas -->
+      <canvas id="ch6-fx-canvas"></canvas>
+
+      <div class="ch6-header">
+        <h2 class="ch6-title">Monkey's Christmas Shopping</h2>
+        <div id="ch6-wallet-card" class="wallet-card">
+          <div class="wallet-top-row">
+            <span class="wallet-kicker"><i data-icon="wallet"></i> STH GOLD CARD</span>
+            <span id="ch6-bags-count" class="wallet-bags-pill">0 BAGS</span>
+          </div>
+          <div class="wallet-mid-row">
+            <span id="ch6-balance" class="wallet-balance">$1,000.00</span>
+            <span id="ch6-wallet-status" class="wallet-status-tag">VIP LIMIT ACTIVE</span>
+          </div>
+          <div class="wallet-bar-track">
+            <div id="ch6-wallet-bar" class="wallet-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ch6-stage" class="ch6-stage">
+        <!-- View Live Receipt Button -->
+        <button id="ch6-receipt-btn" class="ch6-receipt-btn" aria-label="View shopping receipt">
+          <i data-icon="receipt"></i>
+          <span>Receipt</span>
+        </button>
+
+        <!-- Hidden Banana #7 -->
+        <button id="ch6-banana" class="ch6-banana" aria-label="Collect hidden banana">
+          <i data-icon="banana"></i>
+        </button>
+
+        <!-- CARD DECLINED Comic Stamp -->
+        <div id="ch6-declined-banner" class="declined-banner">CARD DECLINED!</div>
+
+        <!-- Final Punchline Verdict Card -->
+        <div id="ch6-verdict-card" class="shop-verdict-card">
+          <div class="verdict-kicker">CHRISTMAS SHOPPING COMPLETE</div>
+          <div class="verdict-title">$1,000.00 → $0.00</div>
+          <p class="verdict-sub">“Financially irresponsible, emotionally satisfied.”</p>
+        </div>
+
+        <!-- 7-Pose Luxury Shopping Character Rig -->
+        <div id="ch6-sth" class="ch6-sth" data-pose="ready" role="button" aria-label="Tap STH">
+          <div class="ch6-marble-shadow"></div>
+          <img id="ch6-ready-img" class="ch6-sth-img pose-ready" src="assets/sth-shop-ready.png?v=22" alt="STH holding up her shiny gold credit card" />
+          <img id="ch6-stars-img" class="ch6-sth-img pose-stars" src="assets/sth-shop-stars.png?v=22" alt="STH starry-eyed looking at luxury gifts" />
+          <img id="ch6-swipe-img" class="ch6-sth-img pose-swipe" src="assets/sth-shop-swipe.png?v=22" alt="STH swiping her gold credit card" />
+          <img id="ch6-bags-img" class="ch6-sth-img pose-bags" src="assets/sth-shop-bags.png?v=22" alt="STH strutting with luxury shopping bags" />
+          <img id="ch6-buried-img" class="ch6-sth-img pose-buried" src="assets/sth-shop-buried.png?v=22" alt="STH balancing a giant mountain of shopping bags" />
+          <img id="ch6-broke-img" class="ch6-sth-img pose-broke" src="assets/sth-shop-broke.png?v=22" alt="STH shocked holding an empty upside-down wallet" />
+          <img id="ch6-proud-img" class="ch6-sth-img pose-proud" src="assets/sth-shop-proud.png?v=22" alt="STH winking proudly surrounded by shopping bags" />
+          <div class="ch6-fallback"><i data-icon="monkeyBadge"></i></div>
+        </div>
+      </div>
+
+      <div class="ch6-bottom">
+        <div id="ch6-speech" class="ch6-speech-bar">
+          Gold card ready ($1,000 limit). Tap any boutique item to start!
+        </div>
+
+        <div class="shop-items-grid">
+          <button class="shop-item-btn" data-shop-item="bag">
+            <i data-icon="bag"></i><span>Bag</span><span class="shop-price">$280</span>
           </button>
-          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-7', true)">
-            <span>Ch 7</span><i data-icon="arrowRight"></i>
+          <button class="shop-item-btn" data-shop-item="plush">
+            <i data-icon="heart"></i><span>Plush</span><span class="shop-price">$140</span>
+          </button>
+          <button class="shop-item-btn" data-shop-item="boots">
+            <i data-icon="boot"></i><span>Boots</span><span class="shop-price">$220</span>
+          </button>
+          <button class="shop-item-btn" data-shop-item="boba">
+            <i data-icon="mug"></i><span>Cocoa</span><span class="shop-price">$60</span>
+          </button>
+          <button class="shop-item-btn" data-shop-item="ring">
+            <i data-icon="diamond"></i><span>Ring</span><span class="shop-price">$300</span>
+          </button>
+        </div>
+
+        <div class="ch6-action-row">
+          <button id="ch6-spree-btn" class="spree-btn">
+            <i data-icon="card"></i>
+            <span>AUTO SHOPPING SPREE</span>
+          </button>
+          <button id="to-ch7-btn" class="ch6-next-btn">
+            <span>Ch 7</span>
+            <i data-icon="arrowRight"></i>
           </button>
         </div>
       </div>
     </section>
 
+    <!-- ==========================================
+         CHAPTERS 7–8 FULL-SCREEN PAGES
+         ========================================== -->
     <section id="ch-7" class="scene placeholder-scene" data-chapter="CH 7 · MEMORIES">
       <div class="placeholder-card">
         <span class="chapter-tag">CHAPTER 7</span>
@@ -781,6 +857,34 @@
     </div>
   </div>
 
+  <!-- Luxury Mall Paper Receipt Modal (Chapter 6) -->
+  <div id="receipt-modal" class="receipt-modal" role="dialog" aria-modal="true" aria-label="STH Shopping Receipt">
+    <div class="receipt-paper">
+      <div class="receipt-brand">GRAND CHRISTMAS MALL</div>
+      <div class="receipt-meta">VIP CUSTOMER: STH • DEC 25</div>
+      <div class="receipt-divider"></div>
+      <ul id="receipt-list" class="receipt-list"></ul>
+      <div class="receipt-divider"></div>
+      <div class="receipt-summary-row">
+        <span>TOTAL SPENT</span>
+        <span id="receipt-spent">$0.00</span>
+      </div>
+      <div class="receipt-summary-row highlight">
+        <span>BALANCE LEFT</span>
+        <span id="receipt-left">$1,000.00</span>
+      </div>
+      <div class="receipt-summary-row">
+        <span>REGRETS</span>
+        <span>0</span>
+      </div>
+      <p class="receipt-footer-note">Financially irresponsible, emotionally satisfied.</p>
+      <div class="receipt-actions">
+        <button id="receipt-reset-btn" class="receipt-reset-btn">Refill $1,000</button>
+        <button id="receipt-close-btn" class="receipt-close-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 16-BIT PIXEL PARKOUR ARCADE MODAL -->
   <div id="parkour-modal" class="parkour-modal" role="dialog" aria-modal="true" aria-label="STH Pixel Parkour Game">
     <div class="parkour-card pixel-cabinet">
@@ -812,9 +916,9 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
   <!-- Scripts in Exact Load Order (icons.js FIRST!) -->
-  <script src="js/icons.js?v=20"></script>
-  <script src="js/audio.js?v=20"></script>
-  <script src="js/app.js?v=20"></script>
+  <script src="js/icons.js?v=22"></script>
+  <script src="js/audio.js?v=22"></script>
+  <script src="js/app.js?v=22"></script>
   <script src="js/intro.js?v=17"></script>
   <script src="js/chapter1.js?v=17"></script>
   <script src="js/parkour.js?v=16"></script>
@@ -822,5 +926,6 @@
   <script src="js/chapter3.js?v=17"></script>
   <script src="js/chapter4.js?v=19"></script>
   <script src="js/chapter5.js?v=21"></script>
+  <script src="js/chapter6.js?v=22"></script>
 </body>
 </html>
