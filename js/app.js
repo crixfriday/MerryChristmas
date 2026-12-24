@@ -32,7 +32,8 @@ window.STH.app = (function () {
     'assets/sth-blinded.png?v=18',
     'assets/sth-grumpy.png?v=17',
     'assets/sth-throw.png?v=18',
-    'assets/sth-burrito.png?v=17'
+    'assets/sth-burrito.png?v=17',
+    'assets/sth-burrito-hide.png?v=19'
   ];
 
   const appStage = document.getElementById('app-stage');
@@ -119,7 +120,8 @@ window.STH.app = (function () {
       'Testing blinding morning sunlight...',
       'Setting backup alarm clocks...',
       'Practicing alarm throw form...',
-      'Rolling the Blanket Burrito...'
+      'Rolling the Blanket Burrito...',
+      'Reinforcing the turtle cocoon...'
     ];
 
     setLoaderProgress(5, 'Preparing STH Christmas world...');
