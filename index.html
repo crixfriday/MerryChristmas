@@ -10,12 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Fredoka:wght@500;700&family=Noto+Sans+Myanmar:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/theme.css?v=15" />
-  <link rel="stylesheet" href="css/intro.css?v=15" />
-  <link rel="stylesheet" href="css/chapter1.css?v=15" />
-  <link rel="stylesheet" href="css/chapter2.css?v=15" />
-  <link rel="stylesheet" href="css/chapter3.css?v=15" />
-  <link rel="stylesheet" href="css/loader.css?v=15" />
+  <link rel="stylesheet" href="css/theme.css?v=17" />
+  <link rel="stylesheet" href="css/intro.css?v=17" />
+  <link rel="stylesheet" href="css/chapter1.css?v=17" />
+  <link rel="stylesheet" href="css/chapter2.css?v=17" />
+  <link rel="stylesheet" href="css/chapter3.css?v=17" />
+  <link rel="stylesheet" href="css/chapter4.css?v=17" />
+  <link rel="stylesheet" href="css/loader.css?v=17" />
 </head>
 <body class="is-loading">
 
@@ -486,24 +487,91 @@
     </section>
 
     <!-- ==========================================
-         CHAPTERS 4–8 FULL-SCREEN PAGES
+         CHAPTER 4 — THE SLEEPING KINGDOM
          ========================================== -->
-    <section id="ch-4" class="scene placeholder-scene" data-chapter="CH 4 · SLEEP">
-      <div class="placeholder-card">
-        <span class="chapter-tag">CHAPTER 4</span>
-        <h2>The Sleeping Kingdom</h2>
-        <p>She's not dead. She's just sleeping.</p>
-        <div class="placeholder-nav">
-          <button class="nav-pill-btn secondary" onclick="window.STH.app.goToScene('ch-3', true)">
-            <i data-icon="arrowLeft"></i><span>Ch 3</span>
+    <section id="ch-4" class="scene sleep-scene" data-chapter="CH 4 · SLEEP">
+      <img id="bedroom-bg-img" class="bedroom-bg-img" src="assets/bedroom.jpg?v=17" alt="Cozy Christmas bedroom at night" />
+      <div class="ch4-scrim"></div>
+      <div class="ch4-light-overlay" aria-hidden="true"></div>
+
+      <!-- Live 60FPS Zzzs, Pillow Feathers & Flying Alarm Clock Canvas -->
+      <canvas id="ch4-fx-canvas"></canvas>
+
+      <div class="ch4-header">
+        <h2 class="ch4-title">The Sleeping Kingdom</h2>
+        <div class="sleep-status-card">
+          <span class="sleep-kicker"><i data-icon="moon"></i> VITAL MONITOR</span>
+          <div id="ch4-status-text" class="sleep-status-text">She’s not dead. She’s just sleeping.</div>
+          <div class="sleep-meter-row">
+            <span class="sleep-meter-label">SLEEP DEPTH</span>
+            <div class="sleep-meter-track">
+              <div id="ch4-sleep-bar" class="sleep-meter-fill"></div>
+            </div>
+            <span id="ch4-sleep-val" class="sleep-meter-val">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Cozy Bed Stage -->
+      <div id="ch4-stage" class="ch4-stage">
+        <!-- Hidden Banana #5 -->
+        <button id="ch4-banana" class="ch4-banana" aria-label="Collect hidden banana">
+          <i data-icon="banana"></i>
+        </button>
+
+        <!-- WAKE UP Banner -->
+        <div id="ch4-wake-banner" class="wake-banner">WAKE UP. IT’S CHRISTMAS.</div>
+
+        <!-- Secret Sleeping Mode Badge (Easter Egg #4) -->
+        <div id="ch4-burrito-badge" class="burrito-badge">
+          <div class="burrito-badge-title">SECRET SLEEPING MODE</div>
+          <div class="burrito-badge-sub">BLANKET SHIELD: 999%</div>
+        </div>
+
+        <!-- Interactive Bedside Alarm Clock -->
+        <button id="ch4-alarm-prop" class="ch4-alarm-prop" aria-label="Ring bedside alarm clock">
+          <i data-icon="propAlarm"></i>
+          <span id="ch4-alarm-tag" class="alarm-count-tag">ALARM #1</span>
+        </button>
+
+        <!-- Real 3-Pose Character Rig: Sleeping -> Grumpy Yeet -> Blanket Burrito -->
+        <div id="ch4-sth" class="ch4-sth" data-pose="sleep" role="button" aria-label="Tap STH">
+          <div class="ch4-bed-shadow"></div>
+          <img id="ch4-sleep-img" class="ch4-sth-img pose-sleep" src="assets/sth-sleep.png?v=17" alt="STH fast asleep in snowflake pajamas" />
+          <img id="ch4-grumpy-img" class="ch4-sth-img pose-grumpy" src="assets/sth-grumpy.png?v=17" alt="STH grumpy with bedhead throwing alarm clock" />
+          <img id="ch4-burrito-img" class="ch4-sth-img pose-burrito" src="assets/sth-burrito.png?v=17" alt="STH rolled in a blanket burrito refusing to wake up" />
+          <div class="ch4-fallback"><i data-icon="monkeyBadge"></i></div>
+        </div>
+      </div>
+
+      <div class="ch4-bottom">
+        <div id="ch4-speech" class="ch4-speech-bar">
+          She's not dead. She's just sleeping. Tap the alarm or poke STH.
+        </div>
+
+        <div class="sleep-tools">
+          <button class="sleep-btn" data-sleep="alarm"><i data-icon="alarm"></i><span>Alarm</span></button>
+          <button class="sleep-btn" data-sleep="pillow"><i data-icon="pillow"></i><span>Pillow</span></button>
+          <button class="sleep-btn" data-sleep="blanket"><i data-icon="blanket"></i><span>Blanket</span></button>
+          <button id="ch4-lights-btn" class="sleep-btn" data-sleep="lights"><i data-icon="sun"></i><span>Lights</span></button>
+        </div>
+
+        <div class="ch4-action-row">
+          <button id="ch4-wakeup-btn" class="wakeup-btn">
+            <i data-icon="alarm"></i>
+            <span>WAKE UP! IT'S CHRISTMAS</span>
           </button>
-          <button class="nav-pill-btn" onclick="window.STH.app.goToScene('ch-5', true)">
-            <span>Ch 5</span><i data-icon="arrowRight"></i>
+          <button id="to-ch5-btn" class="ch4-next-btn">
+            <span>Ch 5</span>
+            <i data-icon="arrowRight"></i>
           </button>
         </div>
       </div>
     </section>
 
+    <!-- ==========================================
+         CHAPTERS 5–8 FULL-SCREEN PAGES
+         ========================================== -->
     <section id="ch-5" class="scene placeholder-scene" data-chapter="CH 5 · SWITZERLAND">
       <div class="placeholder-card">
         <span class="chapter-tag">CHAPTER 5</span>
@@ -610,13 +678,14 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
   <!-- Scripts in Exact Load Order (icons.js FIRST!) -->
-  <script src="js/icons.js?v=15"></script>
-  <script src="js/audio.js?v=15"></script>
-  <script src="js/app.js?v=15"></script>
-  <script src="js/intro.js?v=15"></script>
-  <script src="js/chapter1.js?v=15"></script>
-  <script src="js/parkour.js?v=16"></script>
-  <script src="js/chapter2.js?v=15"></script>
-  <script src="js/chapter3.js?v=15"></script>
+  <script src="js/icons.js?v=17"></script>
+  <script src="js/audio.js?v=17"></script>
+  <script src="js/app.js?v=17"></script>
+  <script src="js/intro.js?v=17"></script>
+  <script src="js/chapter1.js?v=17"></script>
+  <script src="js/parkour.js?v=17"></script>
+  <script src="js/chapter2.js?v=17"></script>
+  <script src="js/chapter3.js?v=17"></script>
+  <script src="js/chapter4.js?v=17"></script>
 </body>
 </html>
