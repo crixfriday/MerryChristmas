@@ -1,13 +1,31 @@
 /* ==========================================
-   CHAPTER 6 — MONKEY'S CHRISTMAS SHOPPING (8-ASSET PRO)
-   $1,000.00 -> $0.00 Interactive Mall + Receipt + 7 Poses
+   CHAPTER 6 — VIP LUXURY CHRISTMAS MALL (13-ASSET PRO)
+   3 Mall Rooms + 10 Poses/Outfits + 3 VIP Card Skins
+   + Flash Sale + Mystery Box + Pro Camera Mode + Magazine Snap
    ========================================== */
 .mall-scene {
   background: linear-gradient(180deg, #1a120b 0%, #2c1e12 52%, #130d08 100%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(68px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+  padding: calc(66px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+}
+
+/* 3 Seamless Mall Store Backdrops */
+.mall-bg-wrap {
+  position: absolute;
+  inset: -12px;
+  z-index: 1;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  pointer-events: none;
+}
+
+.mall-scene.spree-zoom .mall-bg-wrap {
+  transform: scale(1.06);
+}
+
+.mall-scene.declined-flash .mall-bg-wrap {
+  filter: brightness(0.74) saturate(0.7);
 }
 
 .mall-bg-img {
@@ -17,21 +35,13 @@
   height: 100%;
   object-fit: cover;
   object-position: center 44%;
-  z-index: 1;
   opacity: 0;
-  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-  pointer-events: none;
+  transition: opacity 0.65s ease;
 }
 
-.mall-bg-img.loaded { opacity: 1; }
-
-.mall-scene.spree-zoom .mall-bg-img {
-  transform: scale(1.06);
-}
-
-.mall-scene.declined-flash .mall-bg-img {
-  filter: brightness(0.75) saturate(0.7);
-}
+.mall-scene[data-store="atrium"] .bg-atrium.loaded { opacity: 1; }
+.mall-scene[data-store="boutique"] .bg-boutique.loaded { opacity: 1; }
+.mall-scene[data-store="cafe"] .bg-cafe.loaded { opacity: 1; }
 
 .ch6-scrim {
   position: absolute;
@@ -39,15 +49,32 @@
   z-index: 2;
   background: linear-gradient(
     180deg,
-    rgba(18, 12, 7, 0.82) 0%,
+    rgba(18, 12, 7, 0.84) 0%,
     rgba(18, 12, 7, 0.14) 28%,
-    rgba(18, 12, 7, 0.12) 64%,
+    rgba(18, 12, 7, 0.1) 62%,
     rgba(14, 9, 5, 0.94) 100%
   );
   pointer-events: none;
 }
 
-/* 60FPS Gold Coins, Price Tags, Card Waves, Dust & Confetti Canvas */
+.ch6-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: #fffdf5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ch6-flash.boom {
+  animation: mallFlashPop 0.38s ease-out;
+}
+
+@keyframes mallFlashPop {
+  0% { opacity: 0.94; }
+  100% { opacity: 0; }
+}
+
 #ch6-fx-canvas {
   position: absolute;
   inset: 0;
@@ -58,47 +85,102 @@
 }
 
 /* ==========================================
-   TOP HEADER & LIVE LUXURY BANK BALANCE CARD
+   TOP HEADER, STORE SWITCHER & CUSTOM VIP CARD
    ========================================== */
 .ch6-header {
   position: relative;
   z-index: 18;
   width: 100%;
-  max-width: 400px;
+  max-width: 405px;
   margin: 0 auto;
   text-align: center;
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ch6-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .ch6-title {
   font-family: var(--font-display);
-  font-size: clamp(21px, 6vw, 27px);
+  font-size: clamp(19px, 5.2vw, 23px);
   line-height: 1.08;
   color: var(--soft-cream);
   text-shadow: 0 4px 16px rgba(0, 0, 0, 0.82);
-  margin-bottom: 7px;
+  text-align: left;
 }
 
+.mall-store-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(18, 12, 8, 0.78);
+  border: 1px solid rgba(244, 201, 122, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.store-pill-btn {
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 248, 235, 0.76);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.store-pill-btn.active {
+  background: rgba(244, 201, 122, 0.28);
+  border-color: rgba(244, 201, 122, 0.72);
+  color: #ffffff;
+}
+
+.store-pill-btn:active { transform: scale(0.92); }
+
+/* Customizable VIP Credit Card HUD (Gold / Rose / Obsidian) */
 .wallet-card {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 9px 15px 10px;
-  border-radius: 16px;
-  background: rgba(20, 14, 9, 0.84);
-  border: 1px solid rgba(244, 201, 122, 0.48);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 0 18px rgba(244, 201, 122, 0.08);
+  gap: 4px;
+  padding: 8px 14px 9px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, rgba(34, 24, 14, 0.88) 0%, rgba(20, 14, 9, 0.9) 100%);
+  border: 1px solid rgba(244, 201, 122, 0.52);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48), inset 0 0 18px rgba(244, 201, 122, 0.1);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: all 0.3s ease;
+}
+
+.wallet-card[data-card-theme="rose"] {
+  background: linear-gradient(135deg, rgba(56, 24, 38, 0.88) 0%, rgba(28, 13, 21, 0.92) 100%);
+  border-color: rgba(255, 158, 198, 0.65);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48), inset 0 0 18px rgba(255, 158, 198, 0.14);
+}
+
+.wallet-card[data-card-theme="black"] {
+  background: linear-gradient(135deg, rgba(22, 26, 36, 0.92) 0%, rgba(9, 11, 16, 0.95) 100%);
+  border-color: rgba(189, 227, 250, 0.52);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(107, 185, 232, 0.12);
 }
 
 .wallet-card.low {
-  border-color: rgba(255, 130, 96, 0.72);
+  border-color: rgba(255, 130, 96, 0.78);
 }
 
 .wallet-card.broke {
-  border-color: rgba(235, 77, 75, 0.9);
+  border-color: rgba(235, 77, 75, 0.92);
   box-shadow: 0 0 24px rgba(235, 77, 75, 0.35);
 }
 
@@ -113,14 +195,44 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.13em;
   color: var(--warm-gold);
 }
 
+.wallet-card[data-card-theme="rose"] .wallet-kicker { color: #ffaad0; }
+.wallet-card[data-card-theme="black"] .wallet-kicker { color: #bde3fa; }
+
+.wallet-badges-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sale-live-pill {
+  display: none;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #1b1106;
+  background: linear-gradient(135deg, #ffd966, #ff9f43);
+  padding: 2px 7px;
+  border-radius: 999px;
+  animation: salePulse 1.2s ease-in-out infinite;
+}
+
+.mall-scene.flash-sale .sale-live-pill {
+  display: inline-block;
+}
+
+@keyframes salePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
 .wallet-bags-pill {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   color: var(--icy-blue);
   background: rgba(107, 185, 232, 0.16);
@@ -138,9 +250,9 @@
 
 .wallet-balance {
   font-family: 'Press Start 2P', monospace;
-  font-size: clamp(16px, 4.8vw, 20px);
+  font-size: clamp(15px, 4.5vw, 19px);
   color: #fff6dc;
-  text-shadow: 0 0 14px rgba(244, 201, 122, 0.6);
+  text-shadow: 0 0 12px rgba(244, 201, 122, 0.55);
   transition: color 0.25s ease;
 }
 
@@ -161,7 +273,7 @@
 
 .wallet-bar-track {
   width: 100%;
-  height: 7px;
+  height: 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
   overflow: hidden;
@@ -176,12 +288,16 @@
   transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
 }
 
+.wallet-card[data-card-theme="rose"] .wallet-bar-fill {
+  background: linear-gradient(90deg, #ff7eb6 0%, #ffd97d 100%);
+}
+
 .wallet-card.low .wallet-bar-fill {
   background: linear-gradient(90deg, #ff9f43 0%, #ff6b6b 100%);
 }
 
 /* ==========================================
-   CENTER LUXURY MALL STAGE & 7-POSE STH RIG
+   CENTER LUXURY MALL STAGE & 10-POSE STH RIG
    ========================================== */
 .ch6-stage {
   position: relative;
@@ -189,15 +305,14 @@
   width: 100%;
   max-width: 420px;
   flex: 1;
-  min-height: 230px;
-  margin: 4px auto;
+  min-height: 215px;
+  margin: 2px auto;
 }
 
-/* Receipt Quick Button (Top-Left of Stage) */
 .ch6-receipt-btn {
   position: absolute;
   left: 6px;
-  top: 10px;
+  top: 8px;
   z-index: 24;
   display: inline-flex;
   align-items: center;
@@ -205,14 +320,14 @@
   padding: 6px 11px;
   border-radius: 999px;
   border: 1px solid rgba(244, 201, 122, 0.48);
-  background: rgba(20, 14, 9, 0.75);
+  background: rgba(20, 14, 9, 0.76);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--soft-cream);
   font-size: 10.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.2s ease;
+  transition: transform 0.14s ease, opacity 0.25s ease;
 }
 
 .ch6-receipt-btn .ui-icon {
@@ -223,11 +338,36 @@
 
 .ch6-receipt-btn:active { transform: scale(0.92); }
 
+/* Floating Always-Ready Quick-Snap Shutter Button */
+.ch6-quick-snap-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 14px;
+  z-index: 24;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: rgba(20, 14, 9, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--warm-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.25s ease;
+}
+
+.ch6-quick-snap-btn .ui-icon { width: 20px; height: 20px; }
+.ch6-quick-snap-btn:active { transform: scale(0.88); }
+
 /* Hidden Banana #7 */
 .ch6-banana {
   position: absolute;
-  right: 10px;
-  top: 10px;
+  right: 8px;
+  top: 8px;
   z-index: 24;
   display: inline-flex;
   align-items: center;
@@ -249,7 +389,31 @@
   pointer-events: none;
 }
 
-/* CARD DECLINED Comic Stamp */
+/* Pro Editorial Camera Viewfinder Overlay */
+.ch6-viewfinder {
+  position: absolute;
+  inset: 6px 6px 8px;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.24s ease, transform 0.26s ease;
+}
+
+.mall-scene.cam-active .ch6-viewfinder {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.mall-scene.cam-active .ch6-receipt-btn,
+.mall-scene.cam-active .ch6-quick-snap-btn,
+.mall-scene.cam-active .ch6-banana,
+.mall-scene.cam-active .shop-verdict-card,
+.mall-scene.cam-active .declined-banner {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 .declined-banner {
   position: absolute;
   top: 12%;
@@ -275,7 +439,6 @@
   transform: translateX(-50%) scale(1.04) rotate(-4deg);
 }
 
-/* Final Punchline Banner (Financially Irresponsible, Emotionally Satisfied) */
 .shop-verdict-card {
   position: absolute;
   top: 4%;
@@ -284,7 +447,7 @@
   z-index: 26;
   width: 92%;
   max-width: 335px;
-  padding: 11px 14px;
+  padding: 10px 14px;
   border-radius: 16px;
   background: rgba(20, 14, 9, 0.9);
   border: 1.5px solid rgba(244, 201, 122, 0.72);
@@ -307,33 +470,33 @@
   font-weight: 800;
   letter-spacing: 0.14em;
   color: var(--sky-blue);
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .verdict-title {
   font-family: var(--font-playful);
   font-size: 14px;
   color: var(--warm-gold);
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .verdict-sub {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--soft-cream);
-  line-height: 1.38;
+  line-height: 1.35;
 }
 
 /* ==========================================
-   STH 7-POSE MALL CHARACTER RIG
-   ready | stars | swipe | bags | buried | broke | proud
+   STH 10-POSE LUXURY MALL CHARACTER RIG
+   ready | stars | swipe | bags | buried | broke | proud | glam | cozy | vip
    ========================================== */
 .ch6-sth {
   position: absolute;
   left: 50%;
-  bottom: 8px;
+  bottom: 6px;
   transform: translateX(-50%);
-  width: 240px;
-  height: 240px;
+  width: 235px;
+  height: 235px;
   z-index: 19;
   cursor: pointer;
 }
@@ -343,7 +506,7 @@
   bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  width: 144px;
+  width: 142px;
   height: 22px;
   border-radius: 50%;
   background: radial-gradient(ellipse, rgba(24, 14, 6, 0.52) 0%, transparent 72%);
@@ -359,7 +522,7 @@
   transform-origin: center bottom;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
   opacity: 0;
-  transition: opacity 0.1s ease;
+  transition: opacity 0.12s ease;
   pointer-events: none;
 }
 
@@ -374,7 +537,7 @@
 .ch6-fallback .prop-svg { width: 92px; height: 92px; }
 .ch6-sth.ready-loaded .ch6-fallback { display: none; }
 
-/* 7-Pose Visibility Rules */
+/* 10-Pose Visibility Switcher */
 .ch6-sth[data-pose="ready"].ready-loaded .pose-ready { opacity: 1; }
 .ch6-sth[data-pose="stars"].stars-loaded .pose-stars { opacity: 1; }
 .ch6-sth[data-pose="swipe"].swipe-loaded .pose-swipe { opacity: 1; }
@@ -382,20 +545,24 @@
 .ch6-sth[data-pose="buried"].buried-loaded .pose-buried { opacity: 1; }
 .ch6-sth[data-pose="broke"].broke-loaded .pose-broke { opacity: 1; }
 .ch6-sth[data-pose="proud"].proud-loaded .pose-proud { opacity: 1; }
+.ch6-sth[data-pose="glam"].glam-loaded .pose-glam { opacity: 1; }
+.ch6-sth[data-pose="cozy"].cozy-loaded .pose-cozy { opacity: 1; }
+.ch6-sth[data-pose="vip"].vip-loaded .pose-vip { opacity: 1; }
 
-/* Pose 1: Confident Ready Sway */
-.ch6-sth[data-pose="ready"] .pose-ready {
-  animation: shopReadyIdle 2.4s ease-in-out infinite;
-}
+.ch6-sth[data-pose="ready"] .pose-ready { animation: shopReadyIdle 2.4s ease-in-out infinite; }
+.ch6-sth[data-pose="stars"] .pose-stars { animation: shopStarBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ch6-sth[data-pose="swipe"] .pose-swipe { animation: cardSwipeLunge 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+.ch6-sth[data-pose="bags"] .pose-bags { animation: luxuryBagStrut 1.4s ease-in-out infinite; }
+.ch6-sth[data-pose="buried"] .pose-buried { animation: mountainWobble 1.15s ease-in-out infinite; }
+.ch6-sth[data-pose="broke"] .pose-broke { animation: brokeShockPop 0.35s ease, brokeTremble 0.16s linear infinite 0.35s; }
+.ch6-sth[data-pose="proud"] .pose-proud { animation: divaFinishPop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1), shopReadyIdle 2.5s ease-in-out infinite 0.55s; }
+.ch6-sth[data-pose="glam"] .pose-glam { animation: runwayTwirlPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), shopReadyIdle 2.5s ease-in-out infinite 0.52s; }
+.ch6-sth[data-pose="cozy"] .pose-cozy { animation: cozyHugSquish 1.9s ease-in-out infinite; }
+.ch6-sth[data-pose="vip"] .pose-vip { animation: divaFinishPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), luxuryBagStrut 2.2s ease-in-out infinite 0.5s; }
 
 @keyframes shopReadyIdle {
   0%, 100% { transform: translateY(0) scale(1, 1); }
   50% { transform: translateY(-5px) scale(0.985, 1.02); }
-}
-
-/* Pose 2: Starry-Eyed Excited Bounce */
-.ch6-sth[data-pose="stars"] .pose-stars {
-  animation: shopStarBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @keyframes shopStarBounce {
@@ -404,20 +571,10 @@
   100% { transform: scale(1, 1) translateY(0); }
 }
 
-/* Pose 3: Fast Card Swipe Forward Snap */
-.ch6-sth[data-pose="swipe"] .pose-swipe {
-  animation: cardSwipeLunge 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 @keyframes cardSwipeLunge {
   0% { transform: translateX(-16px) rotate(-6deg) scale(0.95); }
   50% { transform: translateX(14px) translateY(-6px) rotate(5deg) scale(1.06); }
   100% { transform: translateX(0) rotate(0deg) scale(1); }
-}
-
-/* Pose 4: Happy Luxury Bag Strut */
-.ch6-sth[data-pose="bags"] .pose-bags {
-  animation: luxuryBagStrut 1.4s ease-in-out infinite;
 }
 
 @keyframes luxuryBagStrut {
@@ -425,19 +582,9 @@
   50% { transform: translateY(-10px) rotate(2.5deg); }
 }
 
-/* Pose 5: Buried Under Towering Mountain Wobble */
-.ch6-sth[data-pose="buried"] .pose-buried {
-  animation: mountainWobble 1.15s ease-in-out infinite;
-}
-
 @keyframes mountainWobble {
   0%, 100% { transform: rotate(-4.5deg) translateX(-4px); }
   50% { transform: rotate(4.5deg) translateX(5px) translateY(-3px); }
-}
-
-/* Pose 6: Empty Wallet Shock Tremble */
-.ch6-sth[data-pose="broke"] .pose-broke {
-  animation: brokeShockPop 0.35s ease, brokeTremble 0.16s linear infinite 0.35s;
 }
 
 @keyframes brokeShockPop {
@@ -451,19 +598,25 @@
   50% { transform: translateX(2px); }
 }
 
-/* Pose 7: Proud Diva Peace-Sign Finale */
-.ch6-sth[data-pose="proud"] .pose-proud {
-  animation: divaFinishPop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1), shopReadyIdle 2.5s ease-in-out infinite 0.55s;
-}
-
 @keyframes divaFinishPop {
   0% { transform: scale(0.86) rotate(-7deg); }
   60% { transform: scale(1.07) rotate(3deg) translateY(-10px); }
   100% { transform: scale(1) rotate(0deg) translateY(0); }
 }
 
+@keyframes runwayTwirlPop {
+  0% { transform: scale(0.86) rotate(8deg) translateY(8px); }
+  55% { transform: scale(1.06) rotate(-3deg) translateY(-10px); }
+  100% { transform: scale(1) rotate(0deg) translateY(0); }
+}
+
+@keyframes cozyHugSquish {
+  0%, 100% { transform: scale(1, 1) rotate(-2deg); }
+  50% { transform: scale(1.04, 0.96) rotate(2.5deg); }
+}
+
 /* ==========================================
-   BOTTOM DIALOGUE & 5 LUXURY BOUTIQUE ITEMS
+   BOTTOM 3-TAB LUXURY DOCK + PRO CAMERA STUDIO
    ========================================== */
 .ch6-bottom {
   position: relative;
@@ -473,22 +626,22 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   flex-shrink: 0;
 }
 
 .ch6-speech-bar {
-  min-height: 36px;
+  min-height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 12px;
+  padding: 5px 12px;
   border-radius: 13px;
   background: rgba(20, 14, 9, 0.86);
   border: 1px solid rgba(244, 201, 122, 0.38);
   color: var(--soft-cream);
   font-family: var(--font-playful);
-  font-size: 12px;
+  font-size: 11.5px;
   text-align: center;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -500,10 +653,54 @@
   background: rgba(244, 201, 122, 0.24);
 }
 
+.ch6-explore-dock {
+  background: rgba(18, 12, 8, 0.88);
+  border: 1px solid rgba(244, 201, 122, 0.3);
+  border-radius: 18px;
+  padding: 8px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mall-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.mall-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 248, 235, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 248, 235, 0.8);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mall-tab .ui-icon { width: 13px; height: 13px; }
+
+.mall-tab.active {
+  background: rgba(244, 201, 122, 0.24);
+  border-color: var(--warm-gold);
+  color: var(--soft-cream);
+}
+
+.mall-tab-panel { display: none; }
+.mall-tab-panel.active { display: block; }
+
 .shop-items-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  gap: 5px;
 }
 
 .shop-item-btn {
@@ -511,12 +708,10 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 8px 3px;
-  border-radius: 14px;
-  border: 1px solid rgba(244, 201, 122, 0.32);
-  background: rgba(20, 14, 9, 0.86);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  padding: 7px 2px;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 201, 122, 0.3);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--soft-cream);
   font-size: 9.5px;
   font-weight: 700;
@@ -525,16 +720,19 @@
 }
 
 .shop-item-btn i[data-icon] .ui-icon {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
   color: var(--warm-gold);
-  margin-bottom: 1px;
 }
 
 .shop-price {
   font-size: 9px;
   font-weight: 800;
   color: var(--icy-blue);
+}
+
+.mall-scene.flash-sale .shop-price {
+  color: #ffd966;
 }
 
 .shop-item-btn:active {
@@ -544,9 +742,91 @@
 }
 
 .shop-item-btn.too-expensive {
-  opacity: 0.45;
+  opacity: 0.42;
   border-color: rgba(235, 77, 75, 0.45);
 }
+
+/* Wardrobe & Card Customization Tab */
+.wardrobe-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wardrobe-row {
+  display: grid;
+  grid-template-columns: 48px repeat(4, 1fr);
+  align-items: center;
+  gap: 5px;
+}
+
+.wardrobe-row.cards-row {
+  grid-template-columns: 48px repeat(3, 1fr);
+}
+
+.wardrobe-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--warm-gold);
+  text-align: left;
+}
+
+.wardrobe-pill {
+  padding: 7px 3px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 248, 235, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--soft-cream);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.wardrobe-pill.active {
+  border-color: var(--sky-blue);
+  background: rgba(107, 185, 232, 0.28);
+  color: #ffffff;
+}
+
+.wardrobe-pill:active { transform: scale(0.92); }
+
+/* VIP Perks Tab */
+.perks-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.perk-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 3px;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 201, 122, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--soft-cream);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.perk-btn i[data-icon] .ui-icon {
+  width: 19px;
+  height: 19px;
+  color: var(--icy-blue);
+}
+
+.perk-btn.active {
+  border-color: var(--warm-gold);
+  background: rgba(244, 201, 122, 0.26);
+}
+
+.perk-btn.active i[data-icon] .ui-icon { color: var(--warm-gold); }
+.perk-btn:active { transform: scale(0.91); }
 
 .ch6-action-row {
   display: grid;
@@ -559,15 +839,15 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 13px 16px;
+  padding: 11px 14px;
   border: none;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--warm-gold) 0%, #e5a342 100%);
   color: #1b1106;
   font-family: var(--font-playful);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 800;
-  box-shadow: 0 8px 22px rgba(244, 201, 122, 0.4);
+  box-shadow: 0 8px 20px rgba(244, 201, 122, 0.38);
   cursor: pointer;
 }
 
@@ -578,12 +858,197 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 13px 16px;
+  padding: 11px 15px;
   border-radius: 999px;
   border: 1px solid rgba(234, 244, 244, 0.32);
   background: rgba(107, 185, 232, 0.22);
   color: var(--snow-white);
-  font-size: 13px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==========================================
+   PRO MALL CAMERA STUDIO PANEL (ALL 10 POSES!)
+   ========================================== */
+.ch6-cam-panel {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 18px;
+  background: rgba(16, 11, 7, 0.9);
+  border: 1px solid rgba(244, 201, 122, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.mall-scene.cam-active .ch6-explore-dock,
+.mall-scene.cam-active .ch6-speech-bar {
+  display: none;
+}
+
+.mall-scene.cam-active .ch6-cam-panel {
+  display: flex;
+}
+
+.mall-cam-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.mall-cam-pill {
+  padding: 6px 2px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 248, 235, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 248, 235, 0.88);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.mall-cam-pill.active {
+  border-color: var(--warm-gold);
+  background: rgba(244, 201, 122, 0.28);
+  color: #ffffff;
+}
+
+.mall-cam-pill:active { transform: scale(0.92); }
+
+/* ==========================================
+   LUXURY HOLIDAY MAGAZINE PHOTO MODAL
+   ========================================== */
+.mall-photo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  background: rgba(10, 7, 4, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.mall-photo-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mag-card {
+  width: 100%;
+  max-width: 325px;
+  background: #fffdf8;
+  color: #1f1914;
+  padding: 12px 12px 16px;
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+  transform: rotate(-1deg);
+  text-align: center;
+}
+
+.mag-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #22170e;
+  margin-bottom: 10px;
+}
+
+.mag-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+}
+
+.mag-masthead {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: rgba(255, 248, 232, 0.94);
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.mag-sth {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 76%;
+  height: auto;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.52));
+}
+
+.mag-issue-tag {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(20, 14, 9, 0.82);
+  color: var(--warm-gold);
+  border: 1px solid rgba(244, 201, 122, 0.65);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.mag-caption {
+  font-family: var(--font-playful);
+  font-size: 14px;
+  font-weight: 700;
+  color: #241911;
+  margin-bottom: 3px;
+}
+
+.mag-sub {
+  font-size: 11px;
+  color: #62564c;
+  margin-bottom: 12px;
+}
+
+.mag-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mag-save-btn {
+  padding: 10px 12px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--warm-gold) 0%, #e5a342 100%);
+  color: #1b1106;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mag-close-btn {
+  padding: 10px 12px;
+  border: none;
+  border-radius: 999px;
+  background: #241911;
+  color: #fff8eb;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
