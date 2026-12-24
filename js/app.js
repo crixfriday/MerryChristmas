@@ -33,7 +33,17 @@ window.STH.app = (function () {
     'assets/sth-grumpy.png?v=17',
     'assets/sth-throw.png?v=18',
     'assets/sth-burrito.png?v=17',
-    'assets/sth-burrito-hide.png?v=19'
+    'assets/sth-burrito-hide.png?v=19',
+    'assets/swiss-day.jpg?v=20',
+    'assets/swiss-sunset.jpg?v=20',
+    'assets/swiss-night.jpg?v=20',
+    'assets/sth-swiss-awe.png?v=20',
+    'assets/sth-swiss-twirl.png?v=20',
+    'assets/sth-swiss-snow.png?v=20',
+    'assets/sth-swiss-camera.png?v=20',
+    'assets/sth-swiss-cocoa.png?v=20',
+    'assets/sth-swiss-yawn.png?v=20',
+    'assets/sth-swiss-nap.png?v=20'
   ];
 
   const appStage = document.getElementById('app-stage');
@@ -79,7 +89,7 @@ window.STH.app = (function () {
         settled = true;
         resolve();
       };
-      setTimeout(done, 7500);
+      setTimeout(done, 8500);
       img.onload = () => {
         if (img.decode) img.decode().then(done).catch(done);
         else done();
@@ -121,7 +131,13 @@ window.STH.app = (function () {
       'Setting backup alarm clocks...',
       'Practicing alarm throw form...',
       'Rolling the Blanket Burrito...',
-      'Reinforcing the turtle cocoon...'
+      'Reinforcing the turtle cocoon...',
+      'Booking flights to Switzerland...',
+      'Painting golden alpine sunset...',
+      'Turning on the Northern Lights...',
+      'Packing STH winter scarf...',
+      'Warming Swiss hot chocolate...',
+      'Checking the Glacier Express...'
     ];
 
     setLoaderProgress(5, 'Preparing STH Christmas world...');
