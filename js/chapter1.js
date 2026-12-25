@@ -1,88 +1,103 @@
+/* ==========================================
+   CHAPTER 1 — THE WALKING DISASTER (v30 PRO)
+   Smooth No-Rotation Bonk, Dizzy Sway & Springy Get-Up
+   ========================================== */
 (function () {
-  const ch1Stage = document.querySelector('.ch1-stage');
-  const fxLayer = document.getElementById('ch1-fx-layer');
   const villageBg = document.getElementById('village-bg-img');
-  const sthBox = document.getElementById('ch1-sth');
+  const stageEl = document.querySelector('#ch-1 .ch1-stage');
+  const fxLayer = document.getElementById('ch1-fx-layer');
+  const bonkCountEl = document.getElementById('bonk-count');
+  const bonkPillEl = document.querySelector('#ch-1 .bonk-score-pill');
+  const ch1Banana = document.getElementById('ch1-banana');
+
+  const sthEl = document.getElementById('ch1-sth');
+  const speechEl = document.getElementById('ch1-speech');
+  const bonkBurstEl = document.getElementById('bonk-burst');
+  const targetEl = document.getElementById('ch1-target-display');
+
   const walkImg = document.getElementById('ch1-walk-img');
   const tripImg = document.getElementById('ch1-trip-img');
   const bonkImg = document.getElementById('ch1-bonk-img');
   const shyImg = document.getElementById('ch1-shy-img');
-  const speech = document.getElementById('ch1-speech');
-  const targetDisplay = document.getElementById('ch1-target-display');
-  const bonkBurst = document.getElementById('bonk-burst');
-  const bonkCountEl = document.getElementById('bonk-count');
-  const ch1Banana = document.getElementById('ch1-banana');
+
+  const enemyBtns = document.querySelectorAll('#ch-1 .enemy-btn');
   const nextCh2Btn = document.getElementById('to-ch2-btn');
 
   const ENEMIES = {
-    tree: { prop: 'propTree', quote: 'That tree jumped in front of me!' },
-    lamp: { prop: 'propLamp', quote: 'Who put a lamp post HERE?!' },
-    snowman: { prop: 'propSnowman', quote: 'Nobody saw that. Keep walking.' },
-    gifts: { prop: 'propGift', quote: 'I meant to sit down anyway.' }
+    tree: {
+      icon: 'propTree',
+      quote: 'That tree jumped right in front of me!'
+    },
+    lamp: {
+      icon: 'propLamp',
+      quote: 'Who put a lamp post in the middle of the road?!'
+    },
+    snowman: {
+      icon: 'propSnowman',
+      quote: 'Okay, the snowman definitely started it.'
+    },
+    gifts: {
+      icon: 'propGift',
+      quote: 'Nobody saw that. I meant to do that.'
+    }
   };
 
-  let bonkTotal = 0;
-  let busy = false;
-  let autoPlayed = false;
-  let timers = [];
-  let stepDustTimer = null;
-
-  function bindImage(imgEl, onReady) {
+  function bindReady(imgEl, onReady) {
     if (!imgEl) return;
     if (imgEl.complete && imgEl.naturalWidth > 0) onReady();
     else imgEl.addEventListener('load', () => { if (imgEl.naturalWidth > 0) onReady(); });
   }
 
-  bindImage(villageBg, () => villageBg.classList.add('loaded'));
-  bindImage(walkImg, () => sthBox.classList.add('walk-loaded'));
-  bindImage(tripImg, () => sthBox.classList.add('trip-loaded'));
-  bindImage(bonkImg, () => sthBox.classList.add('bonk-loaded'));
-  bindImage(shyImg, () => sthBox.classList.add('shy-loaded'));
+  bindReady(villageBg, () => villageBg.classList.add('loaded'));
+  bindReady(walkImg, () => sthEl.classList.add('walk-loaded'));
+  bindReady(tripImg, () => sthEl.classList.add('trip-loaded'));
+  bindReady(bonkImg, () => sthEl.classList.add('bonk-loaded'));
+  bindReady(shyImg, () => sthEl.classList.add('shy-loaded'));
 
-  function setTargetProp(propName) {
-    if (window.STH.icons) {
-      targetDisplay.innerHTML = window.STH.icons.get(propName);
-    }
-  }
+  let currentEnemy = 'tree';
+  let bonks = 0;
+  let busy = false;
+  let timers = [];
 
   function clearTimers() {
     timers.forEach((t) => clearTimeout(t));
     timers = [];
-    stopWalkDust();
   }
 
   function later(fn, ms) {
     timers.push(setTimeout(fn, ms));
   }
 
-  function startWalkDust() {
-    stopWalkDust();
-    stepDustTimer = setInterval(() => {
-      const sRect = ch1Stage.getBoundingClientRect();
-      const mRect = sthBox.getBoundingClientRect();
-      window.STH.app.spawnDust(
-        fxLayer,
-        mRect.left - sRect.left + 48,
-        mRect.bottom - sRect.top - 16,
-        2
-      );
-    }, 170);
+  function setState(state) {
+    sthEl.setAttribute('data-state', state);
   }
 
-  function stopWalkDust() {
-    if (stepDustTimer) {
-      clearInterval(stepDustTimer);
-      stepDustTimer = null;
+  function setTarget(enemyKey) {
+    const info = ENEMIES[enemyKey] || ENEMIES.tree;
+    currentEnemy = enemyKey;
+    if (targetEl && window.STH.icons) {
+      targetEl.innerHTML = `<i data-icon="${info.icon}">${window.STH.icons.get(info.icon)}</i>`;
     }
+    enemyBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-enemy') === enemyKey));
   }
 
   function showSpeech(text) {
-    speech.textContent = text;
-    speech.classList.add('show');
+    speechEl.textContent = text;
+    speechEl.classList.add('show');
   }
 
   function hideSpeech() {
-    speech.classList.remove('show');
+    speechEl.classList.remove('show');
+  }
+
+  function resetStage() {
+    clearTimers();
+    busy = false;
+    sthEl.classList.remove('at-target', 'recoil', 'return-home');
+    bonkBurstEl.classList.remove('pop');
+    targetEl.classList.remove('hit');
+    hideSpeech();
+    setState('idle');
   }
 
   function triggerBonk(enemyKey) {
@@ -90,120 +105,139 @@
     busy = true;
     clearTimers();
 
-    const enemy = ENEMIES[enemyKey] || ENEMIES.tree;
-    setTargetProp(enemy.prop);
+    window.STH.audio.unlock();
+    window.STH.app.updateAudioIcon();
+
+    setTarget(enemyKey);
+    const info = ENEMIES[enemyKey] || ENEMIES.tree;
 
     hideSpeech();
-    sthBox.classList.remove('is-tripping', 'is-bonked', 'is-shy', 'looking', 'anticipation', 'poked');
-    sthBox.style.left = '14px';
-    void sthBox.offsetWidth;
+    bonkBurstEl.classList.remove('pop');
+    sthEl.classList.remove('recoil', 'return-home');
 
-    sthBox.classList.add('walking');
-    startWalkDust();
+    // 1. Confident bouncy walk toward obstacle
+    setState('walk');
     window.STH.audio.play('steps');
-    later(() => {
-      sthBox.style.left = 'calc(100% - 200px)';
-    }, 40);
+    sthEl.classList.add('at-target');
 
+    // Little snow puffs while walking
     later(() => {
-      stopWalkDust();
-      sthBox.classList.remove('walking');
-      sthBox.classList.add('anticipation');
-    }, 700);
+      const sRect = stageEl.getBoundingClientRect();
+      const cRect = sthEl.getBoundingClientRect();
+      window.STH.app.spawnDust(fxLayer, cRect.left - sRect.left + 40, cRect.bottom - sRect.top - 16, 3);
+    }, 240);
 
+    // 2. BONK Impact! (Clean recoil hop — zero spin)
     later(() => {
-      sthBox.classList.remove('anticipation');
-      sthBox.classList.add('is-tripping');
-      targetDisplay.classList.add('hit');
-      bonkBurst.classList.add('pop');
+      bonks += 1;
+      bonkCountEl.textContent = String(bonks);
+      if (bonkPillEl) {
+        bonkPillEl.classList.add('pop');
+        setTimeout(() => bonkPillEl.classList.remove('pop'), 260);
+      }
 
-      const sRect = ch1Stage.getBoundingClientRect();
-      const tRect = targetDisplay.getBoundingClientRect();
+      setState('trip');
+      sthEl.classList.remove('at-target');
+      sthEl.classList.add('recoil');
+
+      targetEl.classList.remove('hit');
+      void targetEl.offsetWidth;
+      targetEl.classList.add('hit');
+
+      bonkBurstEl.classList.add('pop');
+      window.STH.audio.play('bonk');
+      window.STH.app.shakeScreen(stageEl);
+
+      // Star burst right where she hits the obstacle
+      const sRect = stageEl.getBoundingClientRect();
+      const tRect = targetEl.getBoundingClientRect();
       window.STH.app.spawnImpactBurst(
         fxLayer,
-        tRect.left - sRect.left + 20,
+        tRect.left - sRect.left + 14,
         tRect.top - sRect.top + 38
       );
+    }, 600);
 
-      window.STH.audio.play('bonk');
+    // 3. Soft squash landing into dizzy sit (gentle side sway, zero rotation)
+    later(() => {
+      setState('bonk');
       window.STH.audio.play('fall');
-      window.STH.app.shakeScreen(ch1Stage);
+      const sRect = stageEl.getBoundingClientRect();
+      const cRect = sthEl.getBoundingClientRect();
+      window.STH.app.spawnDust(fxLayer, cRect.left - sRect.left + cRect.width * 0.5, cRect.bottom - sRect.top - 14, 5);
+    }, 1020);
 
-      bonkTotal += 1;
-      bonkCountEl.textContent = bonkTotal;
-    }, 820);
-
+    // 4. Spring straight back up cleanly (NO photo rotation!) + shy quote
     later(() => {
-      sthBox.classList.remove('is-tripping');
-      sthBox.classList.add('is-bonked');
-      bonkBurst.classList.remove('pop');
-      targetDisplay.classList.remove('hit');
-
-      const sRect = ch1Stage.getBoundingClientRect();
-      const mRect = sthBox.getBoundingClientRect();
-      window.STH.app.spawnDust(fxLayer, mRect.left - sRect.left + 60, mRect.bottom - sRect.top - 16, 4);
-    }, 1280);
-
-    later(() => {
-      sthBox.classList.remove('is-bonked');
-      sthBox.classList.add('is-shy', 'looking');
+      bonkBurstEl.classList.remove('pop');
+      setState('getup');
       window.STH.audio.play('look');
-      showSpeech(enemy.quote);
-    }, 2350);
+      showSpeech(info.quote);
+    }, 1950);
 
+    // 5. Shy trot back to starting spot
     later(() => {
-      sthBox.classList.remove('is-shy', 'looking');
-      sthBox.classList.add('walking');
-      startWalkDust();
-      sthBox.style.left = '16px';
-    }, 3650);
+      setState('shy');
+      sthEl.classList.remove('recoil');
+      sthEl.classList.add('return-home');
+      window.STH.audio.play('steps');
+    }, 2550);
 
+    // 6. Back to confident idle ready for next obstacle
     later(() => {
-      stopWalkDust();
-      sthBox.classList.remove('walking');
+      sthEl.classList.remove('return-home');
+      setState('idle');
       busy = false;
-    }, 4400);
+    }, 3250);
+
+    later(() => {
+      if (!busy) hideSpeech();
+    }, 4500);
   }
 
-  document.querySelectorAll('.enemy-btn').forEach((btn) => {
+  enemyBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       triggerBonk(btn.getAttribute('data-enemy'));
     });
   });
 
-  targetDisplay.addEventListener('click', () => triggerBonk('tree'));
+  if (targetEl) {
+    targetEl.addEventListener('click', () => triggerBonk(currentEnemy));
+  }
 
-  sthBox.addEventListener('click', () => {
-    if (busy) return;
-    sthBox.classList.remove('poked');
-    void sthBox.offsetWidth;
-    sthBox.classList.add('poked');
-    window.STH.audio.play('peek');
-    setTimeout(() => {
-      const keys = Object.keys(ENEMIES);
-      triggerBonk(keys[bonkTotal % keys.length]);
-    }, 240);
-  });
+  if (sthEl) {
+    sthEl.addEventListener('click', () => {
+      if (busy) return;
+      window.STH.audio.unlock();
+      window.STH.app.updateAudioIcon();
+      window.STH.audio.play('peek');
+      setState('getup');
+      showSpeech('I am totally fine. Totally.');
+      later(() => setState('idle'), 580);
+      later(() => { if (!busy) hideSpeech(); }, 2100);
+    });
+  }
+
+  if (ch1Banana) {
+    ch1Banana.addEventListener('click', () => {
+      window.STH.app.collectBanana('ch1', ch1Banana);
+    });
+  }
+
+  if (nextCh2Btn) {
+    nextCh2Btn.addEventListener('click', () => {
+      window.STH.app.goToScene('ch-2', true);
+    });
+  }
+
+  setTarget('tree');
+  setState('idle');
 
   window.STH.app.onSceneEnter('ch-1', () => {
-    if (!autoPlayed) {
-      autoPlayed = true;
-      later(() => triggerBonk('tree'), 550);
-    }
+    resetStage();
   });
 
   window.STH.app.onSceneLeave('ch-1', () => {
-    clearTimers();
-    busy = false;
-    sthBox.classList.remove('walking', 'is-tripping', 'is-bonked', 'is-shy', 'looking', 'anticipation');
-    sthBox.style.left = '16px';
-  });
-
-  ch1Banana.addEventListener('click', () => {
-    window.STH.app.collectBanana('ch1', ch1Banana);
-  });
-
-  nextCh2Btn.addEventListener('click', () => {
-    window.STH.app.goToScene('ch-2', true);
+    resetStage();
   });
 })();
