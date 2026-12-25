@@ -1,0 +1,72 @@
+/* Close buttons on popup texts */
+.popup-host.user-closed {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.popup-x {
+  position: absolute;
+  top: -15px;
+  right: -13px;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.popup-x span {
+  position: relative;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: rgba(10, 16, 28, 0.9);
+  border: 1px solid rgba(255, 248, 235, 0.55);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.popup-x span::before,
+.popup-x span::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 1.6px;
+  border-radius: 2px;
+  background: #fff8eb;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.popup-x span::after { transform: translate(-50%, -50%) rotate(-45deg); }
+
+/* Message bars: button sits inside, on the right */
+.popup-host.popup-bar {
+  padding-left: 34px;
+  padding-right: 34px;
+}
+
+.popup-bar > .popup-x {
+  top: 50%;
+  right: -2px;
+  transform: translateY(-50%);
+}
+
+.popup-bar > .popup-x span {
+  width: 20px;
+  height: 20px;
+  box-shadow: none;
+}
+
+/* Hidden popups and camera mode: no invisible button to tap */
+.popup-toggle:not(.show) > .popup-x,
+.cam-active .popup-x {
+  display: none;
+}
