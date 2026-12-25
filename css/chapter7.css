@@ -1032,3 +1032,9 @@
   color: #635447;
   margin-bottom: 12px;
 }
+
+/* Raise the rug so STH stands on it */
+.mem-bg-img {
+  transform: scale(1.26);
+  transform-origin: 60% bottom;
+}
