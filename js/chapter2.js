@@ -605,6 +605,10 @@
     pink: [0xff7eb6, 0xf25ca2],
     lavender: [0xb48cff, 0x8e66eb],
     gold: [0xf4c45c, 0xdba038],
+    brown: [0x6b4028, 0x573320],
+    red: [0xc8453c, 0xa8332c],
+    mint: [0x72e0c0, 0x4fc4a4],
+    silver: [0xd6dbe6, 0xb9c0d0],
     rainbow: [0x6bb9e8, 0xff85c0, 0xb892ff, 0xffd166, 0x72efdd]
   };
 
@@ -754,7 +758,7 @@
     while (glassesGroup.children.length > 0) glassesGroup.remove(glassesGroup.children[0]);
     if (currentGlasses === 'none') return;
 
-    const frameColor = currentGlasses === 'gold' ? 0xf4c97a : currentGlasses === 'pink' ? 0xff7eb6 : 0x161922;
+    const frameColor = { gold: 0xf4c97a, pink: 0xff7eb6, red: 0xd93845, blue: 0x3b82f6 }[currentGlasses] || 0x161922;
     const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, roughness: 0.24, metalness: 0.48 });
     const lensMat = new THREE.MeshStandardMaterial({
       color: currentGlasses === 'pink' ? 0xff9ec9 : 0xd8f3ff,
@@ -826,6 +830,40 @@
         const peak = new THREE.Mesh(new THREE.ConeGeometry(0.04, idx === 1 ? 0.2 : 0.13, 6), goldGlowMat);
         peak.position.set(tx, 0.56 + (idx === 1 ? 0.05 : 0), 0.26);
         extraGroup.add(peak);
+      });
+    } else if (currentExtra === 'antlers') {
+      const antlerMat = new THREE.MeshStandardMaterial({ color: 0x9a6a3c, roughness: 0.6 });
+      [-1, 1].forEach((side) => {
+        [[0.22, 0.68, -0.3, 0.46], [0.33, 0.72, -1.0, 0.22], [0.2, 0.86, 0.35, 0.2]].forEach(([x, y, tilt, len]) => {
+          const part = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.04, len, 8), antlerMat);
+          part.position.set(side * x, y, 0.04);
+          part.rotation.z = side * tilt;
+          extraGroup.add(part);
+        });
+      });
+    } else if (currentExtra === 'flowers') {
+      const leaf = new THREE.MeshStandardMaterial({ color: 0x3f8458, roughness: 0.6 });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.03, 8, 30), leaf);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(0, 0.42, 0);
+      extraGroup.add(ring);
+      const petals = [0xff85b3, 0xffffff, 0xffd166, 0xb48cff];
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), new THREE.MeshStandardMaterial({ color: petals[i % 4], roughness: 0.5 }));
+        bloom.position.set(Math.sin(a) * 0.4, 0.44, Math.cos(a) * 0.4);
+        extraGroup.add(bloom);
+      }
+    } else if (currentExtra === 'music') {
+      const phoneMat = new THREE.MeshStandardMaterial({ color: 0xff7eb6, roughness: 0.3, metalness: 0.2 });
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.038, 10, 32, Math.PI), phoneMat);
+      band.position.set(0, 0.04, 0);
+      extraGroup.add(band);
+      [-0.6, 0.6].forEach((x) => {
+        const cup = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), phoneMat);
+        cup.scale.set(0.6, 1, 1);
+        cup.position.set(x, 0.02, 0);
+        extraGroup.add(cup);
       });
     }
   }
@@ -1044,9 +1082,13 @@
         showSpeech('Silky luxury shine restored.');
       } else if (tool === 'random') {
         const styles = ['signature', 'bob', 'buns', 'wavy', 'wild'];
-        const colors = ['black', 'blue', 'pink', 'lavender', 'gold', 'rainbow'];
-        const glasses = ['black', 'gold', 'pink', 'none'];
-        const extras = ['none', 'santa', 'bow', 'tiara'];
+        const colors = Object.keys(HAIR_COLORS);
+        const glasses = ['black', 'gold', 'pink', 'red', 'blue', 'none'];
+        const extras = ['none', 'santa', 'bow', 'tiara', 'antlers', 'flowers', 'music'];
+        applyLook({
+          ...getLook(),
+          outfit: Object.keys(OUTFITS)[Math.floor(Math.random() * Object.keys(OUTFITS).length)]
+        });
         currentStyle = styles[Math.floor(Math.random() * styles.length)];
         currentColor = colors[Math.floor(Math.random() * colors.length)];
         currentGlasses = glasses[Math.floor(Math.random() * glasses.length)];
@@ -1066,6 +1108,156 @@
         showSpeech("Today's appointment: Total chaos.");
       }
     });
+  });
+
+  // ---------- Outfit, room, saved look ----------
+  const OUTFITS = { sky: 0x6bb9e8, red: 0xd93845, pink: 0xff8fc0, mint: 0x5fd0a8, lilac: 0xa98bea, navy: 0x34508f };
+  const ROOMS = {
+    cozy: [0x634f41, 0xd9c6b0, 0x5c473a],
+    xmas: [0x173a2c, 0x3d7a5e, 0x7a1f2b],
+    pink: [0x7a4a58, 0xf6c9d6, 0xb96a82],
+    night: [0x101a33, 0x3d5485, 0x1d2745]
+  };
+  let currentOutfit = 'sky';
+  let currentRoom = 'cozy';
+
+  function applyOutfit() {
+    robeMat.color.setHex(OUTFITS[currentOutfit] || OUTFITS.sky);
+  }
+
+  function applyRoom() {
+    const [bg, wallHex, lowerHex] = ROOMS[currentRoom] || ROOMS.cozy;
+    scene.background.setHex(bg);
+    scene.fog.color.setHex(bg);
+    creamWallMat.color.setHex(wallHex);
+    wainscotMat.color.setHex(lowerHex);
+  }
+
+  const LOOK_BUTTONS = [
+    ['style', 'data-hair-style'], ['color', 'data-hair-color'], ['glasses', 'data-glasses'],
+    ['extra', 'data-extra'], ['outfit', 'data-outfit'], ['room', 'data-room']
+  ];
+
+  function getLook() {
+    return { style: currentStyle, color: currentColor, glasses: currentGlasses, extra: currentExtra, outfit: currentOutfit, room: currentRoom };
+  }
+
+  function applyLook(look) {
+    currentStyle = look.style; currentColor = look.color; currentGlasses = look.glasses;
+    currentExtra = look.extra; currentOutfit = look.outfit; currentRoom = look.room;
+    LOOK_BUTTONS.forEach(([key, attr]) => {
+      document.querySelectorAll(`[${attr}]`).forEach((b) => b.classList.toggle('active', b.getAttribute(attr) === look[key]));
+    });
+    rebuildHair(); rebuildGlasses(); rebuildExtra(); applyOutfit(); applyRoom();
+  }
+
+  document.querySelectorAll('[data-outfit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyLook({ ...getLook(), outfit: btn.getAttribute('data-outfit') });
+      spawn3DFx('sparkle'); addBill(95); window.STH.audio.play('chime');
+      showSpeech('New dress, who is this?');
+    });
+  });
+
+  document.querySelectorAll('[data-room]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyLook({ ...getLook(), room: btn.getAttribute('data-room') });
+      addBill(60); window.STH.audio.play('chime');
+      showSpeech('The whole salon got a makeover.');
+    });
+  });
+
+  const LOOK_KEY = 'sth_salon_look_v1';
+  document.querySelectorAll('[data-look]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      try {
+        if (btn.getAttribute('data-look') === 'save') {
+          localStorage.setItem(LOOK_KEY, JSON.stringify(getLook()));
+          showSpeech('Saved. Your design is safe with me.');
+        } else {
+          const saved = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null');
+          if (saved) { applyLook(saved); spawn3DFx('sparkle'); showSpeech('Your saved design is back.'); }
+          else showSpeech('Nothing saved yet. Tap Save first.');
+        }
+      } catch (e) {
+        showSpeech('This browser would not let me save.');
+      }
+      window.STH.audio.play('chime');
+    });
+  });
+
+  // ---------- Monkey's design challenge ----------
+  const WISHES = [
+    { title: 'Christmas Eve party', text: 'Red dress, Santa hat, Xmas room', need: { outfit: 'red', extra: 'santa', room: 'xmas' } },
+    { title: 'Snowy night walk', text: 'Wavy hair, silver color, Night room', need: { style: 'wavy', color: 'silver', room: 'night' } },
+    { title: 'Birthday princess', text: 'Pink dress, tiara, pink hair', need: { outfit: 'pink', extra: 'tiara', color: 'pink' } },
+    { title: 'Busy work day', text: 'Buns, headphones, blue glasses', need: { style: 'buns', extra: 'music', glasses: 'blue' } },
+    { title: 'Garden picnic', text: 'Bob hair, flower crown, mint dress', need: { style: 'bob', extra: 'flowers', outfit: 'mint' } }
+  ];
+  const challengeBtn = document.getElementById('salon-challenge-btn');
+  const challengeCard = document.getElementById('salon-challenge');
+  const challengeTitle = document.getElementById('salon-wish-title');
+  const challengeText = document.getElementById('salon-wish-text');
+  const challengeCheck = document.getElementById('salon-wish-check');
+  let wishIndex = 0;
+
+  function showWish() {
+    const wish = WISHES[wishIndex];
+    challengeTitle.textContent = `WISH ${wishIndex + 1}/${WISHES.length}: ${wish.title}`;
+    challengeText.textContent = wish.text;
+  }
+
+  challengeBtn.addEventListener('click', () => {
+    const open = challengeCard.classList.toggle('open');
+    wrap3d.classList.toggle('challenging', open);
+    if (open) showWish();
+    window.STH.audio.play('peek');
+  });
+
+  challengeCheck.addEventListener('click', () => {
+    const need = Object.entries(WISHES[wishIndex].need);
+    const look = getLook();
+    const hits = need.filter(([key, value]) => look[key] === value).length;
+    const stars = '★'.repeat(hits) + '☆'.repeat(need.length - hits);
+    if (hits < need.length) {
+      showSpeech(`${stars}  Almost! Check the wish again.`);
+      window.STH.audio.play('peek');
+      return;
+    }
+    spawn3DFx('sparkle'); triggerFlash(); window.STH.audio.play('camera');
+    if (wishIndex === WISHES.length - 1) {
+      showSpeech(`${stars}  All wishes done. Monkey, Master Designer!`);
+      spawn3DFx('sparkle');
+      wishIndex = 0;
+      challengeCard.classList.remove('open');
+      wrap3d.classList.remove('challenging');
+    } else {
+      showSpeech(`${stars}  Perfect design! Next wish.`);
+      wishIndex += 1;
+      showWish();
+    }
+  });
+
+  // ---------- Tap her to get a reaction ----------
+  let tapStart = null;
+  let pokes = 0;
+  mount.addEventListener('pointerdown', (e) => { tapStart = { x: e.clientX, y: e.clientY }; });
+  mount.addEventListener('pointerup', (e) => {
+    if (!tapStart || isPoseMode) return;
+    const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+    tapStart = null;
+    if (moved > 6) return;
+    const reactions = [
+      ['shy', 'Stop poking me, I am being styled.'],
+      ['wink', 'Yes, I know. I look amazing.'],
+      ['shock', 'Hey! That tickles!']
+    ];
+    const [pose, line] = reactions[pokes++ % reactions.length];
+    activePose = pose;
+    actionTimer = 1.4;
+    spawn3DFx('sparkle');
+    window.STH.audio.play('peek');
+    showSpeech(line);
   });
 
   const doneBtn = document.getElementById('salon-done-btn');
@@ -1129,7 +1321,7 @@
     renderer.render(scene, camera);
     try {
       polaroidImg.src = renderer.domElement.toDataURL('image/png');
-      polaroidCaption.textContent = `STH's VIP Makeover • Bill: $${billTotal}`;
+      polaroidCaption.textContent = `Designed by Monkey • Bill: $${billTotal}`;
       polaroidModal.classList.add('open');
     } catch (e) {
       showSpeech('Photo snapped!');

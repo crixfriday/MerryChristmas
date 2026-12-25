@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/theme.css?v=17" />
   <link rel="stylesheet" href="css/intro.css?v=17" />
   <link rel="stylesheet" href="css/chapter1.css?v=31" />
-  <link rel="stylesheet" href="css/chapter2.css?v=17" />
+  <link rel="stylesheet" href="css/chapter2.css?v=32" />
   <link rel="stylesheet" href="css/chapter3.css?v=17" />
   <link rel="stylesheet" href="css/chapter4.css?v=19" />
   <link rel="stylesheet" href="css/chapter5.css?v=21" />
@@ -254,6 +254,11 @@
           <button class="cam-btn" data-cam="spin">360°</button>
         </div>
         <button id="ch2-banana" class="ch2-banana" aria-label="Collect hidden banana"><i data-icon="banana"></i></button>
+        <button id="salon-challenge-btn" class="salon-challenge-btn"><i data-icon="trophy"></i><span>Challenge</span></button>
+        <div id="salon-challenge" class="salon-challenge">
+          <div><strong id="salon-wish-title"></strong><p id="salon-wish-text"></p></div>
+          <button id="salon-wish-check">CHECK</button>
+        </div>
         <div id="salon-flash" class="salon-flash" aria-hidden="true"></div>
         <div class="orbit-hint"><i data-icon="rotate"></i><span>Drag to spin STH's chair in 3D</span></div>
       </div>
@@ -263,6 +268,7 @@
           <div class="salon-tabs">
             <button class="salon-tab active" data-tab="style"><i data-icon="scissors"></i><span>Style</span></button>
             <button class="salon-tab" data-tab="color"><i data-icon="palette"></i><span>Color</span></button>
+            <button class="salon-tab" data-tab="outfit"><i data-icon="hanger"></i><span>Dress</span></button>
             <button class="salon-tab" data-tab="extras"><i data-icon="crown"></i><span>Extras</span></button>
             <button class="salon-tab" data-tab="tools"><i data-icon="wind"></i><span>Tools</span></button>
           </div>
@@ -276,39 +282,69 @@
             </div>
           </div>
           <div id="tab-color" class="salon-tab-panel">
-            <div class="opt-grid opt-grid-6">
+            <div class="opt-grid">
               <button class="swatch-btn active" data-hair-color="black"><span class="swatch-dot" style="background:#2a2e3d"></span><span>Black</span></button>
               <button class="swatch-btn" data-hair-color="blue"><span class="swatch-dot" style="background:#5ab8f0"></span><span>Blue</span></button>
               <button class="swatch-btn" data-hair-color="pink"><span class="swatch-dot" style="background:#ff7eb6"></span><span>Pink</span></button>
               <button class="swatch-btn" data-hair-color="lavender"><span class="swatch-dot" style="background:#b48cff"></span><span>Lilac</span></button>
               <button class="swatch-btn" data-hair-color="gold"><span class="swatch-dot" style="background:#f4c45c"></span><span>Gold</span></button>
               <button class="swatch-btn" data-hair-color="rainbow"><span class="swatch-dot" style="background:linear-gradient(135deg,#6bb9e8,#ff85c0,#ffd166)"></span><span>Mix</span></button>
+              <button class="swatch-btn" data-hair-color="brown"><span class="swatch-dot" style="background:#6b4028"></span><span>Brown</span></button>
+              <button class="swatch-btn" data-hair-color="red"><span class="swatch-dot" style="background:#c8453c"></span><span>Red</span></button>
+              <button class="swatch-btn" data-hair-color="mint"><span class="swatch-dot" style="background:#72e0c0"></span><span>Mint</span></button>
+              <button class="swatch-btn" data-hair-color="silver"><span class="swatch-dot" style="background:#d6dbe6"></span><span>Silver</span></button>
             </div>
           </div>
           <div id="tab-extras" class="salon-tab-panel">
             <div class="extras-stack">
-              <div class="extras-row">
-                <span class="extras-label">Glasses</span>
+              <span class="extras-label">Glasses</span>
+              <div class="pick-grid pick-3">
                 <button class="mini-pill-btn active" data-glasses="black"><span class="swatch-dot-mini" style="background:#161922"></span>Black</button>
                 <button class="mini-pill-btn" data-glasses="gold"><span class="swatch-dot-mini" style="background:#f4c97a"></span>Gold</button>
                 <button class="mini-pill-btn" data-glasses="pink"><span class="swatch-dot-mini" style="background:#ff7eb6"></span>Pink</button>
+                <button class="mini-pill-btn" data-glasses="red"><span class="swatch-dot-mini" style="background:#d93845"></span>Red</button>
+                <button class="mini-pill-btn" data-glasses="blue"><span class="swatch-dot-mini" style="background:#3b82f6"></span>Blue</button>
                 <button class="mini-pill-btn" data-glasses="none">Off</button>
               </div>
-              <div class="extras-row">
-                <span class="extras-label">Hat/Clip</span>
-                <button class="mini-pill-btn active" data-extra="none">None</button>
+              <div class="pick-grid pick-4">
+                <button class="mini-pill-btn active" data-extra="none">No hat</button>
                 <button class="mini-pill-btn" data-extra="santa">Santa</button>
                 <button class="mini-pill-btn" data-extra="bow">Bow</button>
                 <button class="mini-pill-btn" data-extra="tiara">Tiara</button>
+                <button class="mini-pill-btn" data-extra="antlers">Antlers</button>
+                <button class="mini-pill-btn" data-extra="flowers">Flowers</button>
+                <button class="mini-pill-btn" data-extra="music">Music</button>
+              </div>
+            </div>
+          </div>
+          <div id="tab-outfit" class="salon-tab-panel">
+            <div class="extras-stack">
+              <span class="extras-label">Dress</span>
+              <div class="pick-grid pick-3">
+                <button class="mini-pill-btn active" data-outfit="sky"><span class="swatch-dot-mini" style="background:#6bb9e8"></span>Sky</button>
+                <button class="mini-pill-btn" data-outfit="red"><span class="swatch-dot-mini" style="background:#d93845"></span>Red</button>
+                <button class="mini-pill-btn" data-outfit="pink"><span class="swatch-dot-mini" style="background:#ff8fc0"></span>Pink</button>
+                <button class="mini-pill-btn" data-outfit="mint"><span class="swatch-dot-mini" style="background:#5fd0a8"></span>Mint</button>
+                <button class="mini-pill-btn" data-outfit="lilac"><span class="swatch-dot-mini" style="background:#a98bea"></span>Lilac</button>
+                <button class="mini-pill-btn" data-outfit="navy"><span class="swatch-dot-mini" style="background:#34508f"></span>Navy</button>
+              </div>
+              <span class="extras-label">Salon room</span>
+              <div class="pick-grid pick-4">
+                <button class="mini-pill-btn active" data-room="cozy">Cozy</button>
+                <button class="mini-pill-btn" data-room="xmas">Xmas</button>
+                <button class="mini-pill-btn" data-room="pink">Pink</button>
+                <button class="mini-pill-btn" data-room="night">Night</button>
               </div>
             </div>
           </div>
           <div id="tab-tools" class="salon-tab-panel">
-            <div class="opt-grid opt-grid-4">
+            <div class="opt-grid opt-grid-6">
               <button class="opt-btn" data-salon-tool="blow"><i data-icon="wind"></i><span>Dryer</span></button>
               <button class="opt-btn" data-salon-tool="cut"><i data-icon="scissors"></i><span>Trim</span></button>
               <button class="opt-btn" data-salon-tool="shine"><i data-icon="sparkles"></i><span>Shine</span></button>
               <button class="opt-btn" data-salon-tool="random"><i data-icon="dice"></i><span>Random</span></button>
+              <button class="opt-btn" data-look="save"><i data-icon="heart"></i><span>Save</span></button>
+              <button class="opt-btn" data-look="load"><i data-icon="star"></i><span>My Look</span></button>
             </div>
           </div>
           <div class="salon-action-bar">
@@ -1119,7 +1155,7 @@
   <script defer src="js/intro.js?v=17"></script>
   <script defer src="js/chapter1.js?v=17"></script>
   <script defer src="js/parkour.js?v=31"></script>
-  <script defer src="js/chapter2.js?v=17"></script>
+  <script defer src="js/chapter2.js?v=32"></script>
   <script defer src="js/chapter3.js?v=17"></script>
   <script defer src="js/chapter4.js?v=19"></script>
   <script defer src="js/chapter5.js?v=21"></script>

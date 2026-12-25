@@ -473,3 +473,34 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Salon upgrade: 5 tabs, pick grids, design challenge */
+.salon-tabs { grid-template-columns: repeat(5, 1fr); }
+.salon-tab { flex-direction: column; gap: 2px; font-size: 10px; padding: 5px 2px; }
+.extras-stack { display: flex; flex-direction: column; gap: 5px; }
+.pick-grid { display: grid; gap: 5px; }
+.pick-3 { grid-template-columns: repeat(3, 1fr); }
+.pick-4 { grid-template-columns: repeat(4, 1fr); }
+.pick-grid .mini-pill-btn { padding: 5px 2px; }
+.salon-challenge-btn {
+  position: absolute; top: 48px; right: 10px; z-index: 24;
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px 10px; border-radius: 999px;
+  border: 1px solid rgba(244, 201, 122, 0.7);
+  background: rgba(24, 17, 13, 0.75); color: #ffe2a6;
+  font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.salon-challenge {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 25;
+  display: none; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 14px;
+  background: rgba(24, 17, 13, 0.9); border: 1px solid #f4c97a;
+  color: #fff8eb; font-size: 11px; line-height: 1.35;
+}
+.salon-challenge.open { display: flex; }
+.salon-challenge strong { color: #f4c97a; font-size: 10px; }
+.salon-challenge button {
+  flex-shrink: 0; padding: 8px 12px; border: none; border-radius: 999px;
+  background: #f4c97a; color: #1b1106; font-size: 11px; font-weight: 800; cursor: pointer;
+}
+.ch2-3d-wrap.challenging .orbit-hint { display: none; }
