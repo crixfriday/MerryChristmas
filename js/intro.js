@@ -1,48 +1,41 @@
+/* ==========================================
+   CHAPTER 0 — THE CINEMATIC INTRO (v29 FIXED)
+   Full Peek -> Gift Snatch -> Running Sprint + Sound + Dust
+   ========================================== */
 (function () {
-  const introScene = document.getElementById('ch-0');
-  const fxLayer = document.getElementById('intro-fx-layer');
-  const forestBgImg = document.getElementById('forest-bg-img');
+  const forestImg = document.getElementById('forest-bg-img');
   const peekImg = document.getElementById('sth-peek-img');
   const runImg = document.getElementById('sth-run-img');
+  const fxLayer = document.getElementById('intro-fx-layer');
 
-  const darkCurtain = document.getElementById('intro-dark');
   const whisper = document.getElementById('sound-whisper');
-  const line1 = document.getElementById('intro-title-1');
-  const line2 = document.getElementById('intro-title-2');
-  const actions = document.getElementById('intro-actions');
-  const peeker = document.getElementById('sth-peeker');
-  const runner = document.getElementById('sth-runner');
-  const giftBox = document.getElementById('gift-box');
-  const catchBtn = document.getElementById('catch-btn');
-  const replayBtn = document.getElementById('replay-btn');
+  const title1 = document.getElementById('intro-title-1');
+  const title2 = document.getElementById('intro-title-2');
   const fairyLights = document.getElementById('fairy-lights');
   const leftTree = document.getElementById('left-tree');
+  const peeker = document.getElementById('sth-peeker');
+  const giftBox = document.getElementById('gift-box');
+  const runner = document.getElementById('sth-runner');
+  const actions = document.getElementById('intro-actions');
+  const catchBtn = document.getElementById('catch-btn');
+  const replayBtn = document.getElementById('replay-btn');
   const introBanana = document.getElementById('intro-banana');
-
-  function bindImage(imgEl, onReady) {
-    if (!imgEl) return;
-    if (imgEl.complete && imgEl.naturalWidth > 0) {
-      onReady();
-    } else {
-      imgEl.addEventListener('load', () => {
-        if (imgEl.naturalWidth > 0) onReady();
-      });
-    }
-  }
-
-  bindImage(forestBgImg, () => {
-    forestBgImg.classList.add('loaded');
-    introScene.classList.add('has-forest-photo');
-  });
-
-  bindImage(peekImg, () => peeker.classList.add('img-loaded'));
-  bindImage(runImg, () => runner.classList.add('img-loaded'));
+  const introDark = document.getElementById('intro-dark');
 
   let timers = [];
   let dustTimer = null;
-  let sequenceFinished = false;
 
-  function clearTimers() {
+  function bindReady(imgEl, onReady) {
+    if (!imgEl) return;
+    if (imgEl.complete && imgEl.naturalWidth > 0) onReady();
+    else imgEl.addEventListener('load', () => { if (imgEl.naturalWidth > 0) onReady(); });
+  }
+
+  bindReady(forestImg, () => forestImg.classList.add('loaded'));
+  bindReady(peekImg, () => peeker.classList.add('img-ready'));
+  bindReady(runImg, () => runner.classList.add('img-ready'));
+
+  function clearAllTimers() {
     timers.forEach((t) => clearTimeout(t));
     timers = [];
     if (dustTimer) {
@@ -51,130 +44,141 @@
     }
   }
 
-  function schedule(fn, ms) {
+  function later(fn, ms) {
     timers.push(setTimeout(fn, ms));
   }
 
-  function startRunDustTrail() {
-    let steps = 0;
-    dustTimer = setInterval(() => {
-      steps += 1;
-      const rect = runner.getBoundingClientRect();
-      const sceneRect = introScene.getBoundingClientRect();
-      const x = rect.left - sceneRect.left + 45;
-      const y = rect.bottom - sceneRect.top - 22;
-      window.STH.app.spawnDust(fxLayer, x, y, 2);
-
-      if (steps >= 9) {
-        clearInterval(dustTimer);
-        dustTimer = null;
-      }
-    }, 140);
+  function resetIntroVisuals() {
+    clearAllTimers();
+    if (introDark) introDark.classList.remove('clear');
+    if (whisper) whisper.classList.remove('show');
+    if (title1) title1.classList.remove('show');
+    if (title2) title2.classList.remove('show');
+    if (peeker) peeker.classList.remove('peek', 'hide');
+    if (giftBox) giftBox.classList.remove('snatched');
+    if (runner) {
+      runner.classList.remove('running');
+      void runner.offsetWidth;
+    }
+    if (actions) actions.classList.remove('show');
   }
 
-  function resetIntro() {
-    clearTimers();
-    sequenceFinished = false;
+  function runIntroSequence() {
+    resetIntroVisuals();
 
-    introScene.classList.remove('chasing');
-    darkCurtain.classList.remove('clear');
-    whisper.classList.remove('show');
-    line1.classList.remove('show');
-    line2.classList.remove('show');
-    actions.classList.remove('show');
-    peeker.classList.remove('show', 'wave');
-    giftBox.classList.remove('stolen');
-    runner.classList.remove('sprint');
-    void runner.offsetWidth;
-  }
+    // 1. Fade in snowy forest
+    later(() => {
+      if (introDark) introDark.classList.add('clear');
+      if (whisper) whisper.classList.add('show');
+    }, 120);
 
-  function playIntroSequence() {
-    resetIntro();
-
-    schedule(() => {
-      darkCurtain.classList.add('clear');
-      whisper.classList.add('show');
-    }, 250);
-
-    schedule(() => {
-      peeker.classList.add('show');
+    // 2. "WAIT… IS THAT YOU?" + STH peeks out
+    later(() => {
+      if (title1) title1.classList.add('show');
+      if (peeker) peeker.classList.add('peek');
       window.STH.audio.play('peek');
-    }, 1100);
+    }, 650);
 
-    schedule(() => {
-      peeker.classList.add('wave');
-    }, 1650);
+    // 3. "MONKEY HAS ENTERED THE BUILDING."
+    later(() => {
+      if (title2) title2.classList.add('show');
+      window.STH.audio.play('chime');
+    }, 1550);
 
-    schedule(() => {
-      peeker.classList.remove('show', 'wave');
-      line1.classList.add('show');
-      whisper.classList.remove('show');
-    }, 2750);
-
-    schedule(() => {
-      line2.classList.add('show');
-    }, 3750);
-
-    schedule(() => {
-      const gRect = giftBox.getBoundingClientRect();
-      const sRect = introScene.getBoundingClientRect();
-      window.STH.app.spawnImpactBurst(
-        fxLayer,
-        gRect.left - sRect.left + 20,
-        gRect.top - sRect.top + 20
-      );
-      giftBox.classList.add('stolen');
-      runner.classList.add('sprint');
+    // 4. Snatch the gift & sprint across the snow with footsteps + snow dust!
+    later(() => {
+      if (peeker) {
+        peeker.classList.remove('peek');
+        peeker.classList.add('hide');
+      }
+      if (giftBox) giftBox.classList.add('snatched');
       window.STH.audio.play('snatch');
-      window.STH.audio.play('steps');
-      window.STH.app.shakeScreen();
-      startRunDustTrail();
-    }, 4600);
 
-    schedule(() => {
-      actions.classList.add('show');
-      sequenceFinished = true;
-    }, 5650);
+      if (runner) {
+        runner.classList.remove('running');
+        void runner.offsetWidth;
+        runner.classList.add('running');
+      }
+
+      window.STH.audio.play('steps');
+      later(() => window.STH.audio.play('steps'), 540);
+      later(() => window.STH.audio.play('steps'), 1080);
+
+      // Trail snow dust behind STH while she runs
+      let stepCount = 0;
+      dustTimer = setInterval(() => {
+        stepCount += 1;
+        const rect = runner.getBoundingClientRect();
+        const x = rect.left + rect.width * 0.3;
+        const y = rect.bottom - 18;
+        if (x > 0 && x < window.innerWidth) {
+          window.STH.app.spawnDust(fxLayer, x, y, 3);
+        }
+        if (stepCount >= 14) {
+          clearInterval(dustTimer);
+          dustTimer = null;
+        }
+      }, 120);
+    }, 2650);
+
+    // 5. Show "CATCH THAT LITTLE IDIOT" button
+    later(() => {
+      if (actions) actions.classList.add('show');
+    }, 4300);
   }
 
-  // CTA unlocks scrolling & chases STH into Chapter 1!
-  catchBtn.addEventListener('click', () => {
-    window.STH.audio.unlock();
-    window.STH.app.updateAudioIcon();
-    window.STH.audio.play('steps');
-    window.STH.app.unlockIntroScroll();
+  // Interactive Props
+  if (fairyLights) {
+    fairyLights.addEventListener('click', () => {
+      window.STH.audio.unlock();
+      window.STH.app.updateAudioIcon();
+      window.STH.audio.play('light');
+      fairyLights.classList.add('flash');
+      setTimeout(() => fairyLights.classList.remove('flash'), 260);
+    });
+  }
 
-    introScene.classList.add('chasing');
-    setTimeout(() => {
+  if (leftTree) {
+    leftTree.addEventListener('click', () => {
+      window.STH.audio.unlock();
+      window.STH.app.updateAudioIcon();
+      window.STH.audio.play('peek');
+      leftTree.classList.remove('shake');
+      void leftTree.offsetWidth;
+      leftTree.classList.add('shake');
+      const rect = leftTree.getBoundingClientRect();
+      window.STH.app.spawnDust(fxLayer, rect.right - 20, rect.top + 80, 5);
+    });
+  }
+
+  if (introBanana) {
+    introBanana.addEventListener('click', () => {
+      window.STH.app.collectBanana('intro', introBanana);
+    });
+  }
+
+  if (catchBtn) {
+    catchBtn.addEventListener('click', () => {
+      window.STH.audio.unlock();
+      window.STH.app.updateAudioIcon();
+      window.STH.audio.play('chime');
       window.STH.app.goToScene('ch-1', true);
-      setTimeout(() => introScene.classList.remove('chasing'), 600);
-    }, 650);
-  });
+    });
+  }
 
-  replayBtn.addEventListener('click', () => {
-    window.STH.audio.play('chime');
-    window.STH.app.lockIntroScroll();
-    playIntroSequence();
-  });
-
-  fairyLights.addEventListener('click', () => {
-    window.STH.audio.play('light');
-    fairyLights.classList.add('flash');
-    setTimeout(() => fairyLights.classList.remove('flash'), 350);
-  });
-
-  leftTree.addEventListener('click', () => {
-    if (!sequenceFinished) return;
-    window.STH.audio.play('peek');
-    peeker.classList.add('show', 'wave');
-    setTimeout(() => peeker.classList.remove('show', 'wave'), 1350);
-  });
-
-  introBanana.addEventListener('click', () => {
-    window.STH.app.collectBanana('intro', introBanana);
-  });
+  if (replayBtn) {
+    replayBtn.addEventListener('click', () => {
+      window.STH.audio.unlock();
+      window.STH.app.updateAudioIcon();
+      runIntroSequence();
+    });
+  }
 
   window.STH.app.onExperienceStart(() => {
-    playIntroSequence();
+    runIntroSequence();
+  });
+
+  window.STH.app.onSceneLeave('ch-0', () => {
+    clearAllTimers();
   });
 })();
