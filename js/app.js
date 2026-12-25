@@ -210,12 +210,10 @@ window.STH.app = (function () {
   }
 
   const loaderMessages = [
-    'Bribing Santa with cookies... 🍪',
-    'Untangling the Christmas lights. Send help! 🎄',
-    'Waking STH up... she wants 5 more minutes 😴',
-    'Wrapping your gift with way too much tape 🎀',
-    'Teaching the reindeer how to park 🦌',
-    'No peeking! Santa can see you 👀'
+    'Hiding everything breakable... you are coming 🙈',
+    'Cleaning your glasses so you can see your gift 👓',
+    'Waking you up... still a blanket burrito 🌯',
+    'Hiding your wallet before you see the mall 🛍️'
   ];
   let loaderTicker = null;
   let loaderStartedAt = 0;
