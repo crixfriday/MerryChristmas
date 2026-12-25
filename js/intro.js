@@ -1,8 +1,9 @@
 /* ==========================================
-   CHAPTER 0 — THE CINEMATIC INTRO (v29 FIXED)
-   Full Peek -> Gift Snatch -> Running Sprint + Sound + Dust
+   CHAPTER 0 — THE CINEMATIC INTRO (v30 PRO)
+   Faster Sprint + Mid-Run Gift Snatch Burst + Steps + Snow Kicks
    ========================================== */
 (function () {
+  const sceneEl = document.getElementById('ch-0');
   const forestImg = document.getElementById('forest-bg-img');
   const peekImg = document.getElementById('sth-peek-img');
   const runImg = document.getElementById('sth-run-img');
@@ -66,7 +67,7 @@
   function runIntroSequence() {
     resetIntroVisuals();
 
-    // 1. Fade in snowy forest
+    // 1. Reveal snowy forest
     later(() => {
       if (introDark) introDark.classList.add('clear');
       if (whisper) whisper.classList.add('show');
@@ -77,22 +78,20 @@
       if (title1) title1.classList.add('show');
       if (peeker) peeker.classList.add('peek');
       window.STH.audio.play('peek');
-    }, 650);
+    }, 620);
 
     // 3. "MONKEY HAS ENTERED THE BUILDING."
     later(() => {
       if (title2) title2.classList.add('show');
       window.STH.audio.play('chime');
-    }, 1550);
+    }, 1450);
 
-    // 4. Snatch the gift & sprint across the snow with footsteps + snow dust!
+    // 4. Launch fast sprint from left
     later(() => {
       if (peeker) {
         peeker.classList.remove('peek');
         peeker.classList.add('hide');
       }
-      if (giftBox) giftBox.classList.add('snatched');
-      window.STH.audio.play('snatch');
 
       if (runner) {
         runner.classList.remove('running');
@@ -101,33 +100,49 @@
       }
 
       window.STH.audio.play('steps');
-      later(() => window.STH.audio.play('steps'), 540);
-      later(() => window.STH.audio.play('steps'), 1080);
+      later(() => window.STH.audio.play('steps'), 420);
+      later(() => window.STH.audio.play('steps'), 860);
 
-      // Trail snow dust behind STH while she runs
-      let stepCount = 0;
+      // Kick up lively snow dust behind STH on every stride
+      let ticks = 0;
       dustTimer = setInterval(() => {
-        stepCount += 1;
-        const rect = runner.getBoundingClientRect();
-        const x = rect.left + rect.width * 0.3;
-        const y = rect.bottom - 18;
-        if (x > 0 && x < window.innerWidth) {
-          window.STH.app.spawnDust(fxLayer, x, y, 3);
+        ticks += 1;
+        const rRect = runner.getBoundingClientRect();
+        const sRect = sceneEl.getBoundingClientRect();
+        const x = rRect.left - sRect.left + rRect.width * 0.25;
+        const y = rRect.bottom - sRect.top - 16;
+        if (x > -10 && x < sRect.width + 10) {
+          window.STH.app.spawnDust(fxLayer, x, y, 4);
         }
-        if (stepCount >= 14) {
+        if (ticks >= 16) {
           clearInterval(dustTimer);
           dustTimer = null;
         }
-      }, 120);
-    }, 2650);
+      }, 85);
 
-    // 5. Show "CATCH THAT LITTLE IDIOT" button
+      // Right as STH reaches center screen (~460ms into sprint), snatch the gift with sparkle!
+      later(() => {
+        if (giftBox) {
+          const gRect = giftBox.getBoundingClientRect();
+          const sRect = sceneEl.getBoundingClientRect();
+          giftBox.classList.add('snatched');
+          window.STH.audio.play('snatch');
+          window.STH.app.spawnImpactBurst(
+            fxLayer,
+            gRect.left - sRect.left + gRect.width / 2,
+            gRect.top - sRect.top + gRect.height / 2
+          );
+          window.STH.app.shakeScreen(sceneEl);
+        }
+      }, 460);
+    }, 2400);
+
+    // 5. Show CTA buttons right after she zooms off screen
     later(() => {
       if (actions) actions.classList.add('show');
-    }, 4300);
+    }, 3750);
   }
 
-  // Interactive Props
   if (fairyLights) {
     fairyLights.addEventListener('click', () => {
       window.STH.audio.unlock();
