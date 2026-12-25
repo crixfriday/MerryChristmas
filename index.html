@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="css/chapter6.css?v=23" />
   <link rel="stylesheet" href="css/chapter7.css?v=24" />
   <link rel="stylesheet" href="css/chapter8.css?v=27" />
-  <link rel="stylesheet" href="css/loader.css?v=17" />
+  <link rel="stylesheet" href="css/loader.css?v=28" />
 
   <style>
     .snow-wipe { display: flex; align-items: center; justify-content: center; }
@@ -52,31 +52,32 @@
     <div class="loader-card">
       <span class="loader-badge">SPECIAL CHRISTMAS GIFT</span>
       <div id="loader-globe" class="loader-globe">
-        <svg class="loader-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
-          <defs>
-            <linearGradient id="loaderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#6BB9E8" />
-              <stop offset="100%" stop-color="#F4C97A" />
-            </linearGradient>
-          </defs>
-          <circle class="loader-ring-bg" cx="50" cy="50" r="46"></circle>
-          <circle id="loader-ring-fill" class="loader-ring-fill" cx="50" cy="50" r="46"></circle>
+        <svg class="loader-gift" viewBox="0 0 120 120" aria-hidden="true">
+          <ellipse cx="60" cy="111" rx="42" ry="6" fill="rgba(0,0,0,0.3)" />
+          <rect x="24" y="56" width="72" height="54" rx="6" fill="#d62f3f" />
+          <rect x="24" y="56" width="72" height="9" fill="rgba(0,0,0,0.18)" />
+          <rect x="52" y="56" width="16" height="54" fill="#f4c97a" />
+          <g class="gift-lid">
+            <rect x="18" y="42" width="84" height="18" rx="5" fill="#ea4250" />
+            <rect x="52" y="42" width="16" height="18" fill="#ffdc94" />
+            <path d="M60 42C48 16 26 20 30 33c3 9 18 10 30 9z M60 42c12-26 34-22 30-9-3 9-18 10-30 9z" fill="#f4c97a" stroke="#c99537" stroke-width="2" />
+            <circle cx="60" cy="40" r="7" fill="#ffdc94" stroke="#c99537" stroke-width="2" />
+          </g>
+          <g class="gift-sparkles" fill="#fff3c4">
+            <path d="M14 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" />
+            <path d="M104 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" />
+            <path d="M108 62l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" />
+          </g>
         </svg>
-        <div class="loader-emblem"><i data-icon="monkeyBadge"></i></div>
       </div>
       <h1 class="loader-title">STH — The Christmas Incident</h1>
       <p class="loader-subtitle">Made specially for you</p>
       <div class="loader-progress-wrap">
         <div class="loader-bar-track"><div id="loader-bar-fill" class="loader-bar-fill"></div></div>
         <div class="loader-meta-row">
-          <span id="loader-status" class="loader-status">Preparing snow & lights...</span>
+          <span id="loader-status" class="loader-status">Getting your gift ready... 🎁</span>
           <span id="loader-percent" class="loader-percent">0%</span>
         </div>
-      </div>
-      <div class="loader-tasks">
-        <span id="task-art" class="task-chip"><i data-icon="palette"></i> Art</span>
-        <span id="task-fonts" class="task-chip"><i data-icon="type"></i> Fonts</span>
-        <span id="task-3d" class="task-chip"><i data-icon="cube"></i> Ready</span>
       </div>
       <button id="loader-enter-btn" class="loader-enter-btn">
         <i data-icon="gift"></i>
@@ -1115,7 +1116,7 @@
   <!-- Scripts in Exact Load Order -->
   <script defer src="js/icons.js?v=27"></script>
   <script defer src="js/audio.js?v=27"></script>
-  <script defer src="js/app.js?v=26"></script>
+  <script defer src="js/app.js?v=28"></script>
   <script defer src="js/intro.js?v=17"></script>
   <script defer src="js/chapter1.js?v=17"></script>
   <script defer src="js/parkour.js?v=16"></script>

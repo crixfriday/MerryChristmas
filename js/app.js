@@ -209,26 +209,42 @@ window.STH.app = (function () {
     if (statusText) loaderStatus.textContent = statusText;
   }
 
-  async function runPreloader() {
-    const ch0Labels = [
-      'Loading snowy forest...',
-      'Waking STH up...',
-      'Packing the Christmas gift...'
-    ];
+  const loaderMessages = [
+    'Bribing Santa with cookies... 🍪',
+    'Untangling the Christmas lights. Send help! 🎄',
+    'Waking STH up... she wants 5 more minutes 😴',
+    'Wrapping your gift with way too much tape 🎀',
+    'Teaching the reindeer how to park 🦌',
+    'No peeking! Santa can see you 👀'
+  ];
+  let loaderTicker = null;
+  let loaderStartedAt = 0;
 
-    setLoaderProgress(12, 'Preparing snowy forest...');
+  async function runPreloader() {
+    // Rotate funny messages while the gift loads
+    if (!loaderTicker) {
+      let next = 0;
+      loaderStartedAt = Date.now();
+      loaderStatus.textContent = loaderMessages[0];
+      loaderTicker = setInterval(() => {
+        next = (next + 1) % loaderMessages.length;
+        loaderStatus.textContent = loaderMessages[next];
+      }, 1600);
+    }
+
+    setLoaderProgress(12);
 
     await loadChapterAssets('ch-0', {
       concurrency: 3,
       decode: true,
       onProgress: (done, total) => {
         const pct = 12 + (done / total) * 63;
-        setLoaderProgress(pct, ch0Labels[(done - 1) % ch0Labels.length]);
+        setLoaderProgress(pct);
       }
     });
     if (chipArt) chipArt.classList.add('done');
 
-    setLoaderProgress(82, 'Loading festive fonts...');
+    setLoaderProgress(82);
     if (document.fonts && document.fonts.ready) {
       await Promise.race([
         document.fonts.ready,
@@ -237,11 +253,14 @@ window.STH.app = (function () {
     }
     if (chipFonts) chipFonts.classList.add('done');
 
-    setLoaderProgress(94, 'Setting up Christmas magic...');
+    setLoaderProgress(94);
     await new Promise((r) => setTimeout(r, 120));
     if (chip3D) chip3D.classList.add('done');
 
-    setLoaderProgress(100, 'Ready to open!');
+    // Stay long enough for the messages to be read
+    await new Promise((r) => setTimeout(r, Math.max(0, 6000 - (Date.now() - loaderStartedAt))));
+    clearInterval(loaderTicker);
+    setLoaderProgress(100, 'Your gift is ready! 🎄');
     if (loaderGlobe) loaderGlobe.classList.add('complete');
     loaderEnterBtn.classList.add('ready');
     loaderSoundNote.classList.add('ready');
