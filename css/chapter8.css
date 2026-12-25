@@ -896,3 +896,9 @@
   color: #c7d9ea;
   margin-bottom: 12px;
 }
+
+/* Raise the village ground so STH stands on it */
+.fin-bg-img {
+  transform: scale(1.32);
+  transform-origin: center bottom;
+}

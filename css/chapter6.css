@@ -1178,3 +1178,9 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Raise the atrium floor so STH stands on it */
+.mall-bg-img.bg-atrium {
+  transform: scale(1.32);
+  transform-origin: center bottom;
+}
