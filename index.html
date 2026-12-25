@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="css/chapter6.css?v=23" />
   <link rel="stylesheet" href="css/chapter7.css?v=24" />
   <link rel="stylesheet" href="css/chapter8.css?v=27" />
-  <link rel="stylesheet" href="css/loader.css?v=17" />
+  <link rel="stylesheet" href="css/loader.css?v=28" />
 
   <style>
     .snow-wipe { display: flex; align-items: center; justify-content: center; }
@@ -46,43 +46,58 @@
 </head>
 <body class="is-loading">
 
-  <!-- SNOW-GLOBE PRELOADER SCREEN -->
-  <div id="loader-screen" class="loader-screen" role="dialog" aria-label="Loading STH Christmas Adventure">
+  <!-- LUXURY CHRISTMAS GIFT CARD PRELOADER -->
+  <div id="loader-screen" class="loader-screen" role="dialog" aria-label="Christmas Gift for STH">
     <div class="loader-aurora" aria-hidden="true"></div>
+    <div class="loader-bokeh" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
     <div class="loader-card">
-      <span class="loader-badge">SPECIAL CHRISTMAS GIFT</span>
-      <div id="loader-globe" class="loader-globe">
-        <svg class="loader-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
-          <defs>
-            <linearGradient id="loaderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#6BB9E8" />
-              <stop offset="100%" stop-color="#F4C97A" />
-            </linearGradient>
-          </defs>
-          <circle class="loader-ring-bg" cx="50" cy="50" r="46"></circle>
-          <circle id="loader-ring-fill" class="loader-ring-fill" cx="50" cy="50" r="46"></circle>
+      <div class="gift-bow-crest" aria-hidden="true">
+        <svg viewBox="0 0 64 40" fill="none">
+          <path d="M32 22 C24 6, 6 8, 9 20 C11 28, 25 25, 32 22Z" fill="#C93B3B" stroke="#F4C97A" stroke-width="1.8"/>
+          <path d="M32 22 C40 6, 58 8, 55 20 C53 28, 39 25, 32 22Z" fill="#C93B3B" stroke="#F4C97A" stroke-width="1.8"/>
+          <path d="M27 24 L20 38 L27 34 L31 38 L32 24Z" fill="#A82A2A"/>
+          <path d="M37 24 L44 38 L37 34 L33 38 L32 24Z" fill="#A82A2A"/>
+          <circle cx="32" cy="21" r="5" fill="#F4C97A" stroke="#FFF4D2" stroke-width="1.4"/>
         </svg>
-        <div class="loader-emblem"><i data-icon="monkeyBadge"></i></div>
       </div>
-      <h1 class="loader-title">STH — The Christmas Incident</h1>
-      <p class="loader-subtitle">Made specially for you</p>
+
+      <span class="loader-badge">FOR STH · DEC 25</span>
+
+      <div class="loader-globe-wrap">
+        <div id="loader-globe" class="loader-globe">
+          <div class="globe-snow" aria-hidden="true"></div>
+          <svg class="loader-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="loaderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#D94545" />
+                <stop offset="50%" stop-color="#F4C97A" />
+                <stop offset="100%" stop-color="#FFF2CC" />
+              </linearGradient>
+            </defs>
+            <circle class="loader-ring-bg" cx="50" cy="50" r="46"></circle>
+            <circle id="loader-ring-fill" class="loader-ring-fill" cx="50" cy="50" r="46"></circle>
+          </svg>
+          <div class="loader-emblem"><i data-icon="monkeyBadge"></i></div>
+        </div>
+        <div class="globe-base" aria-hidden="true"></div>
+      </div>
+
+      <h1 class="loader-title">The Christmas Incident</h1>
+      <p class="loader-subtitle">A little Christmas surprise, made just for Monkey</p>
+
       <div class="loader-progress-wrap">
         <div class="loader-bar-track"><div id="loader-bar-fill" class="loader-bar-fill"></div></div>
-        <div class="loader-meta-row">
-          <span id="loader-status" class="loader-status">Preparing snow & lights...</span>
-          <span id="loader-percent" class="loader-percent">0%</span>
-        </div>
+        <span id="loader-status" class="loader-status">Checking if Monkey is still sleeping...</span>
       </div>
-      <div class="loader-tasks">
-        <span id="task-art" class="task-chip"><i data-icon="palette"></i> Art</span>
-        <span id="task-fonts" class="task-chip"><i data-icon="type"></i> Fonts</span>
-        <span id="task-3d" class="task-chip"><i data-icon="cube"></i> Ready</span>
-      </div>
+
       <button id="loader-enter-btn" class="loader-enter-btn">
         <i data-icon="gift"></i>
-        <span>OPEN CHRISTMAS GIFT</span>
+        <span>UNWRAP YOUR GIFT</span>
       </button>
-      <p id="loader-sound-note" class="loader-sound-note">Sound turns on automatically</p>
+      <p id="loader-sound-note" class="loader-sound-note">Best enjoyed with sound on</p>
     </div>
   </div>
 
@@ -90,7 +105,7 @@
   <div id="snow-wipe" class="snow-wipe" aria-hidden="true">
     <div id="wipe-loader" class="wipe-loader">
       <span class="wipe-spin"></span>
-      <span id="wipe-loader-text">Loading chapter...</span>
+      <span id="wipe-loader-text">Preparing next surprise...</span>
     </div>
   </div>
 
@@ -758,9 +773,7 @@
       </div>
     </section>
 
-    <!-- ==========================================
-         CHAPTER 8 — THE GRAND CHRISTMAS FINALE (8 WEBP ASSETS)
-         ========================================== -->
+    <!-- CHAPTER 8 — THE GRAND CHRISTMAS FINALE -->
     <section id="ch-8" class="scene finale-scene" data-chapter="CH 8 · FINALE" data-sky="night">
       <div class="fin-bg-wrap">
         <img id="fin-night-img" class="fin-bg-img bg-night" data-src="assets/finale-night.webp?v=27" alt="Snowy Christmas town square at midnight" />
@@ -810,7 +823,6 @@
           <i data-icon="camera"></i>
         </button>
 
-        <!-- 6-Pose Finale Character Rig (.webp) -->
         <div id="ch8-sth" class="ch8-sth" data-pose="count" role="button" aria-label="Tap STH">
           <div class="ch8-plaza-shadow"></div>
           <img id="ch8-count-img" class="ch8-sth-img pose-count" data-src="assets/sth-fin-count.webp?v=27" alt="STH counting down 3 2 1" />
@@ -835,7 +847,6 @@
             <button class="fin-tab" data-fin-tab="poses"><i data-icon="smile"></i><span>Poses</span></button>
           </div>
 
-          <!-- Tab 1: Fireworks & Show Actions -->
           <div id="fin-tab-show" class="fin-tab-panel active">
             <div class="fin-show-grid">
               <button id="ch8-act-salvo" class="fin-act-btn"><i data-icon="firework"></i><span>Salvo</span></button>
@@ -845,7 +856,6 @@
             </div>
           </div>
 
-          <!-- Tab 2: Firework Colors & Auto Show -->
           <div id="fin-tab-custom" class="fin-tab-panel">
             <div class="fin-custom-stack">
               <div class="fin-custom-row">
@@ -864,7 +874,6 @@
             </div>
           </div>
 
-          <!-- Tab 3: Direct Pose Switcher -->
           <div id="fin-tab-poses" class="fin-tab-panel">
             <div class="fin-poses-grid">
               <button class="fin-pose-btn active" data-fin-pose="count">Count</button>
@@ -886,7 +895,6 @@
           </div>
         </div>
 
-        <!-- Pro Camera Mode Panel -->
         <div class="ch8-cam-panel">
           <div class="cam-pose-label">PICK ANY FINALE POSE & TAP SHUTTER</div>
           <div class="fin-cam-strip">
@@ -1115,7 +1123,7 @@
   <!-- Scripts in Exact Load Order -->
   <script defer src="js/icons.js?v=27"></script>
   <script defer src="js/audio.js?v=27"></script>
-  <script defer src="js/app.js?v=26"></script>
+  <script defer src="js/app.js?v=28"></script>
   <script defer src="js/intro.js?v=17"></script>
   <script defer src="js/chapter1.js?v=17"></script>
   <script defer src="js/parkour.js?v=16"></script>
