@@ -1,6 +1,6 @@
 /* ==========================================
-   STH 16-BIT PIXEL PARKOUR ENGINE (v5)
-   Clean centered Game Over screen — zero emojis!
+   STH 16-BIT PIXEL PARKOUR ENGINE (v6)
+   Hearts, power-ups, combos, flying snowballs
    ========================================== */
 (function () {
   const modal = document.getElementById('parkour-modal');
@@ -18,11 +18,15 @@
   const ctx = canvas.getContext('2d');
 
   const W = 320;
-  const H = 180;
-  const GROUND_Y = 148;
-  canvas.width = W;
-  canvas.height = H;
+  const H = 240;
+  const GROUND_Y = 208;
+  const RES = 2; // half-pixel steps make scrolling smoother
+  const STEP = 1 / 120;
+  canvas.width = W * RES;
+  canvas.height = H * RES;
+  ctx.setTransform(RES, 0, 0, RES, 0, 0);
   ctx.imageSmoothingEnabled = false;
+  const snap = (v) => Math.round(v * RES) / RES;
 
   const BEST_KEY = 'sth_pixel_parkour_best_v1';
   let bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
@@ -284,18 +288,46 @@
     '..yyyyY...', '.yyyyY....', '.yyyY.....', '..fY......'
   ];
 
+  const SPR_STAR = [
+    '....yy....', '....yy....', '...yyyy...', 'yyyywwyyyy', '.yyywwyyy.',
+    '..yyyyyy..', '..yyyyyy..', '.yyyYYyyy.', '.yY....Yy.', 'yY......Yy'
+  ];
+  const SPR_CANE = [
+    '...rrrr...', '..wwrrww..', '.rr....rr.', '.ww....ww.', '.......rr.',
+    '.......ww.', '.......rr.', '.......ww.', '.......rr.', '.......ww.'
+  ];
+  const SPR_HEART = [
+    '.rr...rr.', 'rwwr.rrrr', 'rwrrrrrrr', 'rrrrrrrrr', '.rrrrrrr.',
+    '..rrrrr..', '...rrr...', '....r....'
+  ];
+  const SPR_FLY_A = [
+    'ii............ii', '.iii........iii.', '..iiiwwwwwwiii..', '....wwwwwwww....',
+    '....wgwwwwgw....', '....wwwwwwww....', '....iwwrrwwi....', '.....iwwwwi.....', '......iiii......'
+  ];
+  const SPR_FLY_B = [
+    '................', '................', '.....wwwwww.....', '....wwwwwwww....',
+    '....wgwwwwgw....', '..iiwwwwwwwwii..', '.iiiiwwrrwwiiii.', 'ii...iwwwwi...ii', '......iiii......'
+  ];
+
+  const spriteCache = new Map();
+
   function drawSprite(matrix, x, y, scale = 1) {
-    const px = Math.round(x);
-    const py = Math.round(y);
-    for (let r = 0; r < matrix.length; r++) {
-      const row = matrix[r];
-      for (let c = 0; c < row.length; c++) {
-        const ch = row[c];
-        if (ch === '.' || !PAL[ch]) continue;
-        ctx.fillStyle = PAL[ch];
-        ctx.fillRect(px + c * scale, py + r * scale, scale, scale);
-      }
+    let img = spriteCache.get(matrix);
+    if (!img) {
+      img = document.createElement('canvas');
+      img.width = Math.max(...matrix.map((row) => row.length));
+      img.height = matrix.length;
+      const g = img.getContext('2d');
+      matrix.forEach((row, r) => {
+        for (let c = 0; c < row.length; c++) {
+          if (row[c] === '.' || !PAL[row[c]]) continue;
+          g.fillStyle = PAL[row[c]];
+          g.fillRect(c, r, 1, 1);
+        }
+      });
+      spriteCache.set(matrix, img);
     }
+    ctx.drawImage(img, snap(x), snap(y), img.width * scale, img.height * scale);
   }
 
   const FAIL_LINES = [
@@ -320,6 +352,17 @@
   let shakeTime = 0;
   let speedMilestone = 1;
   let lastTouchTime = 0;
+  let accumulator = 0;
+  let runId = 0;
+  let hearts = 3;
+  let invuln = 0;
+  let starTime = 0;
+  let magnetTime = 0;
+  let combo = 0;
+  let bananaCount = 0;
+  let powerTimer = 7;
+  let powers = [];
+  let cheered = false;
 
   const player = {
     x: 40, y: GROUND_Y - 40, w: 32, h: 40,
@@ -335,7 +378,7 @@
   let speedLines = [];
 
   const stars = Array.from({ length: 28 }, () => ({
-    x: Math.random() * W, y: Math.random() * 76,
+    x: Math.random() * W, y: Math.random() * 124,
     phase: Math.random() * Math.PI * 2, size: Math.random() > 0.75 ? 2 : 1
   }));
 
@@ -365,6 +408,8 @@
     player.y = GROUND_Y - player.h; player.vy = 0; player.jumps = 0;
     player.coyote = 0.1; player.jumpBuffer = 0; player.runTimer = 0;
     player.spinAngle = 0; player.squashX = 1; player.squashY = 1; player.crashed = false;
+    accumulator = 0; runId += 1; hearts = 3; invuln = 0; starTime = 0; magnetTime = 0;
+    combo = 0; bananaCount = 0; powerTimer = 7; powers = []; cheered = false;
     obstacles = []; bananas = []; particles = []; popups = []; trails = []; speedLines = [];
     scoreEl.textContent = '0';
     if (speedEl) speedEl.textContent = '1.0x';
@@ -395,6 +440,10 @@
   }
 
   function spawnObstacle() {
+    if (score >= 8 && Math.random() < 0.22) {
+      obstacles.push({ kind: 'fly', x: W + 70, y: GROUND_Y - 66, w: 32, h: 18, padX: 7, padY: 4, passed: false });
+      return true;
+    }
     const types = [
       { kind: 'tree', w: 28, h: 36, padX: 7, padY: 8 },
       { kind: 'snowman', w: 24, h: 30, padX: 5, padY: 6 },
@@ -406,6 +455,41 @@
       kind: t.kind, x: W + 16, y: GROUND_Y - t.h,
       w: t.w, h: t.h, padX: t.padX, padY: t.padY, passed: false
     });
+    return false;
+  }
+
+  function spawnPower() {
+    const kinds = hearts < 3 ? ['star', 'cane', 'heart', 'heart'] : ['star', 'cane'];
+    powers.push({ kind: kinds[Math.floor(Math.random() * kinds.length)], x: W + 24, y: GROUND_Y - 68 });
+  }
+
+  function addScore(points) {
+    score += points;
+    scoreEl.textContent = score;
+    if (!cheered && score >= 100) {
+      cheered = true;
+      addPopup(W / 2 - 68, 70, 'MERRY XMAS, STH!', '#ffd94a');
+      window.STH.audio.play('pxSpeedUp');
+    }
+  }
+
+  function takeHit(index) {
+    const ob = obstacles[index];
+    obstacles.splice(index, 1);
+    spawnParticles(ob.x + ob.w / 2, ob.y + ob.h / 2, 14, ['#ffffff', '#b8e1f5', '#d94545'], 100, 110);
+    if (starTime > 0) {
+      addScore(2);
+      addPopup(ob.x, ob.y - 4, 'SMASH +2', '#ffd94a');
+      window.STH.audio.play('pxBanana');
+      return false;
+    }
+    hearts -= 1;
+    combo = 0;
+    if (hearts <= 0) { triggerCrash(); return true; }
+    invuln = 1.4; shakeTime = 0.3; hitstop = 0.08;
+    addPopup(player.x + 6, player.y - 8, 'OUCH!', '#ff8a8a');
+    window.STH.audio.play('pxBonk');
+    return false;
   }
 
   function spawnBanana() {
@@ -424,7 +508,8 @@
     fails += 1;
     failsEl.textContent = fails;
 
-    if (score > bestScore) {
+    const isNewBest = score > bestScore;
+    if (isNewBest) {
       bestScore = score;
       localStorage.setItem(BEST_KEY, String(bestScore));
       if (bestEl) bestEl.textContent = bestScore;
@@ -434,13 +519,27 @@
     window.STH.audio.play('pxBonk');
     window.STH.audio.play('fail');
 
+    const myRun = runId;
     setTimeout(() => {
+      if (myRun !== runId || !running) return;
       running = false;
-      overlayTitle.textContent = 'BONK!';
-      overlaySub.textContent = `${FAIL_LINES[fails % FAIL_LINES.length]} • Score: ${score} (Best: ${bestScore})`;
-      startBtn.textContent = 'RUN AGAIN';
-      overlay.classList.remove('hidden');
-    }, 520);
+      showGameOver(isNewBest);
+    }, 700);
+  }
+
+  function showGameOver(isNewBest) {
+    const rank = score >= 150 ? 'XMAS LEGEND' : score >= 80 ? 'REINDEER' : score >= 40 ? 'SUPER ELF' : score >= 15 ? 'LITTLE ELF' : 'SNOWFLAKE';
+    overlay.classList.add('over');
+    overlayTitle.textContent = 'GAME OVER';
+    overlaySub.innerHTML =
+      (isNewBest ? '<span class="pk-new">* NEW BEST! *</span>' : '') +
+      '<span class="pk-row"><span>SCORE</span><span>' + score + '</span></span>' +
+      '<span class="pk-row"><span>BEST</span><span>' + bestScore + '</span></span>' +
+      '<span class="pk-row"><span>BANANAS</span><span>' + bananaCount + '</span></span>' +
+      '<span class="pk-rank">RANK: ' + rank + '</span>' +
+      '<span class="pk-line">' + FAIL_LINES[fails % FAIL_LINES.length] + '</span>';
+    startBtn.textContent = 'RETRY';
+    overlay.classList.remove('hidden');
   }
 
   function drawBackground() {
@@ -462,22 +561,22 @@
 
     const mtnOffset = (elapsed * speed * 0.12) % 160;
     for (let i = -1; i < 4; i++) {
-      const mx = Math.round(i * 160 - mtnOffset);
+      const mx = snap(i * 160 - mtnOffset);
       ctx.fillStyle = '#1b384e';
       for (let row = 0; row < 48; row += 2) {
         const half = Math.round(row * 1.45);
-        ctx.fillRect(mx + 80 - half, 100 + row, half * 2, 2);
+        ctx.fillRect(mx + 80 - half, GROUND_Y - 48 + row, half * 2, 2);
       }
       ctx.fillStyle = '#cbe7f5';
       for (let row = 0; row < 16; row += 2) {
         const half = Math.round(row * 1.45);
-        ctx.fillRect(mx + 80 - half, 100 + row, half * 2, 2);
+        ctx.fillRect(mx + 80 - half, GROUND_Y - 48 + row, half * 2, 2);
       }
     }
 
     const pineOffset = (elapsed * speed * 0.28) % 44;
     for (let i = -1; i < 10; i++) {
-      const px = Math.round(i * 44 - pineOffset);
+      const px = snap(i * 44 - pineOffset);
       const h = i % 2 === 0 ? 28 : 22;
       ctx.fillStyle = '#113029';
       for (let r = 0; r < h; r += 2) {
@@ -490,7 +589,7 @@
 
     const houseOffset = (elapsed * speed * 0.45) % 140;
     for (let i = -1; i < 4; i++) {
-      const hx = Math.round(i * 140 - houseOffset) + 18;
+      const hx = snap(i * 140 - houseOffset) + 18;
       const hy = GROUND_Y - 26;
       ctx.fillStyle = '#4c3224'; ctx.fillRect(hx, hy + 8, 30, 18);
       ctx.fillStyle = '#eaf4f4'; ctx.fillRect(hx - 3, hy + 4, 36, 5); ctx.fillRect(hx + 2, hy, 26, 4);
@@ -508,7 +607,7 @@
 
     const gOffset = (elapsed * speed) % 32;
     for (let i = -1; i < 12; i++) {
-      const gx = Math.round(i * 32 - gOffset);
+      const gx = snap(i * 32 - gOffset);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(gx + 4, GROUND_Y + 2, 8, 2);
       ctx.fillStyle = '#6ba6c9'; ctx.fillRect(gx + 14, GROUND_Y + 10, 6, 2); ctx.fillRect(gx + 2, GROUND_Y + 20, 10, 2);
     }
@@ -545,8 +644,14 @@
       sprite = cycle[Math.floor(player.runTimer) % cycle.length];
     }
 
+    if (invuln > 0 && Math.floor(invuln * 12) % 2 === 0) return;
+    if (starTime > 0) {
+      ctx.fillStyle = Math.floor(elapsed * 10) % 2 ? 'rgba(255,217,74,0.35)' : 'rgba(255,255,255,0.25)';
+      ctx.fillRect(snap(player.x + 4), snap(player.y - 2), player.w - 4, player.h + 2);
+    }
+
     ctx.save();
-    ctx.translate(Math.round(player.x + player.w / 2), Math.round(player.y + player.h));
+    ctx.translate(snap(player.x + player.w / 2), snap(player.y + player.h));
     if (player.spinAngle > 0 && !player.crashed) {
       ctx.translate(0, -player.h / 2); ctx.rotate(player.spinAngle); ctx.translate(0, player.h / 2);
     }
@@ -558,6 +663,9 @@
   function update(dt) {
     if (hitstop > 0) { hitstop -= dt; return; }
     elapsed += dt;
+    invuln = Math.max(0, invuln - dt);
+    starTime = Math.max(0, starTime - dt);
+    magnetTime = Math.max(0, magnetTime - dt);
     if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
 
     for (const f of snow) {
@@ -595,7 +703,7 @@
       window.STH.audio.play('pxSpeedUp');
     }
 
-    if (mult >= 1.35 && Math.random() < 0.35) {
+    if (mult >= 1.35 && Math.random() < 21 * dt) {
       speedLines.push({
         x: W + 10, y: 18 + Math.random() * (GROUND_Y - 26),
         len: 16 + Math.random() * 24, alpha: 0.22 + Math.random() * 0.22
@@ -630,7 +738,7 @@
         spawnParticles(player.x + 16, GROUND_Y - 2, 5, ['#ffffff', '#c2e3f2'], 45, 35);
       }
       player.runTimer += dt * (8.5 * mult);
-      if (Math.random() < 0.25) spawnParticles(player.x + 10, GROUND_Y - 2, 1, ['#ffffff'], 18, 22);
+      if (Math.random() < 15 * dt) spawnParticles(player.x + 10, GROUND_Y - 2, 1, ['#ffffff'], 18, 22);
     } else {
       player.coyote = Math.max(0, player.coyote - dt);
       if (player.spinAngle > 0) {
@@ -641,9 +749,27 @@
 
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
-      spawnObstacle();
-      const minGap = Math.max(0.68, 1.32 - (mult - 1) * 0.34);
-      spawnTimer = minGap + Math.random() * 0.55;
+      const flying = spawnObstacle();
+      const minGap = Math.max(0.78, 1.32 - (mult - 1) * 0.34);
+      spawnTimer = minGap + Math.random() * 0.55 + (flying ? 0.6 : 0);
+    }
+
+    powerTimer -= dt;
+    if (powerTimer <= 0) {
+      spawnPower();
+      powerTimer = 9 + Math.random() * 5;
+    }
+    for (let i = powers.length - 1; i >= 0; i--) {
+      const pw = powers[i];
+      pw.x -= speed * dt;
+      const got = player.x + 6 < pw.x + 20 && player.x + player.w > pw.x && player.y < pw.y + 20 && player.y + player.h > pw.y;
+      if (got) {
+        if (pw.kind === 'star') { starTime = 6; addPopup(pw.x - 20, pw.y - 6, 'SUPER STH!', '#ffd94a'); }
+        else if (pw.kind === 'cane') { magnetTime = 8; addPopup(pw.x - 20, pw.y - 6, 'MAGNET!', '#ffffff'); }
+        else { hearts = Math.min(3, hearts + 1); addPopup(pw.x - 10, pw.y - 6, '+1 LIFE', '#ff8a8a'); }
+        window.STH.audio.play('pxSpeedUp');
+        powers.splice(i, 1);
+      } else if (pw.x < -30) powers.splice(i, 1);
     }
 
     bananaTimer -= dt;
@@ -655,31 +781,42 @@
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const ob = obstacles[i];
       ob.x -= speed * dt;
+      if (ob.kind === 'fly') ob.y = GROUND_Y - 66 + Math.sin(elapsed * 5) * 2;
       if (!ob.passed && ob.x + ob.w < player.x + 6) {
-        ob.passed = true; score += 1; scoreEl.textContent = score;
+        ob.passed = true; addScore(1);
         addPopup(player.x + 14, player.y - 4, '+1', '#bdf4ff');
         window.STH.audio.play('chime');
       }
 
       const px1 = player.x + 11, py1 = player.y + 8, px2 = player.x + player.w - 6, py2 = player.y + player.h - 4;
-      const ox1 = ob.x + ob.padX, oy1 = ob.y + ob.padY, ox2 = ob.x + ob.w - ob.padX, oy2 = ob.y + ob.h;
-      if (px1 < ox2 && px2 > ox1 && py1 < oy2 && py2 > oy1) { triggerCrash(); return; }
+      const ox1 = ob.x + ob.padX, oy1 = ob.y + ob.padY, ox2 = ob.x + ob.w - ob.padX, oy2 = ob.y + ob.h - (ob.kind === 'fly' ? ob.padY : 0);
+      if (invuln <= 0 && px1 < ox2 && px2 > ox1 && py1 < oy2 && py2 > oy1) {
+        if (takeHit(i)) return;
+        continue;
+      }
       if (ob.x < -50) obstacles.splice(i, 1);
     }
 
     for (let i = bananas.length - 1; i >= 0; i--) {
       const bn = bananas[i];
       bn.x -= speed * dt;
+      if (magnetTime > 0 && bn.x < player.x + 130) {
+        const pull = Math.min(1, dt * 9);
+        bn.x += (player.x + 8 - bn.x) * pull;
+        bn.baseY += (player.y + 12 - bn.baseY) * pull;
+      }
       bn.y = bn.baseY + Math.sin(elapsed * 6 + bn.phase) * 4;
       const hit = player.x + 8 < bn.x + bn.w && player.x + player.w - 4 > bn.x && player.y + 4 < bn.y + bn.h && player.y + player.h > bn.y;
       if (hit) {
-        score += 5; scoreEl.textContent = score;
-        addPopup(bn.x, bn.y - 6, '+5', '#ffd94a');
+        combo += 1; bananaCount += 1;
+        const points = 5 * Math.min(3, combo);
+        addScore(points);
+        addPopup(bn.x, bn.y - 6, combo > 1 ? '+' + points + ' COMBO' : '+5', '#ffd94a');
         spawnParticles(bn.x + 8, bn.y + 8, 9, ['#ffd94a', '#ffffff', '#e0a619'], 65, 65);
         window.STH.audio.play('pxBanana');
         bananas.splice(i, 1); continue;
       }
-      if (bn.x < -30) bananas.splice(i, 1);
+      if (bn.x < -30) { combo = 0; bananas.splice(i, 1); }
     }
   }
 
@@ -698,6 +835,7 @@
       if (ob.kind === 'tree') drawSprite(blinkA ? SPR_TREE_A : SPR_TREE_B, ob.x, ob.y, 2);
       else if (ob.kind === 'snowman') drawSprite(SPR_SNOWMAN, ob.x, ob.y, 2);
       else if (ob.kind === 'gifts') drawSprite(SPR_GIFTS, ob.x, ob.y, 2);
+      else if (ob.kind === 'fly') drawSprite(Math.floor(elapsed * 8) % 2 ? SPR_FLY_A : SPR_FLY_B, ob.x, ob.y, 2);
       else if (ob.kind === 'lamp') {
         ctx.fillStyle = blinkA ? 'rgba(255, 217, 74, 0.24)' : 'rgba(255, 217, 74, 0.14)';
         ctx.fillRect(Math.round(ob.x - 4), Math.round(ob.y - 2), 28, 22);
@@ -709,6 +847,13 @@
       ctx.fillStyle = 'rgba(255, 217, 74, 0.22)';
       ctx.fillRect(Math.round(bn.x + 2), Math.round(bn.y + 2), 14, 14);
       drawSprite(SPR_BANANA, bn.x, bn.y, 2);
+    }
+
+    for (const pw of powers) {
+      const bob = Math.sin(elapsed * 5) * 3;
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(snap(pw.x - 3), snap(pw.y - 3 + bob), 26, 26);
+      drawSprite(pw.kind === 'star' ? SPR_STAR : pw.kind === 'cane' ? SPR_CANE : SPR_HEART, pw.x, pw.y + bob, 2);
     }
 
     drawPlayer();
@@ -728,6 +873,19 @@
       ctx.fillText(pp.text, Math.round(pp.x), Math.round(pp.y));
     }
     ctx.restore();
+
+    for (let i = 0; i < 3; i++) {
+      ctx.globalAlpha = i < hearts ? 1 : 0.22;
+      drawSprite(SPR_HEART, 8 + i * 22, 8, 2);
+    }
+    ctx.globalAlpha = 1;
+    let barY = 30;
+    for (const [left, max, color] of [[starTime, 6, '#ffd94a'], [magnetTime, 8, '#ff6b6b']]) {
+      if (left <= 0) continue;
+      ctx.fillStyle = '#091322'; ctx.fillRect(8, barY, 62, 6);
+      ctx.fillStyle = color; ctx.fillRect(9, barY + 1, snap(60 * (left / max)), 4);
+      barY += 9;
+    }
   }
 
   function frameLoop(ts) {
@@ -735,15 +893,18 @@
     if (!lastTime) lastTime = ts - 16;
     const rawDt = (ts - lastTime) / 1000;
     lastTime = ts;
-    const dt = Math.min(0.05, Math.max(0.004, rawDt));
-    update(dt);
+    accumulator += Math.min(0.05, Math.max(0, rawDt));
+    while (accumulator >= STEP) {
+      update(STEP);
+      accumulator -= STEP;
+    }
     render();
     rafId = requestAnimationFrame(frameLoop);
   }
 
   function drawPreview() {
     resetGame();
-    obstacles.push({ kind: 'tree', x: 220, y: GROUND_Y - 36, w: 28, h: 36, padX: 7, padY: 8, passed: false });
+    obstacles.push({ kind: 'tree', x: 250, y: GROUND_Y - 36, w: 28, h: 36, padX: 7, padY: 8, passed: false });
     bananas.push({ x: 165, y: GROUND_Y - 64, baseY: GROUND_Y - 64, w: 20, h: 16, phase: 0 });
     render();
   }
@@ -751,14 +912,19 @@
   openBtn.addEventListener('click', () => {
     modal.classList.add('open');
     drawPreview();
+    overlay.classList.remove('over');
     overlayTitle.textContent = 'STH PIXEL PARKOUR';
-    overlaySub.textContent = 'Tap ANYWHERE on screen to jump & double-jump!';
+    overlaySub.innerHTML =
+      '<span class="pk-line">Tap to jump. Tap again to flip.</span>' +
+      '<span class="pk-key"><b>STAR</b> smash everything</span>' +
+      '<span class="pk-key"><b>CANE</b> banana magnet</span>';
     startBtn.textContent = 'START GAME';
     overlay.classList.remove('hidden');
   });
 
   closeBtn.addEventListener('click', () => {
     running = false;
+    runId += 1;
     if (rafId) cancelAnimationFrame(rafId);
     modal.classList.remove('open');
   });

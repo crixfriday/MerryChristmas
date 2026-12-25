@@ -536,3 +536,35 @@
   color: rgba(234, 244, 244, 0.78);
   margin-top: 10px;
 }
+
+/* Pixel game screens */
+.parkour-arena { aspect-ratio: 4 / 3; image-rendering: pixelated; }
+.parkour-overlay { padding: 8px; gap: 7px; }
+.parkour-overlay-title {
+  font-size: 16px;
+  text-shadow: 3px 3px 0 #992626, 5px 5px 0 #000;
+}
+.parkour-overlay-sub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  max-width: 250px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  line-height: 1.6;
+}
+.pk-key b { color: var(--warm-gold); font-weight: 400; }
+.parkour-overlay.over { background: rgba(6, 10, 20, 0.86); }
+.parkour-overlay.over .parkour-overlay-sub {
+  padding: 8px 12px;
+  background: #101a30;
+  box-shadow: 0 -4px 0 #6bb9e8, 0 4px 0 #6bb9e8, -4px 0 0 #6bb9e8, 4px 0 0 #6bb9e8;
+}
+.pk-row { display: flex; justify-content: space-between; width: 100%; }
+.pk-new { color: #ffd94a; animation: pkBlink 0.7s steps(2, start) infinite; }
+.pk-rank { color: #7be0a0; }
+.pk-line { color: #b8e1f5; font-size: 7px; }
+.parkour-start-btn { border-radius: 0; padding: 10px 22px; }
+@keyframes pkBlink { to { visibility: hidden; } }
