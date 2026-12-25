@@ -1,7 +1,6 @@
 /* ==========================================
    STH CHRISTMAS SOUND ENGINE
-   Soft lofi background music (made live in the browser) + gentle sound effects.
-   Tunes: Jingle Bells and Silent Night (traditional, public domain).
+   Original Christmas song + gentle sound effects.
    ========================================== */
 window.STH = window.STH || {};
 
@@ -10,11 +9,34 @@ window.STH.audio = (function () {
   let bus = null;
   let enabled = false;
   let userMuted = false;
-  let featured = false; // chapter 7 "Music Box" / chapter 8 "Song" button
-  let timer = null;
-  let track = '';
-  let nextBar = 0;
-  let barIndex = 0;
+  let songRunning = false;
+  let songTimer = null;
+  let songStep = 0;
+
+  const CHRISTMAS_SONG = [
+    [523.25, 1.5, [174.61, 220.0, 261.63]], [587.33, 0.5, null], [523.25, 1.0, null],
+    [440.00, 3.0, [174.61, 261.63, 349.23]],
+    [523.25, 1.5, [174.61, 220.0, 261.63]], [587.33, 0.5, null], [523.25, 1.0, null],
+    [440.00, 3.0, [174.61, 261.63, 349.23]],
+    [783.99, 2.0, [130.81, 196.0, 233.08]], [783.99, 1.0, null],
+    [659.25, 3.0, [130.81, 196.0, 261.63]],
+    [698.46, 2.0, [174.61, 220.0, 261.63]], [698.46, 1.0, null],
+    [523.25, 3.0, [174.61, 220.0, 349.23]],
+    [587.33, 2.0, [116.54, 174.61, 233.08]], [587.33, 1.0, null],
+    [698.46, 1.5, [116.54, 174.61, 293.66]], [659.25, 0.5, null], [587.33, 1.0, null],
+    [523.25, 1.5, [174.61, 220.0, 261.63]], [587.33, 0.5, null], [523.25, 1.0, null],
+    [440.00, 3.0, [174.61, 261.63, 349.23]],
+    [587.33, 2.0, [116.54, 174.61, 233.08]], [587.33, 1.0, null],
+    [698.46, 1.5, [116.54, 174.61, 293.66]], [659.25, 0.5, null], [587.33, 1.0, null],
+    [523.25, 1.5, [174.61, 220.0, 261.63]], [587.33, 0.5, null], [523.25, 1.0, null],
+    [440.00, 3.0, [174.61, 261.63, 349.23]],
+    [783.99, 2.0, [130.81, 196.0, 233.08]], [783.99, 1.0, null],
+    [932.33, 1.5, [130.81, 196.0, 233.08]], [783.99, 0.5, null], [659.25, 1.0, null],
+    [698.46, 3.0, [174.61, 220.0, 261.63]], [880.00, 3.0, [174.61, 261.63, 349.23]],
+    [698.46, 1.5, [174.61, 220.0, 261.63]], [523.25, 0.5, null], [440.00, 1.0, null],
+    [523.25, 1.5, [130.81, 196.0, 233.08]], [466.16, 0.5, null], [392.00, 1.0, null],
+    [349.23, 5.5, [174.61, 220.0, 261.63, 349.23]]
+  ];
 
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -48,31 +70,7 @@ window.STH.audio = (function () {
     const nd = noise.getChannelData(0);
     for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
 
-    bus = { master, reverb, sfx, noise, music: null };
-  }
-
-  function newMusicBus() {
-    const gain = ctx.createGain();
-    const warm = ctx.createBiquadFilter();
-    warm.type = 'lowpass';
-    warm.frequency.value = track === 'party' ? 6000 : 3800;
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 1.5);
-    gain.connect(warm);
-    warm.connect(bus.master);
-    warm.connect(bus.reverb);
-    bus.music = gain;
-  }
-
-  function dropMusicBus() {
-    if (!bus || !bus.music) return;
-    const old = bus.music;
-    const now = ctx.currentTime;
-    old.gain.cancelScheduledValues(now);
-    old.gain.setValueAtTime(old.gain.value, now);
-    old.gain.linearRampToValueAtTime(0.0001, now + 0.8);
-    setTimeout(() => old.disconnect(), 1200);
-    bus.music = null;
+    bus = { master, reverb, sfx, noise };
   }
 
   // ---------- Instruments ----------
@@ -130,167 +128,8 @@ window.STH.audio = (function () {
     note(hz(m) * 1.004, t, dur, vol, 'sine', out, dur * 0.35);
   }
 
-  const kick = (t, vol, out) => note(115, t, 0.22, vol, 'sine', out, 0.004, 44);
-  const brush = (t, vol, out) => hiss(t, 0.16, vol, 1800, 'bandpass', 0.7, out, 0.008);
-  const hat = (t, vol, out) => hiss(t, 0.05, vol, 7500, 'highpass', 0.7, out, 0.003);
   function sleigh(t, vol, out) {
     [0, 0.035, 0.07].forEach((d, i) => hiss(t + d, 0.09, vol * (1 - i * 0.25), 6800, 'bandpass', 5, out, 0.003));
-  }
-
-  // ---------- Songs ----------
-  const C = [48, 52, 55, 59];
-  const Am = [45, 52, 55, 60];
-  const F = [41, 52, 57, 60];
-  const G = [43, 53, 59, 62];
-  const D7 = [50, 54, 60, 64];
-
-  // [midi note (0 = rest), beats]
-  const JINGLE = [
-    [76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2], [76, 1], [79, 1], [72, 1.5], [74, 0.5], [76, 4],
-    [77, 1], [77, 1], [77, 1.5], [77, 0.5], [77, 1], [76, 1], [76, 1], [76, 0.5], [76, 0.5],
-    [76, 1], [74, 1], [74, 1], [76, 1], [74, 2], [79, 2],
-    [76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2], [76, 1], [79, 1], [72, 1.5], [74, 0.5], [76, 4],
-    [77, 1], [77, 1], [77, 1.5], [77, 0.5], [77, 1], [76, 1], [76, 1], [76, 0.5], [76, 0.5],
-    [79, 1], [79, 1], [77, 1], [74, 1], [72, 4]
-  ];
-  const JINGLE_CHORDS = [C, C, C, C, F, C, D7, G, C, C, C, C, F, C, G, C];
-
-  const SILENT = [
-    [67, 1.5], [69, 0.5], [67, 1], [64, 3], [67, 1.5], [69, 0.5], [67, 1], [64, 3],
-    [74, 2], [74, 1], [71, 3], [72, 2], [72, 1], [67, 3],
-    [69, 2], [69, 1], [72, 1.5], [71, 0.5], [69, 1], [67, 1.5], [69, 0.5], [67, 1], [64, 3],
-    [69, 2], [69, 1], [72, 1.5], [71, 0.5], [69, 1], [67, 1.5], [69, 0.5], [67, 1], [64, 3],
-    [74, 2], [74, 1], [77, 1.5], [74, 0.5], [71, 1], [72, 3], [76, 3],
-    [72, 1], [67, 1], [64, 1], [67, 1.5], [65, 0.5], [62, 1], [60, 3], [0, 3]
-  ];
-  const SILENT_CHORDS = [C, C, C, C, G, G, C, C, F, F, C, C, F, F, C, C, G, G, C, C, C, G, C, C];
-
-  const SONGS = {
-    lofi: { bpm: 74, beats: 4, chords: JINGLE_CHORDS, melody: JINGLE },
-    warm: { bpm: 72, beats: 3, chords: SILENT_CHORDS, melody: SILENT },
-    party: { bpm: 108, beats: 4, chords: JINGLE_CHORDS, melody: JINGLE }
-  };
-
-  function melodyInBar(song, bar) {
-    const from = bar * song.beats;
-    const out = [];
-    let at = 0;
-    for (const [m, len] of song.melody) {
-      if (m && at >= from && at < from + song.beats) out.push([m, at - from, len]);
-      at += len;
-    }
-    return out;
-  }
-
-  // Schedules one bar and returns how long it lasts
-  function playBar(index, t) {
-    const song = SONGS[track];
-    const beat = 60 / song.bpm;
-    const length = beat * song.beats;
-    const bar = index % song.chords.length;
-    const pass = Math.floor(index / song.chords.length);
-    const chord = song.chords[bar];
-    const out = bus.music;
-
-    if (track === 'lofi') {
-      // lazy chords, round bass, brushed drums, vinyl crackle
-      chord.slice(1).forEach((m, i) => keys(m + 12, t + i * 0.04, 0.035, length * 0.95, out));
-      keys(chord[2] + 12, t + beat * 2.5, 0.018, beat * 1.2, out);
-      note(hz(chord[0] - 12), t, beat * 1.8, 0.1, 'sine', out, 0.03);
-      note(hz(chord[0] - 12), t + beat * 2.5, beat * 1.2, 0.07, 'sine', out, 0.03);
-      kick(t, 0.11, out);
-      kick(t + beat * 2.6, 0.07, out);
-      brush(t + beat, 0.045, out);
-      brush(t + beat * 3, 0.045, out);
-      for (let i = 0; i < 8; i++) hat(t + beat * (i * 0.5 + (i % 2) * 0.12), 0.012, out);
-      for (let i = 0; i < 14; i++) hiss(t + Math.random() * length, 0.012, 0.02 + Math.random() * 0.03, 3000, 'highpass', 0.5, out, 0.001);
-      if (pass % 2 === 1 || featured) {
-        melodyInBar(song, bar).forEach(([m, at, len]) => bell(m, t + at * beat, 0.04, len * beat + 0.5, out));
-      } else if (bar % 2 === 0) {
-        bell(chord[3] + 24, t + beat * 1.5, 0.018, 1.6, out);
-        bell(chord[2] + 24, t + beat * 2.5, 0.014, 1.6, out);
-      }
-    } else if (track === 'warm') {
-      // slow, tender: piano arpeggio, soft strings, music-box lullaby
-      chord.forEach((m) => pad(m + 12, t, length * 1.15, 0.018, out));
-      note(hz(chord[0] - 12), t, length, 0.08, 'sine', out, 0.08);
-      [0, 1, 2, 3, 2, 1].forEach((n, i) => keys(chord[n] + 12, t + i * beat * 0.5, 0.028, beat * 1.6, out));
-      const lead = featured ? 0.085 : 0.05;
-      melodyInBar(song, bar).forEach(([m, at, len]) => {
-        bell(m, t + at * beat, lead, len * beat + 0.9, out);
-        if (featured) keys(m - 12, t + at * beat, 0.025, len * beat + 0.4, out);
-      });
-    } else {
-      // celebration: bouncing bass, claps, sleigh bells
-      for (let i = 0; i < 4; i++) {
-        note(hz(chord[0] - (i % 2 ? 5 : 12)), t + i * beat, beat * 0.8, 0.085, 'triangle', out, 0.01);
-        chord.slice(1).forEach((m) => keys(m + 12, t + (i + 0.5) * beat, 0.022, beat * 0.45, out));
-        sleigh(t + i * beat, 0.04, out);
-        sleigh(t + (i + 0.5) * beat, 0.022, out);
-      }
-      kick(t, 0.13, out);
-      kick(t + beat * 2, 0.11, out);
-      brush(t + beat, 0.07, out);
-      brush(t + beat * 3, 0.07, out);
-      chord.forEach((m) => pad(m + 12, t, length, 0.01, out));
-      melodyInBar(song, bar).forEach(([m, at, len]) => {
-        bell(m, t + at * beat, featured ? 0.085 : 0.055, len * beat + 0.3, out);
-        if (featured) bell(m + 12, t + at * beat, 0.025, len * beat + 0.2, out);
-      });
-    }
-    return length;
-  }
-
-  // ---------- Background music control ----------
-  function currentTrack() {
-    const scene = document.querySelector('.scene.active');
-    if (scene && scene.id === 'ch-7') return 'warm';
-    if (scene && scene.id === 'ch-8') return 'party';
-    return 'lofi';
-  }
-
-  function tick() {
-    if (!enabled || !ctx || document.hidden || ctx.state !== 'running') return;
-    const wanted = currentTrack();
-    if (wanted !== track || !bus.music) {
-      dropMusicBus();
-      track = wanted;
-      newMusicBus();
-      barIndex = 0;
-      nextBar = ctx.currentTime + 0.15;
-    }
-    if (nextBar < ctx.currentTime) nextBar = ctx.currentTime + 0.05;
-    while (nextBar < ctx.currentTime + 0.6) {
-      nextBar += playBar(barIndex, nextBar);
-      barIndex += 1;
-    }
-  }
-
-  function startMusic() {
-    if (!timer) timer = setInterval(tick, 200);
-  }
-
-  function stopMusic() {
-    clearInterval(timer);
-    timer = null;
-    if (ctx) dropMusicBus();
-  }
-
-  function restartSong() {
-    if (ctx) dropMusicBus(); // next tick starts the tune from the top
-  }
-
-  function startChristmasSong() {
-    if (featured) return;
-    unlock();
-    featured = true;
-    restartSong();
-  }
-
-  function stopChristmasSong() {
-    if (!featured) return;
-    featured = false;
-    restartSong();
   }
 
   // ---------- On / off ----------
@@ -299,7 +138,103 @@ window.STH.audio = (function () {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) build(new AudioCtx());
     }
-    if (ctx && ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {});
+    if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+  }
+
+  // ---------- Christmas song (original) ----------
+  function playSoftBell(freq, duration) {
+    if (!enabled) return;
+    initCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    const overGain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, now);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(2200, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.072, now + 0.035);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(1.2, duration * 1.45));
+
+    overGain.gain.setValueAtTime(0.0001, now);
+    overGain.gain.linearRampToValueAtTime(0.016, now + 0.02);
+    overGain.gain.exponentialRampToValueAtTime(0.0005, now + Math.max(0.55, duration * 0.65));
+
+    osc.connect(filter);
+    overtone.connect(overGain);
+    overGain.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + Math.max(1.3, duration * 1.55));
+    overtone.stop(now + Math.max(0.7, duration * 0.75));
+  }
+
+  function playWarmPad(freqs, duration) {
+    if (!enabled || !freqs) return;
+    initCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const delay = idx * 0.045;
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + delay);
+
+      gain.gain.setValueAtTime(0.0001, now + delay);
+      gain.gain.linearRampToValueAtTime(0.028, now + delay + 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.0006, now + delay + Math.max(2.1, duration * 1.35));
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + Math.max(2.2, duration * 1.45));
+    });
+  }
+
+  function stepChristmasSong() {
+    if (!songRunning || !enabled) return;
+    const [freq, beats, chord] = CHRISTMAS_SONG[songStep % CHRISTMAS_SONG.length];
+    const beatMs = 460;
+    const durSec = (beats * beatMs) / 1000;
+
+    if (chord) playWarmPad(chord, durSec);
+    playSoftBell(freq, durSec);
+
+    songStep = (songStep + 1) % CHRISTMAS_SONG.length;
+    songTimer = setTimeout(stepChristmasSong, beats * beatMs);
+  }
+
+  function startChristmasSong() {
+    if (songRunning) return;
+    unlock();
+    songRunning = true;
+    songStep = 0;
+    stepChristmasSong();
+  }
+
+  function stopChristmasSong() {
+    songRunning = false;
+    if (songTimer) {
+      clearTimeout(songTimer);
+      songTimer = null;
+    }
   }
 
   function toggle() {
@@ -307,11 +242,9 @@ window.STH.audio = (function () {
     userMuted = !enabled;
     if (enabled) {
       initCtx();
-      startMusic();
       play('chime');
     } else {
-      featured = false;
-      stopMusic();
+      stopChristmasSong();
     }
     return enabled;
   }
@@ -321,15 +254,9 @@ window.STH.audio = (function () {
     if (userMuted) return false;
     enabled = true;
     initCtx();
-    startMusic();
     return enabled;
   }
 
-  document.addEventListener('visibilitychange', () => {
-    if (!ctx) return;
-    if (document.hidden) ctx.suspend().catch(() => {});
-    else if (enabled) ctx.resume().catch(() => {});
-  });
   // iPhones can pause audio after a call or app switch
   document.addEventListener('pointerdown', () => { if (enabled) initCtx(); });
 
@@ -419,28 +346,12 @@ window.STH.audio = (function () {
     if (ctx) SFX[name](ctx.currentTime + 0.005);
   }
 
-  // Used to render audio samples outside the page
-  function preview(context, name, seconds, isFeatured) {
-    build(context);
-    if (name === 'sfx') {
-      ['chime', 'dye', 'snip', 'camera', 'pxJump', 'pxBanana', 'pxSpeedUp', 'pxBonk', 'windChime', 'chaChing', 'wishChime', 'finaleFanfare']
-        .forEach((n, i) => SFX[n](0.2 + i * 1.3));
-      return;
-    }
-    track = name;
-    featured = isFeatured;
-    newMusicBus();
-    let t = 0.1;
-    for (let i = 0; t < seconds; i++) t += playBar(i, t);
-  }
-
   return {
     toggle,
     unlock,
     play,
     startChristmasSong,
     stopChristmasSong,
-    preview,
     isEnabled: () => enabled
   };
 })();
