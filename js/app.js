@@ -16,7 +16,6 @@ window.STH.app = (function () {
   const enterListeners = {};
   const leaveListeners = {};
 
-  // Smart Chapter Asset Loader State
   const loadedChapters = new Set();
   const chapterPromises = {};
   let bgQueueStarted = false;
@@ -27,14 +26,9 @@ window.STH.app = (function () {
   const loaderGlobe = document.getElementById('loader-globe');
   const loaderRing = document.getElementById('loader-ring-fill');
   const loaderFill = document.getElementById('loader-bar-fill');
-  const loaderPercent = document.getElementById('loader-percent');
   const loaderStatus = document.getElementById('loader-status');
   const loaderEnterBtn = document.getElementById('loader-enter-btn');
   const loaderSoundNote = document.getElementById('loader-sound-note');
-
-  const chipArt = document.getElementById('task-art');
-  const chipFonts = document.getElementById('task-fonts');
-  const chip3D = document.getElementById('task-3d');
 
   const backBtn = document.getElementById('back-btn');
   const audioBtn = document.getElementById('audio-btn');
@@ -60,6 +54,7 @@ window.STH.app = (function () {
 
   // ==========================================
   // SMART ON-DEMAND + BACKGROUND ASSET ENGINE
+  // (Works automatically with all .webp files)
   // ==========================================
   function hydrateImageEl(img, shouldDecode) {
     return new Promise((resolve) => {
@@ -165,12 +160,11 @@ window.STH.app = (function () {
     return chapterPromises[sceneId];
   }
 
-  // Quietly streams upcoming chapters in order while she plays
   async function startBackgroundQueue() {
     if (bgQueueStarted) return;
     bgQueueStarted = true;
 
-    await new Promise((r) => setTimeout(r, 450));
+    await new Promise((r) => setTimeout(r, 400));
 
     for (const sceneId of BG_QUEUE_ORDER) {
       if (loadedChapters.has(sceneId)) continue;
@@ -190,61 +184,84 @@ window.STH.app = (function () {
         });
       }
 
-      // Short breather so animations stay smooth at 60fps
       await new Promise((r) => setTimeout(r, 150));
     }
   }
 
   // ==========================================
-  // ULTRA-FAST STARTUP PRELOADER (CH 0 ONLY!)
+  // FUNNY GIFT-PREP LOADER (ZERO TECH JARGON)
   // ==========================================
-  function setLoaderProgress(pct, statusText) {
+  const FUNNY_MESSAGES = [
+    'Checking if Monkey is still sleeping...',
+    'Waiting for her 3-hour shower to finish...',
+    'Moving trees so she won’t bonk into them...',
+    'Hiding 8 golden bananas across Christmas...',
+    'Tying the ribbon on your Christmas gift...'
+  ];
+
+  function setStatusSmooth(text) {
+    if (!loaderStatus || loaderStatus.textContent === text) return;
+    loaderStatus.classList.add('swap');
+    setTimeout(() => {
+      loaderStatus.textContent = text;
+      loaderStatus.classList.remove('swap');
+    }, 180);
+  }
+
+  function setLoaderProgress(pct) {
     const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-    loaderFill.style.width = `${clamped}%`;
-    loaderPercent.textContent = `${clamped}%`;
+    if (loaderFill) loaderFill.style.width = `${clamped}%`;
     if (loaderRing) {
       const circumference = 289;
       loaderRing.style.strokeDashoffset = circumference - (clamped / 100) * circumference;
     }
-    if (statusText) loaderStatus.textContent = statusText;
   }
 
   async function runPreloader() {
-    const ch0Labels = [
-      'Loading snowy forest...',
-      'Waking STH up...',
-      'Packing the Christmas gift...'
-    ];
+    let msgIdx = 0;
+    let assetsReady = false;
+    let progress = 12;
 
-    setLoaderProgress(12, 'Preparing snowy forest...');
+    if (loaderStatus) loaderStatus.textContent = FUNNY_MESSAGES[0];
+    setLoaderProgress(progress);
 
-    await loadChapterAssets('ch-0', {
-      concurrency: 3,
-      decode: true,
-      onProgress: (done, total) => {
-        const pct = 12 + (done / total) * 63;
-        setLoaderProgress(pct, ch0Labels[(done - 1) % ch0Labels.length]);
-      }
-    });
-    if (chipArt) chipArt.classList.add('done');
+    // Cycle funny messages cleanly while assets load
+    const msgTimer = setInterval(() => {
+      if (assetsReady) return;
+      msgIdx = (msgIdx + 1) % FUNNY_MESSAGES.length;
+      setStatusSmooth(FUNNY_MESSAGES[msgIdx]);
+      progress = Math.min(92, progress + 14);
+      setLoaderProgress(progress);
+    }, 950);
 
-    setLoaderProgress(82, 'Loading festive fonts...');
-    if (document.fonts && document.fonts.ready) {
-      await Promise.race([
-        document.fonts.ready,
-        new Promise((r) => setTimeout(r, 1200))
-      ]);
-    }
-    if (chipFonts) chipFonts.classList.add('done');
+    // Load Chapter 0 + fonts, with a gentle 1.9s floor so she gets to read a funny line
+    const minWait = new Promise((r) => setTimeout(r, 1900));
+    const fontWait =
+      document.fonts && document.fonts.ready
+        ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))])
+        : Promise.resolve();
 
-    setLoaderProgress(94, 'Setting up Christmas magic...');
-    await new Promise((r) => setTimeout(r, 120));
-    if (chip3D) chip3D.classList.add('done');
+    await Promise.all([
+      loadChapterAssets('ch-0', {
+        concurrency: 3,
+        decode: true,
+        onProgress: (done, total) => {
+          progress = Math.max(progress, 20 + (done / total) * 60);
+          setLoaderProgress(progress);
+        }
+      }),
+      fontWait,
+      minWait
+    ]);
 
-    setLoaderProgress(100, 'Ready to open!');
+    assetsReady = true;
+    clearInterval(msgTimer);
+
+    setLoaderProgress(100);
+    setStatusSmooth('All wrapped & ready for you, STH.');
     if (loaderGlobe) loaderGlobe.classList.add('complete');
-    loaderEnterBtn.classList.add('ready');
-    loaderSoundNote.classList.add('ready');
+    if (loaderEnterBtn) loaderEnterBtn.classList.add('ready');
+    if (loaderSoundNote) loaderSoundNote.classList.add('ready');
   }
 
   loaderEnterBtn.addEventListener('click', () => {
@@ -261,11 +278,9 @@ window.STH.app = (function () {
 
     loaderEnterBtn.disabled = true;
     loaderScreen.classList.add('done');
-    setTimeout(() => { loaderScreen.style.display = 'none'; }, 620);
+    setTimeout(() => { loaderScreen.style.display = 'none'; }, 660);
 
     startListeners.forEach((fn) => fn());
-
-    // Start quiet background loading for Chapters 1 -> 7 right away
     startBackgroundQueue();
   });
 
@@ -328,12 +343,10 @@ window.STH.app = (function () {
       snowWipe.classList.add('active');
     }
 
-    // If she jumped ahead before background queue reached this chapter, load it at top priority!
     if (needsLoad) {
       priorityActive = true;
-      const niceLabel = target.getAttribute('data-chapter') || 'CHAPTER';
       if (wipeLoader && wipeLoaderText) {
-        wipeLoaderText.textContent = `Loading ${niceLabel}...`;
+        wipeLoaderText.textContent = 'Preparing next surprise...';
         wipeLoader.classList.add('show');
       }
 
@@ -343,13 +356,7 @@ window.STH.app = (function () {
       } else {
         await loadChapterAssets(sectionId, {
           concurrency: 4,
-          decode: true,
-          onProgress: (done, total) => {
-            if (wipeLoaderText) {
-              const pct = Math.round((done / total) * 100);
-              wipeLoaderText.textContent = `Loading ${niceLabel}... ${pct}%`;
-            }
-          }
+          decode: true
         });
       }
 
