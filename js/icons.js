@@ -75,10 +75,12 @@ window.STH.icons = (function () {
     trophy: `${UI_OPEN}<path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/><path d="M6 6H3.5a1.5 1.5 0 0 0-1.5 1.5V9a3 3 0 0 0 3 3h1"/><path d="M18 6h2.5A1.5 1.5 0 0 1 22 7.5V9a3 3 0 0 1-3 3h-1"/><line x1="12" y1="15" x2="12" y2="20"/><line x1="8" y1="20" x2="16" y2="20"/></svg>`,
 
     banana: `${PROP_OPEN}
-      <path d="M14 48c14 6 33-4 40-26 1.5-4.5 1-8-1-9.5-1.5 9-9 21-22 26-7.5 2.8-14 2.8-18 1.5-2.5 2-2 6.5 1 8z" fill="#FFD447" stroke="#A66E12" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M18 46c13 3 27-6 33-23" stroke="#FFF6B8" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M51 12l4-3" stroke="#6B4423" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="13" cy="46.5" r="2.2" fill="#6B4423"/>
+      <path d="M43 14c1 9-3 17-10 22-6 4-13 6-21 5-6-.5-8.5 6-4.5 10.5C14 59 27 62 39 57c14-6 21-20 19-33-.5-4-2-8-5-11z" fill="#FFD83D" stroke="#8A5A0C" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M10 50c10 8 25 8 35 0 8-6 12-15 12-24 3 13-3 25-16 31-12 5-24 2-31-7z" fill="#F2AE1C"/>
+      <path d="M48 20c2 13-5 25-17 29-5 1.700-10 2-15 1" stroke="#C98C0E" stroke-width="2" stroke-linecap="round"/>
+      <path d="M45 22c-1 8-6 14-12 18" stroke="#FFF6B8" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M43 15l1-10c2-1.500 5-1.500 7 0l2 8c-3 2.500-7 3-10 2z" fill="#9BAA2F" stroke="#6B4423" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M7.500 43c-3 1-3.500 5-1.500 7.500l4-2z" fill="#6B4423" stroke="#6B4423" stroke-width="2" stroke-linejoin="round"/>
     </svg>`,
 
     monkeyBadge: `${PROP_OPEN}
