@@ -568,3 +568,41 @@
 .pk-line { color: #b8e1f5; font-size: 7px; }
 .parkour-start-btn { border-radius: 0; padding: 10px 22px; }
 @keyframes pkBlink { to { visibility: hidden; } }
+
+/* Parkour v7: pause, hats, missions, touch pad */
+.parkour-top .pixel-title { flex: 1; }
+.parkour-pause { margin-right: 8px; font-family: 'Press Start 2P', monospace; font-size: 9px; }
+.parkour-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.parkour-pad-btn {
+  padding: 15px 0;
+  border: 2px solid #6bb9e8;
+  background: #10243a;
+  color: #fff8eb;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.parkour-pad-btn:active { background: #2b5478; }
+.parkour-hat-btn {
+  border: 1px solid rgba(244, 201, 122, 0.6);
+  background: transparent;
+  color: var(--warm-gold);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  padding: 6px 8px;
+  margin-top: 4px;
+  cursor: pointer;
+}
+.parkour-hat-btn[hidden] { display: none; }
+.pk-mission { font-size: 6px; color: #7be0a0; gap: 8px; text-align: left; }
+.parkour-overlay-title { font-size: clamp(12px, 4vw, 16px); }
+/* keep the results card inside the arena on small phones */
+.parkour-overlay.over { gap: 4px; padding: 4px; }
+.parkour-overlay.over .parkour-overlay-title { font-size: 12px; }
+.parkour-overlay.over .parkour-overlay-sub { gap: 2px; padding: 5px 12px; line-height: 1.5; }
+.parkour-overlay.over .parkour-start-btn { margin-top: 2px; padding: 7px 18px; }
+@media (max-width: 360px) { .parkour-top .pixel-title { font-size: 9px; } }
