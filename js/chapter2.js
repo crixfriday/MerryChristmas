@@ -1,22 +1,23 @@
 /* ==========================================
-   CHAPTER 2 — 3D PREMIUM LUXURY HAIR STUDIO (v15)
+   CHAPTER 2 — 3D LUXURY STUDIO
    ========================================== */
 (function () {
-  const mount = document.getElementById('ch2-canvas-mount');
-  const wrap3d = document.getElementById('ch2-3d-wrap');
-  const speechEl = document.getElementById('ch2-speech');
-  const flashEl = document.getElementById('salon-flash');
-  const billEl = document.getElementById('salon-bill');
-  const dock = document.getElementById('salon-dock');
-  const ch2Banana = document.getElementById('ch2-banana');
-  const nextCh3Btn = document.getElementById('to-ch3-btn');
-
-  const polaroidModal = document.getElementById('polaroid-modal');
-  const polaroidImg = document.getElementById('polaroid-img');
-  const polaroidCaption = document.getElementById('polaroid-caption');
-  const polaroidClose = document.getElementById('polaroid-close');
+  const $ = (id) => document.getElementById(id);
+  const mount = $('ch2-canvas-mount');
+  const wrap3d = $('ch2-3d-wrap');
+  const speechEl = $('ch2-speech');
+  const flashEl = $('salon-flash');
+  const billEl = $('salon-bill');
+  const dock = $('salon-dock');
+  const panel = $('salon-panel');
+  const ch2Banana = $('ch2-banana');
+  const polaroidModal = $('polaroid-modal');
+  const polaroidImg = $('polaroid-img');
+  const polaroidCaption = $('polaroid-caption');
 
   let billTotal = 0;
+
+  function sound(name) { window.STH.audio.play(name); }
 
   function showSpeech(text) {
     speechEl.textContent = text;
@@ -29,7 +30,7 @@
   function addBill(amount) {
     if (!amount) return;
     billTotal += amount;
-    billEl.textContent = `$${billTotal}`;
+    billEl.textContent = `$${billTotal.toLocaleString('en-US')}`;
   }
 
   function triggerFlash() {
@@ -39,8 +40,8 @@
   }
 
   ch2Banana.addEventListener('click', () => window.STH.app.collectBanana('ch2', ch2Banana));
-  nextCh3Btn.addEventListener('click', () => window.STH.app.goToScene('ch-3', true));
-  polaroidClose.addEventListener('click', () => polaroidModal.classList.remove('open'));
+  $('to-ch3-btn').addEventListener('click', () => window.STH.app.goToScene('ch-3', true));
+  $('polaroid-close').addEventListener('click', () => polaroidModal.classList.remove('open'));
   polaroidModal.addEventListener('click', (e) => {
     if (e.target === polaroidModal) polaroidModal.classList.remove('open');
   });
@@ -396,6 +397,8 @@
   const lashMat = new THREE.MeshStandardMaterial({ color: 0x24130c, roughness: 0.35 });
   const shoeMat = new THREE.MeshStandardMaterial({ color: 0xe5d2b5, roughness: 0.65 });
 
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x353840, roughness: 0.72 });
+
   [-0.2, 0.2].forEach((lx) => {
     const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.46, 16), robeMat);
     thigh.rotation.x = Math.PI / 2;
@@ -404,7 +407,7 @@
 
     const shin = new THREE.Mesh(
       new THREE.CylinderGeometry(0.082, 0.078, 0.42, 14),
-      new THREE.MeshStandardMaterial({ color: 0x353840, roughness: 0.72 })
+      legMat
     );
     shin.position.set(lx, -0.1, 0.49);
     sthRoot.add(shin);
@@ -596,738 +599,1374 @@
   shockMouth.visible = false;
   headGroup.add(shockMouth);
 
-  const hairContainer = new THREE.Group();
-  headGroup.add(hairContainer);
+  // ==========================================
+  // CATALOG
+  // ==========================================
+  const O = (id, label, extra) => Object.assign({ id, label }, extra);
 
-  const HAIR_COLORS = {
-    black: [0x2a2e3d, 0x212430, 0x343a4d],
-    blue: [0x5ab8f0, 0x3b8fd4],
-    pink: [0xff7eb6, 0xf25ca2],
-    lavender: [0xb48cff, 0x8e66eb],
-    gold: [0xf4c45c, 0xdba038],
-    brown: [0x6b4028, 0x573320],
-    red: [0xc8453c, 0xa8332c],
-    mint: [0x72e0c0, 0x4fc4a4],
-    silver: [0xd6dbe6, 0xb9c0d0],
-    rainbow: [0x6bb9e8, 0xff85c0, 0xb892ff, 0xffd166, 0x72efdd]
+  const STYLES = [
+    O('signature', 'Classic', { icon: '💇‍♀️' }), O('bob', 'Bob', { icon: '🍄' }), O('buns', 'Buns', { icon: '🐭' }),
+    O('wavy', 'Wavy', { icon: '🌊' }), O('long', 'Long', { icon: '👸' }), O('pony', 'Ponytail', { icon: '🎀' }),
+    O('twin', 'Twin Tails', { icon: '👯' }), O('braids', 'Braids', { icon: '🪢' }), O('topknot', 'Top Knot', { icon: '🧅' }),
+    O('curly', 'Curly', { icon: '🐑' }), O('sweep', 'Side Swept', { icon: '🌬️' }), O('wild', 'Wild', { icon: '🌪️' })
+  ];
+
+  const HAIR = {
+    black: ['Black', [0x2a2e3d, 0x212430, 0x343a4d]], brown: ['Brown', [0x6b4028, 0x573320]],
+    choco: ['Choco', [0x45291c, 0x382015]], auburn: ['Auburn', [0x8a3b28, 0x722d1e]],
+    red: ['Red', [0xc8453c, 0xa8332c]], ginger: ['Ginger', [0xe0772f, 0xc46220]],
+    gold: ['Gold', [0xf4c45c, 0xdba038]], platinum: ['Platinum', [0xf6e7bd, 0xe6d29c]],
+    silver: ['Silver', [0xd6dbe6, 0xb9c0d0]], white: ['Snow', [0xfbfbff, 0xe6e9f4]],
+    pink: ['Pink', [0xff7eb6, 0xf25ca2]], rose: ['Rose', [0xe0a0a0, 0xc98585]],
+    lavender: ['Lilac', [0xb48cff, 0x8e66eb]], purple: ['Purple', [0x7a45c9, 0x6434ab]],
+    blue: ['Blue', [0x5ab8f0, 0x3b8fd4]], navy: ['Navy', [0x2d4a8a, 0x243c72]],
+    teal: ['Teal', [0x1f9e9a, 0x17817e]], mint: ['Mint', [0x72e0c0, 0x4fc4a4]],
+    green: ['Pine', [0x3f8f55, 0x317344]], rainbow: ['Rainbow', [0x6bb9e8, 0xff85c0, 0xb892ff, 0xffd166, 0x72efdd]],
+    sunset: ['Sunset', [0xff8a5c, 0xff5e8a, 0xffc15c, 0xb65cff]], candy: ['Candy', [0xd93845, 0xfff6ef]]
+  };
+  const HIGHLIGHTS = { none: null, pink: 0xff7eb6, blue: 0x5ab8f0, gold: 0xf4c45c, purple: 0xb48cff, mint: 0x72e0c0, red: 0xd93845, white: 0xfbfbff };
+
+  const DRESS = {
+    sky: 0x6bb9e8, red: 0xd93845, pink: 0xff8fc0, mint: 0x5fd0a8, lilac: 0xa98bea, navy: 0x34508f,
+    white: 0xf4f1ea, black: 0x2a2a33, emerald: 0x1f8a5f, wine: 0x8c2440, gold: 0xe2b04a, coral: 0xff7f66,
+    lemon: 0xf7dc5a, orange: 0xf29a3a, teal: 0x22a6a0, cocoa: 0x8a5a40
+  };
+  const PATTERNS = [O('plain', 'Plain', { icon: '⬜' }), O('snow', 'Snow', { icon: '❄️' }), O('hearts', 'Hearts', { icon: '💗' }),
+    O('stars', 'Stars', { icon: '⭐' }), O('dots', 'Dots', { icon: '🔵' }), O('stripes', 'Stripes', { icon: '🦓' }),
+    O('plaid', 'Plaid', { icon: '🏁' }), O('banana', 'Bananas', { icon: '🍌' })];
+  const TRIM = { cream: 0xfff6e3, gold: 0xf4c97a, pink: 0xff85b3, red: 0xd93845, black: 0x23232b, mint: 0x7fe3c3 };
+  const LEGS = { charcoal: 0x353840, black: 0x16161b, navy: 0x27375f, red: 0x9c2a36, white: 0xeeeae2, pink: 0xe58bb0 };
+  const BOOTS = { cream: 0xe5d2b5, brown: 0x7a4f34, black: 0x2a2626, red: 0xc23b3b, pink: 0xf59ac0, white: 0xf7f5f0 };
+  const EYES = { brown: 0x261208, black: 0x0b0b0e, blue: 0x2f7fd0, green: 0x2f8f5a, hazel: 0x8a6a22, violet: 0x7a52c4, grey: 0x6d7886 };
+  const LIPS = { natural: 0x7c3e32, rose: 0xc8556a, red: 0xc2202f, berry: 0x8e2458, coral: 0xe8694f, pink: 0xf0649c };
+  const BLUSH = { pink: 0xf27d8d, peach: 0xff9d6e, rose: 0xe2566f, red: 0xd93845, lilac: 0xc58be0, none: null };
+  const STICKERS = [O('none', 'None', { icon: '🚫' }), O('heart', 'Heart', { icon: '❤️' }), O('star', 'Star', { icon: '⭐' }), O('snow', 'Snow', { icon: '❄️' })];
+
+  const GSHAPES = [O('round', 'Round', { icon: '👓' }), O('square', 'Square', { icon: '🟦' }), O('cat', 'Cat Eye', { icon: '🐱' }),
+    O('heart', 'Heart', { icon: '💖' }), O('star', 'Star', { icon: '🌟' }), O('none', 'No Glasses', { icon: '🚫' })];
+  const GCOLORS = { black: 0x161922, gold: 0xf4c97a, pink: 0xff7eb6, red: 0xd93845, blue: 0x3b82f6, white: 0xf5f5f5, purple: 0x8b5cf6, mint: 0x45d0a5 };
+  const LENSES = { clear: [0xd8f3ff, 0.11], sun: [0x141821, 0.78], rose: [0xff7fae, 0.34], blue: [0x4aa8ff, 0.34], gold: [0xffc14d, 0.4] };
+
+  const HATS = [O('none', 'No Hat', { icon: '🚫' }), O('santa', 'Santa', { icon: '🎅' }), O('elf', 'Elf', { icon: '🧝' }),
+    O('beanie', 'Beanie', { icon: '🧶' }), O('party', 'Party', { icon: '🥳' }), O('crown', 'Crown', { icon: '👑' }),
+    O('tiara', 'Tiara', { icon: '💎' }), O('bow', 'Bow', { icon: '🎀' }), O('flowers', 'Flowers', { icon: '🌸' }),
+    O('antlers', 'Antlers', { icon: '🦌' }), O('cat', 'Cat Ears', { icon: '🐈' }), O('halo', 'Halo', { icon: '😇' }),
+    O('music', 'Headphones', { icon: '🎧' })];
+  const HATCOLORS = { red: 0xd93838, green: 0x2f8f5a, blue: 0x6bb9e8, pink: 0xff7eb6, purple: 0x9b6be0, gold: 0xe8b84a, black: 0x2a2a33, white: 0xf4f1ea };
+
+  const EXTRAS = [O('earrings', 'Earrings', { icon: '✨' }), O('necklace', 'Necklace', { icon: '📿' }), O('scarf', 'Scarf', { icon: '🧣' }),
+    O('wings', 'Wings', { icon: '🪽' }), O('cocoa', 'Hot Cocoa', { icon: '☕' }), O('banana', 'Banana', { icon: '🍌' }),
+    O('gift', 'Gift', { icon: '🎁' }), O('wand', 'Magic Wand', { icon: '🪄' })];
+
+  const ROOMS = {
+    cozy: ['Cozy', '🛋️', 0x634f41, 0xd9c6b0, 0x5c473a], xmas: ['Xmas', '🎄', 0x173a2c, 0x3d7a5e, 0x7a1f2b],
+    pink: ['Pink', '🌷', 0x7a4a58, 0xf6c9d6, 0xb96a82], night: ['Night', '🌙', 0x101a33, 0x3d5485, 0x1d2745],
+    ocean: ['Ocean', '🐳', 0x1b4a5c, 0x8fd0d8, 0x2b6f80], royal: ['Royal', '🏰', 0x2b1a45, 0x6b4a9c, 0x3a2260],
+    sunset: ['Sunset', '🌇', 0x6e3a35, 0xf4b08a, 0xa34e54], ice: ['Ice', '🧊', 0x50677e, 0xe8f3fb, 0x8fb3cf]
+  };
+  const FLOORS = { wood: 0x876043, walnut: 0x4f3524, marble: 0xd9d4cc, rose: 0xc98a92, pine: 0x3d5c47 };
+  const AMBIENCE = [O('none', 'Calm', { icon: '🕯️' }), O('snow', 'Snow', { icon: '❄️' }), O('hearts', 'Hearts', { icon: '💕' }),
+    O('bubbles', 'Bubbles', { icon: '🫧' }), O('confetti', 'Confetti', { icon: '🎊' }), O('sparkle', 'Sparkles', { icon: '✨' })];
+  const BUDDIES = [O('none', 'No Buddy', { icon: '🚫' }), O('snowman', 'Snowman', { icon: '⛄' }), O('penguin', 'Penguin', { icon: '🐧' }), O('duck', 'Ducky', { icon: '🦆' })];
+
+  // The starting look matches the original character
+  const DEFAULT_LOOK = Object.freeze({
+    style: 'signature', color: 'black', hi: 'none', finish: 'soft',
+    dress: 'sky', pattern: 'plain', trim: 'cream', legs: 'charcoal', boots: 'cream',
+    eyes: 'brown', lips: 'natural', blush: 'pink', sticker: 'none',
+    gShape: 'round', gColor: 'black', lens: 'clear',
+    hat: 'none', hatColor: 'auto', extras: [],
+    room: 'cozy', floor: 'wood', fx: 'none', buddy: 'none'
+  });
+  const cloneLook = (l) => ({ ...l, extras: [...l.extras] });
+  let look = cloneLook(DEFAULT_LOOK);
+  const history = [];
+
+  const isHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+  const toHex = (v) => parseInt(v.slice(1), 16);
+  const std = (color, opts) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.4 }, opts));
+
+  // Removes a group's children and frees their memory
+  const shared = new Set([goldMat, goldGlowMat, satinMat, skinMat, furMat]);
+  function clearGroup(group) {
+    group.traverse((node) => {
+      if (node === group) return;
+      if (node.geometry && !node.geometry.userData.keep) node.geometry.dispose();
+      if (node.material && !shared.has(node.material)) node.material.dispose();
+    });
+    while (group.children.length) group.remove(group.children[0]);
+  }
+
+  function add(parent, geo, mat, x = 0, y = 0, z = 0) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  }
+  const sphere = (r, w = 14, h = 12) => new THREE.SphereGeometry(r, w, h);
+  const cyl = (a, b, h, s = 16, open = false) => new THREE.CylinderGeometry(a, b, h, s, 1, open);
+  const cone = (r, h, s = 18) => new THREE.ConeGeometry(r, h, s);
+  const torus = (r, t, a = 8, b = 24, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, a, b, arc);
+  const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
+  // ---------- Flat shapes (glasses, stickers, particles) ----------
+  function shapePoints(kind, side = 1, n = 40) {
+    const pts = [];
+    if (kind === 'star') {
+      for (let i = 0; i < 10; i++) {
+        const a = Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 === 0 ? 1.32 : 0.74;
+        pts.push(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r));
+      }
+      return pts;
+    }
+    for (let i = 0; i < n; i++) {
+      const t = (i / n) * Math.PI * 2;
+      const c = Math.cos(t), s = Math.sin(t);
+      let x = c, y = s;
+      if (kind === 'square') {
+        x = Math.sign(c) * Math.pow(Math.abs(c), 0.45);
+        y = Math.sign(s) * Math.pow(Math.abs(s), 0.45);
+      } else if (kind === 'cat') {
+        y = s * 0.85 + 0.55 * Math.pow(Math.max(0, c * side), 2) * Math.max(0, s);
+        x = c * 1.04;
+      } else if (kind === 'heart') {
+        x = (16 * Math.pow(Math.sin(t), 3)) / 13.5;
+        y = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 13.5 + 0.12;
+      }
+      pts.push(new THREE.Vector2(x, y));
+    }
+    return pts;
+  }
+  const flatShape = (kind, size, side) => {
+    const g = new THREE.ShapeGeometry(new THREE.Shape(shapePoints(kind, side)));
+    g.scale(size, size, size);
+    return g;
   };
 
-  let currentStyle = 'signature';
-  let currentColor = 'black';
-  let currentGlasses = 'black';
-  let currentExtra = 'none';
-  let hairGlossy = false;
+  // ==========================================
+  // HAIR
+  // ==========================================
+  const hairContainer = new THREE.Group();
+  headGroup.add(hairContainer);
   let hairStrands = [];
-
-  function makeHairMat(idx) {
-    const palette = HAIR_COLORS[currentColor] || HAIR_COLORS.black;
-    const hex = palette[idx % palette.length];
-    return new THREE.MeshStandardMaterial({
-      color: hex,
-      roughness: hairGlossy ? 0.14 : 0.32,
-      metalness: hairGlossy ? 0.28 : 0.16
-    });
-  }
-
-  function addStrand(points, radius, idx) {
-    const curve = new THREE.CatmullRomCurve3(points);
-    const geo = new THREE.TubeGeometry(curve, 18, radius, 10, false);
-    const mesh = new THREE.Mesh(geo, makeHairMat(idx));
-    mesh.castShadow = true;
-    mesh.userData.phase = idx * 0.7;
-    hairContainer.add(mesh);
-    hairStrands.push(mesh);
-  }
+  const tipGeo = sphere(1, 12, 10);
+  tipGeo.userData.keep = true;
 
   function rebuildHair() {
-    while (hairContainer.children.length > 0) {
-      const child = hairContainer.children[0];
-      if (child.geometry) child.geometry.dispose();
-      if (child.material) child.material.dispose();
-      hairContainer.remove(child);
-    }
+    clearGroup(hairContainer);
     hairStrands = [];
 
+    const palette = isHex(look.color) ? [toHex(look.color)] : (HAIR[look.color] || HAIR.black)[1];
+    const glossy = look.finish !== 'soft';
+    const cache = new Map();
+    const matFor = (hex) => {
+      if (!cache.has(hex)) {
+        cache.set(hex, std(hex, {
+          roughness: glossy ? 0.14 : 0.32,
+          metalness: glossy ? 0.28 : 0.16,
+          emissive: look.finish === 'glow' ? hex : 0x000000,
+          emissiveIntensity: look.finish === 'glow' ? 0.35 : 1
+        }));
+      }
+      return cache.get(hex);
+    };
+    const mat = (idx) => {
+      const hi = HIGHLIGHTS[look.hi];
+      return matFor(hi !== null && hi !== undefined && idx % 3 === 1 ? hi : palette[Math.abs(idx) % palette.length]);
+    };
+
+    // A strand is a tube with rounded tips
+    function strand(points, radius, idx) {
+      const curve = new THREE.CatmullRomCurve3(points.map((p) => v3(...p)));
+      const material = mat(idx);
+      const mesh = add(hairContainer, new THREE.TubeGeometry(curve, 18, radius, 10, false), material);
+      mesh.castShadow = true;
+      mesh.userData.phase = idx * 0.7;
+      [0, 1].forEach((t) => {
+        const tip = new THREE.Mesh(tipGeo, material);
+        tip.position.copy(curve.getPoint(t));
+        tip.scale.setScalar(radius);
+        mesh.add(tip);
+      });
+      hairStrands.push(mesh);
+    }
+    const ball = (r, x, y, z, idx) => {
+      const m = add(hairContainer, sphere(r, 16, 14), mat(idx), x, y, z);
+      m.castShadow = true;
+      return m;
+    };
+    const tie = (x, y, z, r, rx, ry) => {
+      const t = add(hairContainer, torus(r, 0.032, 10, 18), goldGlowMat, x, y, z);
+      t.rotation.set(rx, ry, 0);
+    };
+    const ring = (angles, fn) => angles.forEach((a, i) => strand(fn(Math.sin(a), -Math.cos(a), i), fn.r, i));
+    const fringe = (pts, r, base) => [-1, 1].forEach((side, i) => strand(pts.map(([x, y, z]) => [side * x, y, z]), r, base + i));
+    const backAngles = [-1.45, -1.15, -0.82, -0.45, 0, 0.45, 0.82, 1.15, 1.45];
+    const curtain = (radius, fn) => { fn.r = radius; ring(backAngles, fn); };
+    const softFringe = () => fringe([[0.05, 0.44, 0.25], [0.35, 0.24, 0.37], [0.46, -0.1, 0.27]], 0.088, 2);
+
     [-0.14, 0.14].forEach((cx, i) => {
-      const crown = new THREE.Mesh(new THREE.SphereGeometry(0.39, 20, 16), makeHairMat(i));
+      const crown = add(hairContainer, sphere(0.39, 20, 16), mat(i * 2), cx, 0.2, -0.04);
       crown.scale.set(0.95, 0.85, 1.05);
-      crown.position.set(cx, 0.2, -0.04);
-      hairContainer.add(crown);
     });
-
-    const backDome = new THREE.Mesh(new THREE.SphereGeometry(0.49, 22, 18), makeHairMat(2));
+    const backDome = add(hairContainer, sphere(0.49, 22, 18), mat(2), 0, 0.06, -0.12);
     backDome.scale.set(1.04, 1.0, 0.96);
-    backDome.position.set(0, 0.06, -0.12);
-    hairContainer.add(backDome);
 
-    if (currentStyle === 'signature') {
-      const angles = [-1.45, -1.15, -0.82, -0.45, 0, 0.45, 0.82, 1.15, 1.45];
-      angles.forEach((a, idx) => {
+    const style = look.style;
+    if (style === 'bob') {
+      [-1.5, -1.15, -0.75, -0.35, 0, 0.35, 0.75, 1.15, 1.5].forEach((a, i) => {
         const s = Math.sin(a), c = -Math.cos(a);
-        addStrand([
-          new THREE.Vector3(s * 0.22, 0.43, c * 0.16),
-          new THREE.Vector3(s * 0.54, 0.14, c * 0.46),
-          new THREE.Vector3(s * 0.56, -0.25, c * 0.45),
-          new THREE.Vector3(s * 0.44, -0.58, c * 0.36)
-        ], 0.115, idx);
+        strand([[s * 0.22, 0.44, c * 0.16], [s * 0.62, 0.14, c * 0.52], [s * 0.54, -0.22, c * 0.44]], 0.135, i);
       });
-      [-1, 1].forEach((side, i) => {
-        addStrand([
-          new THREE.Vector3(side * 0.05, 0.44, 0.24),
-          new THREE.Vector3(side * 0.36, 0.26, 0.36),
-          new THREE.Vector3(side * 0.47, -0.14, 0.26),
-          new THREE.Vector3(side * 0.37, -0.46, 0.22)
-        ], 0.095, i + 1);
-      });
-    } else if (currentStyle === 'bob') {
-      const angles = [-1.5, -1.15, -0.75, -0.35, 0, 0.35, 0.75, 1.15, 1.5];
-      angles.forEach((a, idx) => {
-        const s = Math.sin(a), c = -Math.cos(a);
-        addStrand([
-          new THREE.Vector3(s * 0.22, 0.44, c * 0.16),
-          new THREE.Vector3(s * 0.62, 0.14, c * 0.52),
-          new THREE.Vector3(s * 0.54, -0.22, c * 0.44)
-        ], 0.135, idx);
-      });
-      [-1, 1].forEach((side, i) => {
-        addStrand([
-          new THREE.Vector3(side * 0.06, 0.45, 0.26),
-          new THREE.Vector3(side * 0.44, 0.24, 0.38),
-          new THREE.Vector3(side * 0.48, -0.14, 0.26)
-        ], 0.11, i);
-      });
-    } else if (currentStyle === 'buns') {
+      fringe([[0.06, 0.45, 0.26], [0.44, 0.24, 0.38], [0.48, -0.14, 0.26]], 0.11, 0);
+    } else if (style === 'buns') {
       [-0.44, 0.44].forEach((bx, i) => {
-        const bun = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), makeHairMat(i));
-        bun.position.set(bx, 0.48, -0.05);
-        hairContainer.add(bun);
-        hairStrands.push(bun);
-
-        const tie = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.032, 10, 18), goldGlowMat);
-        tie.position.set(bx * 0.88, 0.38, -0.04);
-        tie.rotation.y = bx > 0 ? -0.4 : 0.4;
-        tie.rotation.x = 1.2;
-        hairContainer.add(tie);
+        hairStrands.push(ball(0.24, bx, 0.48, -0.05, i));
+        tie(bx * 0.88, 0.38, -0.04, 0.18, 1.2, bx > 0 ? -0.4 : 0.4);
       });
-      [-1, 1].forEach((side, i) => {
-        addStrand([
-          new THREE.Vector3(side * 0.05, 0.43, 0.25),
-          new THREE.Vector3(side * 0.35, 0.22, 0.38),
-          new THREE.Vector3(side * 0.44, -0.12, 0.28)
-        ], 0.088, i + 2);
+      softFringe();
+    } else if (style === 'wavy') {
+      [-1.42, -1.08, -0.72, -0.35, 0, 0.35, 0.72, 1.08, 1.42].forEach((a, i) => {
+        const s = Math.sin(a), c = -Math.cos(a), w = (i % 2 === 0 ? 1 : -1) * 0.08;
+        strand([[s * 0.22, 0.44, c * 0.16], [s * 0.56, 0.12, c * 0.48], [s * 0.62 + w, -0.3, c * 0.5],
+          [s * 0.52 - w, -0.68, c * 0.44], [s * 0.58 + w, -0.95, c * 0.42]], 0.115, i);
       });
-    } else if (currentStyle === 'wavy') {
-      const angles = [-1.42, -1.08, -0.72, -0.35, 0, 0.35, 0.72, 1.08, 1.42];
-      angles.forEach((a, idx) => {
-        const s = Math.sin(a), c = -Math.cos(a);
-        const wave = (idx % 2 === 0 ? 1 : -1) * 0.08;
-        addStrand([
-          new THREE.Vector3(s * 0.22, 0.44, c * 0.16),
-          new THREE.Vector3(s * 0.56, 0.12, c * 0.48),
-          new THREE.Vector3(s * 0.62 + wave, -0.3, c * 0.5),
-          new THREE.Vector3(s * 0.52 - wave, -0.68, c * 0.44),
-          new THREE.Vector3(s * 0.58 + wave, -0.95, c * 0.42)
-        ], 0.115, idx);
+      fringe([[0.05, 0.44, 0.25], [0.4, 0.24, 0.36], [0.48, -0.25, 0.26], [0.42, -0.78, 0.24]], 0.095, 0);
+    } else if (style === 'long') {
+      curtain(0.11, (s, c) => [[s * 0.22, 0.43, c * 0.16], [s * 0.55, 0.12, c * 0.46], [s * 0.52, -0.5, c * 0.46], [s * 0.5, -1.18, c * 0.4]]);
+      fringe([[0.05, 0.44, 0.25], [0.4, 0.22, 0.37], [0.46, -0.4, 0.27], [0.45, -1.0, 0.24]], 0.092, 1);
+    } else if (style === 'pony') {
+      tie(0, 0.46, -0.45, 0.17, 0.75, 0);
+      [-2, -1, 0, 1, 2].forEach((k, i) => {
+        strand([[k * 0.05, 0.42, -0.4], [k * 0.12, 0.66, -0.68], [k * 0.19, 0.32, -0.92], [k * 0.2, -0.22, -0.82], [k * 0.14, -0.66, -0.72]], 0.11, i);
       });
-      [-1, 1].forEach((side, i) => {
-        addStrand([
-          new THREE.Vector3(side * 0.05, 0.44, 0.25),
-          new THREE.Vector3(side * 0.4, 0.24, 0.36),
-          new THREE.Vector3(side * 0.48, -0.25, 0.26),
-          new THREE.Vector3(side * 0.42, -0.78, 0.24)
-        ], 0.095, i);
+      softFringe();
+    } else if (style === 'twin') {
+      [-1, 1].forEach((side) => {
+        tie(side * 0.47, 0.24, -0.1, 0.13, 0, Math.PI / 2);
+        [-1, 0, 1].forEach((k, i) => {
+          strand([[side * 0.44, 0.22, -0.1], [side * (0.72 + k * 0.03), 0.16, -0.1 + k * 0.09],
+            [side * (0.78 + k * 0.06), -0.3, k * 0.13], [side * (0.68 + k * 0.08), -0.72, 0.04 + k * 0.14]], 0.105, i);
+        });
       });
-    } else if (currentStyle === 'wild') {
+      softFringe();
+    } else if (style === 'braids') {
+      [-1, 1].forEach((side) => {
+        for (let i = 0; i < 8; i++) {
+          const t = i / 7;
+          const m = ball(0.135 - t * 0.055, side * (0.47 - t * 0.05) + (i % 2 ? 0.035 : -0.035), -0.02 - i * 0.12, 0.08 + t * 0.2, i % 3);
+          m.scale.set(1, 1.15, 0.9);
+        }
+        add(hairContainer, torus(0.072, 0.024, 8, 16), satinMat, side * 0.42, -0.94, 0.28).rotation.x = Math.PI / 2;
+        ball(0.07, side * 0.415, -1.03, 0.29, 0);
+      });
+      fringe([[0.05, 0.44, 0.25], [0.36, 0.24, 0.37], [0.47, 0.0, 0.2]], 0.1, 0);
+    } else if (style === 'topknot') {
+      // under a tall hat the knot moves to the back so it does not poke through
+      if (['santa', 'elf', 'beanie', 'party', 'crown'].includes(look.hat)) {
+        ball(0.27, 0, 0.2, -0.6, 0);
+        ball(0.19, 0.03, 0.2, -0.84, 1);
+        tie(0, 0.2, -0.48, 0.2, 0, 0);
+      } else {
+        ball(0.27, 0, 0.66, -0.06, 0);
+        ball(0.19, 0.03, 0.88, -0.05, 1);
+        tie(0, 0.52, -0.05, 0.2, Math.PI / 2, 0);
+      }
+      fringe([[0.05, 0.43, 0.25], [0.36, 0.22, 0.37], [0.45, -0.08, 0.26], [0.42, -0.32, 0.22]], 0.085, 2);
+    } else if (style === 'curly') {
+      const total = 96;
+      for (let i = 0; i < total; i++) {
+        const y = 1 - (i / (total - 1)) * 1.6;
+        const r = Math.sqrt(1 - y * y);
+        const a = i * 2.39996;
+        const x = Math.cos(a) * r * 0.54, yy = y * 0.5 + 0.04, z = Math.sin(a) * r * 0.5 - 0.06;
+        if (z > 0.16 && yy < 0.3) continue; // keep the face clear
+        ball(0.125 + (i % 3) * 0.012, x, yy, z, i);
+      }
+    } else if (style === 'sweep') {
+      curtain(0.115, (s, c) => [[s * 0.22, 0.43, c * 0.16], [s * 0.55, 0.12, c * 0.46], [s * 0.55, -0.3, c * 0.45], [s * 0.5, -0.62, c * 0.36]]);
+      [0, 1, 2].forEach((i) => {
+        strand([[-0.32, 0.45 - i * 0.02, 0.16 + i * 0.04], [0.05, 0.47 - i * 0.04, 0.34 + i * 0.02],
+          [0.4 + i * 0.02, 0.28 - i * 0.04, 0.35], [0.53, -0.14, 0.25], [0.49, -0.6 - i * 0.08, 0.2]], 0.085, i);
+      });
+      strand([[-0.28, 0.44, 0.22], [-0.46, 0.14, 0.28], [-0.48, -0.3, 0.2]], 0.085, 2);
+    } else if (style === 'wild') {
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
         const dx = Math.cos(a), dz = Math.sin(a) * 0.7;
-        addStrand([
-          new THREE.Vector3(dx * 0.18, 0.36, dz * 0.18),
-          new THREE.Vector3(dx * 0.58 + 0.18, 0.42 + (i % 3) * 0.12, dz * 0.4),
-          new THREE.Vector3(dx * 0.85 + 0.38, 0.25 + (i % 2) * 0.25, dz * 0.45)
-        ], 0.095, i);
+        strand([[dx * 0.18, 0.36, dz * 0.18], [dx * 0.58 + 0.18, 0.42 + (i % 3) * 0.12, dz * 0.4],
+          [dx * 0.85 + 0.38, 0.25 + (i % 2) * 0.25, dz * 0.45]], 0.095, i);
       }
+    } else {
+      curtain(0.115, (s, c) => [[s * 0.22, 0.43, c * 0.16], [s * 0.54, 0.14, c * 0.46], [s * 0.56, -0.25, c * 0.45], [s * 0.44, -0.58, c * 0.36]]);
+      fringe([[0.05, 0.44, 0.24], [0.36, 0.26, 0.36], [0.47, -0.14, 0.26], [0.37, -0.46, 0.22]], 0.095, 1);
     }
   }
 
+  // ==========================================
+  // CLOTHES + FACE
+  // ==========================================
+  const patternCache = new Map();
+
+  function patternTexture(kind, hex) {
+    const key = `${kind}:${hex}`;
+    if (patternCache.has(key)) return patternCache.get(key);
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const css = `#${hex.toString(16).padStart(6, '0')}`;
+    g.fillStyle = css;
+    g.fillRect(0, 0, 128, 128);
+    const lum = ((hex >> 16) * 0.3 + ((hex >> 8) & 255) * 0.59 + (hex & 255) * 0.11) / 255;
+    const ink = lum > 0.7 ? 'rgba(190,60,90,0.85)' : 'rgba(255,255,255,0.92)';
+    g.fillStyle = ink;
+    g.strokeStyle = ink;
+    const spots = [[32, 32], [96, 96]];
+    if (kind === 'stripes') {
+      for (let y = 8; y < 128; y += 32) g.fillRect(0, y, 128, 11);
+    } else if (kind === 'plaid') {
+      g.globalAlpha = 0.45;
+      for (let p = 12; p < 128; p += 42) { g.fillRect(0, p, 128, 14); g.fillRect(p, 0, 14, 128); }
+      g.globalAlpha = 0.8;
+      for (let p = 33; p < 128; p += 42) { g.fillRect(0, p, 128, 3); g.fillRect(p, 0, 3, 128); }
+    } else if (kind === 'dots') {
+      [[32, 32], [96, 96], [96, 32], [32, 96]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); });
+    } else {
+      spots.forEach(([x, y]) => {
+        g.save();
+        g.translate(x, y);
+        if (kind === 'snow') {
+          g.lineWidth = 4;
+          g.lineCap = 'round';
+          for (let i = 0; i < 3; i++) {
+            g.rotate(Math.PI / 3);
+            g.beginPath(); g.moveTo(-19, 0); g.lineTo(19, 0); g.stroke();
+          }
+        } else if (kind === 'banana') {
+          g.strokeStyle = '#ffd84a';
+          g.lineWidth = 9;
+          g.lineCap = 'round';
+          g.beginPath(); g.arc(0, -9, 18, 0.45, 2.4); g.stroke();
+        } else {
+          const pts = shapePoints(kind === 'hearts' ? 'heart' : 'star');
+          g.beginPath();
+          pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p.x * 16, -p.y * 16));
+          g.fill();
+        }
+        g.restore();
+      });
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 2);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    patternCache.set(key, tex);
+    return tex;
+  }
+
+  const pupils = [leftEye, rightEye].map((eye) => {
+    const p = add(eye.openGroup, sphere(0.038, 12, 10), std(0x08080a, { roughness: 0.1 }), 0, 0, 0.072);
+    p.scale.z = 0.5;
+    p.visible = false;
+    return p;
+  });
+
+  const stickerGroup = new THREE.Group();
+  headGroup.add(stickerGroup);
+  let blushStrength = 0.45;
+
+  function applyColors() {
+    const dressHex = isHex(look.dress) ? toHex(look.dress) : (DRESS[look.dress] ?? DRESS.sky);
+    const map = look.pattern === 'plain' ? null : patternTexture(look.pattern, dressHex);
+    if (robeMat.map !== map) { robeMat.map = map; robeMat.needsUpdate = true; }
+    robeMat.color.setHex(map ? 0xffffff : dressHex);
+    satinMat.color.setHex(TRIM[look.trim] ?? TRIM.cream);
+    legMat.color.setHex(LEGS[look.legs] ?? LEGS.charcoal);
+    shoeMat.color.setHex(BOOTS[look.boots] ?? BOOTS.cream);
+    eyeIrisMat.color.setHex(EYES[look.eyes] ?? EYES.brown);
+    pupils.forEach((p) => { p.visible = look.eyes !== 'brown' && look.eyes !== 'black'; });
+    smileMouth.material.color.setHex(LIPS[look.lips] ?? LIPS.natural);
+    const blush = BLUSH[look.blush];
+    blushStrength = blush === null ? 0 : 0.45;
+    if (blush) blushMat.color.setHex(blush);
+
+    clearGroup(stickerGroup);
+    if (look.sticker !== 'none') {
+      const spec = { heart: ['heart', 0xe8344e], star: ['star', 0xffc83d], snow: ['star', 0xbfe8ff] }[look.sticker];
+      const s = add(stickerGroup, flatShape(spec[0], 0.042), new THREE.MeshBasicMaterial({ color: spec[1] }), -0.27, -0.09, 0.505);
+      s.rotation.y = -0.4;
+    }
+  }
+
+  // ==========================================
+  // GLASSES, HATS, EXTRAS
+  // ==========================================
   const glassesGroup = new THREE.Group();
   glassesGroup.position.set(0, 0.045, 0.515);
   headGroup.add(glassesGroup);
 
   function rebuildGlasses() {
-    while (glassesGroup.children.length > 0) glassesGroup.remove(glassesGroup.children[0]);
-    if (currentGlasses === 'none') return;
+    clearGroup(glassesGroup);
+    if (look.gShape === 'none') return;
+    const frameMat = std(GCOLORS[look.gColor] ?? GCOLORS.black, { roughness: 0.24, metalness: 0.48 });
+    const [lensHex, opacity] = LENSES[look.lens] || LENSES.clear;
+    const lensMat = std(lensHex, { transparent: true, opacity, roughness: 0.05 });
 
-    const frameColor = { gold: 0xf4c97a, pink: 0xff7eb6, red: 0xd93845, blue: 0x3b82f6 }[currentGlasses] || 0x161922;
-    const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, roughness: 0.24, metalness: 0.48 });
-    const lensMat = new THREE.MeshStandardMaterial({
-      color: currentGlasses === 'pink' ? 0xff9ec9 : 0xd8f3ff,
-      transparent: true,
-      opacity: currentGlasses === 'pink' ? 0.28 : 0.11,
-      roughness: 0.05
+    [-1, 1].forEach((side) => {
+      const gx = side * 0.175;
+      if (look.gShape === 'round') {
+        add(glassesGroup, torus(0.132, 0.021, 10, 24), frameMat, gx).scale.set(1.12, 0.94, 1);
+        add(glassesGroup, new THREE.CircleGeometry(0.122, 20), lensMat, gx, 0, -0.005).scale.set(1.1, 0.92, 1);
+        return;
+      }
+      const size = look.gShape === 'heart' ? 0.145 : look.gShape === 'star' ? 0.135 : 0.14;
+      const pts = shapePoints(look.gShape, side).map((p) => v3(p.x * size, p.y * size * 0.94, 0));
+      const path = new THREE.CurvePath();
+      pts.forEach((p, i) => path.add(new THREE.LineCurve3(p, pts[(i + 1) % pts.length])));
+      add(glassesGroup, new THREE.TubeGeometry(path, 80, 0.019, 8, true), frameMat, gx);
+      const lens = add(glassesGroup, flatShape(look.gShape, size, side), lensMat, gx, 0, -0.005);
+      lens.scale.y = 0.94;
     });
-
-    [-0.175, 0.175].forEach((gx) => {
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.021, 10, 24), frameMat);
-      rim.scale.set(1.12, 0.94, 1);
-      rim.position.x = gx;
-      glassesGroup.add(rim);
-
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.122, 20), lensMat);
-      lens.scale.set(1.1, 0.92, 1);
-      lens.position.set(gx, 0, -0.005);
-      glassesGroup.add(lens);
-    });
-
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.026, 0.024), frameMat);
-    bridge.position.y = 0.02;
-    glassesGroup.add(bridge);
+    add(glassesGroup, box(0.1, 0.026, 0.024), frameMat, 0, 0.02);
   }
 
-  const extraGroup = new THREE.Group();
-  headGroup.add(extraGroup);
+  const hatGroup = new THREE.Group();
+  headGroup.add(hatGroup);
 
-  function rebuildExtra() {
-    while (extraGroup.children.length > 0) extraGroup.remove(extraGroup.children[0]);
-    if (currentExtra === 'none') return;
+  function rebuildHat() {
+    clearGroup(hatGroup);
+    const hat = look.hat;
+    if (hat === 'none') return;
+    const color = (fallback) => (look.hatColor === 'auto' ? fallback : HATCOLORS[look.hatColor] ?? fallback);
+    const white = std(0xffffff, { roughness: 0.9 });
+    const g = hatGroup;
 
-    if (currentExtra === 'santa') {
-      const redMat = new THREE.MeshStandardMaterial({ color: 0xd93838, roughness: 0.62 });
-      const fluffyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
-      const brim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.082, 12, 24), fluffyMat);
-      brim.rotation.x = Math.PI / 2;
-      brim.position.set(0, 0.44, 0.02);
-      extraGroup.add(brim);
-
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.62, 18), redMat);
-      cone.position.set(0.08, 0.74, -0.02);
-      cone.rotation.z = -0.28;
-      extraGroup.add(cone);
-
-      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 12), fluffyMat);
-      pom.position.set(0.24, 1.02, -0.02);
-      extraGroup.add(pom);
-    } else if (currentExtra === 'bow') {
-      const bowMat = new THREE.MeshStandardMaterial({ color: 0x6bb9e8, roughness: 0.35 });
-      const g = new THREE.Group();
-      g.position.set(0.28, 0.47, 0.12);
-      g.rotation.z = -0.35;
-      [-0.12, 0.12].forEach((bx) => {
-        const loop = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), bowMat);
-        loop.scale.set(1.2, 0.75, 0.5);
-        loop.position.x = bx;
-        g.add(loop);
-      });
-      g.add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), satinMat));
-      extraGroup.add(g);
-    } else if (currentExtra === 'tiara') {
-      const tiara = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.028, 10, 24, Math.PI), goldGlowMat);
+    if (hat === 'santa' || hat === 'elf') {
+      const felt = std(color(hat === 'santa' ? 0xd93838 : 0x2f8f5a), { roughness: 0.62 });
+      const brimMat = hat === 'santa' ? white : std(0xd93838, { roughness: 0.6 });
+      add(g, torus(0.37, 0.082, 12, 28), brimMat, 0, 0.45, 0.0).rotation.x = Math.PI / 2 - 0.08;
+      add(g, cone(0.34, 0.66), felt, 0.08, 0.76, -0.04).rotation.z = -0.28;
+      add(g, sphere(0.1), hat === 'santa' ? white : goldMat, 0.27, 1.06, -0.04);
+    } else if (hat === 'beanie') {
+      const wool = std(color(0x6bb9e8), { roughness: 0.95 });
+      const dome = new THREE.Group();
+      dome.position.set(0, 0.24, -0.08);
+      dome.rotation.x = -0.2;
+      g.add(dome);
+      add(dome, new THREE.SphereGeometry(0.55, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), wool).scale.set(1.02, 0.95, 1);
+      add(dome, torus(0.54, 0.062, 10, 36), white, 0, 0.03).rotation.x = Math.PI / 2;
+      add(dome, sphere(0.13), white, 0, 0.6, 0);
+    } else if (hat === 'party') {
+      const paper = std(color(0x9b6be0), { roughness: 0.4 });
+      const p = new THREE.Group();
+      p.position.set(-0.1, 0.5, 0.02);
+      p.rotation.z = 0.2;
+      g.add(p);
+      add(p, cone(0.25, 0.56), paper, 0, 0.28, 0);
+      [0.1, 0.25, 0.4].forEach((y) => add(p, torus(0.25 * (1 - y / 0.56), 0.018, 8, 28), goldGlowMat, 0, y, 0).rotation.x = Math.PI / 2);
+      add(p, sphere(0.072), white, 0, 0.59, 0);
+    } else if (hat === 'crown') {
+      const gold = std(color(0xf2c14e), { metalness: 0.75, roughness: 0.22, side: THREE.DoubleSide });
+      const c = new THREE.Group();
+      c.position.set(0, 0.55, 0);
+      c.rotation.x = -0.1;
+      g.add(c);
+      add(c, cyl(0.27, 0.25, 0.14, 28, true), gold);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        add(c, cone(0.055, 0.15, 8), gold, Math.sin(a) * 0.265, 0.14, Math.cos(a) * 0.265);
+        add(c, sphere(0.032, 8, 8), std([0xe8344e, 0x3b82f6, 0x2fbf71][i % 3], { roughness: 0.1, metalness: 0.3 }),
+          Math.sin(a) * 0.268, 0, Math.cos(a) * 0.268);
+      }
+    } else if (hat === 'bow') {
+      const bowMat = std(color(0x6bb9e8), { roughness: 0.35 });
+      const b = new THREE.Group();
+      b.position.set(0.28, 0.49, 0.14);
+      b.rotation.z = -0.35;
+      g.add(b);
+      [-0.13, 0.13].forEach((x) => add(b, sphere(0.125), bowMat, x, 0, 0).scale.set(1.2, 0.78, 0.5));
+      add(b, sphere(0.06), satinMat);
+    } else if (hat === 'tiara') {
+      const tiara = add(g, torus(0.28, 0.028, 10, 24, Math.PI), goldGlowMat, 0, 0.5, 0.27);
       tiara.rotation.x = -0.35;
-      tiara.position.set(0, 0.43, 0.16);
-      extraGroup.add(tiara);
-
-      [-0.14, 0, 0.14].forEach((tx, idx) => {
-        const peak = new THREE.Mesh(new THREE.ConeGeometry(0.04, idx === 1 ? 0.2 : 0.13, 6), goldGlowMat);
-        peak.position.set(tx, 0.56 + (idx === 1 ? 0.05 : 0), 0.26);
-        extraGroup.add(peak);
-      });
-    } else if (currentExtra === 'antlers') {
-      const antlerMat = new THREE.MeshStandardMaterial({ color: 0x9a6a3c, roughness: 0.6 });
+      [-0.14, 0, 0.14].forEach((x, i) => add(g, cone(0.04, i === 1 ? 0.2 : 0.13, 6), goldGlowMat, x, 0.63 + (i === 1 ? 0.05 : 0), 0.37));
+      add(g, sphere(0.04, 10, 10), std(color(0x6bb9e8), { roughness: 0.05, metalness: 0.4 }), 0, 0.61, 0.41);
+    } else if (hat === 'antlers') {
+      const wood = std(0x9a6a3c, { roughness: 0.6 });
       [-1, 1].forEach((side) => {
         [[0.22, 0.68, -0.3, 0.46], [0.33, 0.72, -1.0, 0.22], [0.2, 0.86, 0.35, 0.2]].forEach(([x, y, tilt, len]) => {
-          const part = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.04, len, 8), antlerMat);
-          part.position.set(side * x, y, 0.04);
-          part.rotation.z = side * tilt;
-          extraGroup.add(part);
+          add(g, cyl(0.028, 0.04, len, 8), wood, side * x, y, 0.04).rotation.z = side * tilt;
         });
       });
-    } else if (currentExtra === 'flowers') {
-      const leaf = new THREE.MeshStandardMaterial({ color: 0x3f8458, roughness: 0.6 });
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.03, 8, 30), leaf);
-      ring.rotation.x = Math.PI / 2;
-      ring.position.set(0, 0.42, 0);
-      extraGroup.add(ring);
-      const petals = [0xff85b3, 0xffffff, 0xffd166, 0xb48cff];
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
-        const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), new THREE.MeshStandardMaterial({ color: petals[i % 4], roughness: 0.5 }));
-        bloom.position.set(Math.sin(a) * 0.4, 0.44, Math.cos(a) * 0.4);
-        extraGroup.add(bloom);
+    } else if (hat === 'flowers') {
+      add(g, torus(0.42, 0.032, 8, 34), std(0x3f8458, { roughness: 0.6 }), 0, 0.43, 0).rotation.x = Math.PI / 2;
+      const petals = [color(0xff85b3), 0xffffff, 0xffd166, 0xb48cff];
+      for (let i = 0; i < 11; i++) {
+        const a = (i / 11) * Math.PI * 2;
+        const x = Math.sin(a) * 0.43, z = Math.cos(a) * 0.43;
+        add(g, sphere(0.07, 10, 8), std(petals[i % 4], { roughness: 0.5 }), x, 0.45, z);
+        add(g, sphere(0.03, 8, 8), std(0xffd84a), x * 1.13, 0.46, z * 1.13);
       }
-    } else if (currentExtra === 'music') {
-      const phoneMat = new THREE.MeshStandardMaterial({ color: 0xff7eb6, roughness: 0.3, metalness: 0.2 });
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.038, 10, 32, Math.PI), phoneMat);
-      band.position.set(0, 0.04, 0);
-      extraGroup.add(band);
-      [-0.6, 0.6].forEach((x) => {
-        const cup = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), phoneMat);
-        cup.scale.set(0.6, 1, 1);
-        cup.position.set(x, 0.02, 0);
-        extraGroup.add(cup);
+    } else if (hat === 'cat') {
+      const ear = std(color(0x2a2a33), { roughness: 0.6 });
+      [-1, 1].forEach((side) => {
+        add(g, cone(0.16, 0.3, 4), ear, side * 0.3, 0.62, 0.02).rotation.z = -side * 0.42;
+        add(g, cone(0.08, 0.18, 4), std(0xff9ec4), side * 0.3, 0.6, 0.1).rotation.z = -side * 0.42;
+      });
+    } else if (hat === 'halo') {
+      add(g, torus(0.3, 0.035, 10, 36), goldGlowMat, 0, 0.78, -0.02).rotation.x = Math.PI / 2 + 0.42;
+    } else if (hat === 'music') {
+      const phones = std(color(0xff7eb6), { roughness: 0.3, metalness: 0.2 });
+      add(g, torus(0.61, 0.038, 10, 36, Math.PI), phones, 0, 0.04, 0);
+      [-0.6, 0.6].forEach((x) => add(g, sphere(0.15), phones, x, 0.02, 0).scale.set(0.6, 1, 1));
+    }
+  }
+
+  const headExtras = new THREE.Group();
+  headGroup.add(headExtras);
+  const bodyExtras = new THREE.Group();
+  bodyGroup.add(bodyExtras);
+  const rightHandGroup = new THREE.Group();
+  rightHandGroup.position.set(0, -0.27, 0.07);
+  rightArm.elbow.add(rightHandGroup);
+  const leftHandGroup = new THREE.Group();
+  leftHandGroup.position.set(0, -0.27, 0.07);
+  leftArm.elbow.add(leftHandGroup);
+  let wings = [];
+
+  function rebuildExtras() {
+    [headExtras, bodyExtras, rightHandGroup, leftHandGroup].forEach(clearGroup);
+    wings = [];
+    const has = (id) => look.extras.includes(id);
+
+    if (has('earrings')) {
+      [-1, 1].forEach((side) => {
+        add(headExtras, sphere(0.028, 10, 10), goldGlowMat, side * 0.55, -0.15, 0.05);
+        add(headExtras, new THREE.OctahedronGeometry(0.05), goldGlowMat, side * 0.56, -0.23, 0.05);
       });
     }
+    if (has('necklace')) {
+      for (let i = 0; i <= 14; i++) {
+        const a = -Math.PI * 0.62 + (i / 14) * Math.PI * 1.24;
+        const front = Math.cos(a);
+        add(bodyExtras, sphere(0.028, 8, 8), goldGlowMat, Math.sin(a) * 0.27, 0.31 - front * front * 0.12, front * 0.29);
+      }
+      add(bodyExtras, flatShape('heart', 0.055), std(0xe8344e, { roughness: 0.15, metalness: 0.4, side: THREE.DoubleSide }), 0, 0.13, 0.315);
+    }
+    if (has('scarf')) {
+      const wool = std(look.hatColor === 'auto' ? 0xd93845 : HATCOLORS[look.hatColor], { roughness: 0.95 });
+      add(bodyExtras, torus(0.21, 0.085, 12, 30), wool, 0, 0.36, 0.02).rotation.x = Math.PI / 2 + 0.1;
+      add(bodyExtras, box(0.15, 0.4, 0.06), wool, -0.12, 0.13, 0.31).rotation.z = 0.08;
+      [0.04, -0.02].forEach((y) => add(bodyExtras, box(0.155, 0.022, 0.065), satinMat, -0.11 - y * 0.02, y, 0.312));
+    }
+    if (has('wings')) {
+      const feather = std(0xf4f9ff, { transparent: true, opacity: 0.88, side: THREE.DoubleSide, emissive: 0x6f8fb8, emissiveIntensity: 0.35 });
+      [-1, 1].forEach((side) => {
+        const w = new THREE.Group();
+        w.position.set(side * 0.12, 0.12, -0.36);
+        bodyExtras.add(w);
+        [[0.4, 0.18, 0.5, 0.2], [0.46, -0.04, 0.45, 0.16], [0.36, -0.22, 0.34, 0.12]].forEach(([x, y, len, hgt], i) => {
+          const f = add(w, sphere(0.5, 16, 10), feather, side * x, y, -i * 0.01);
+          f.scale.set(len * 1.5, hgt, 0.05);
+          f.rotation.z = side * (0.5 - i * 0.35);
+        });
+        wings.push({ group: w, side });
+      });
+    }
+    if (has('cocoa')) {
+      add(rightHandGroup, cyl(0.085, 0.072, 0.15, 18), std(0xd93845, { roughness: 0.25 }));
+      add(rightHandGroup, cyl(0.072, 0.072, 0.012, 18), std(0x6b3d25), 0, 0.078, 0);
+      add(rightHandGroup, torus(0.045, 0.014, 8, 16), std(0xd93845), 0.095, 0, 0);
+      [-0.02, 0.025].forEach((x) => add(rightHandGroup, box(0.035, 0.028, 0.035), std(0xffffff), x, 0.09, 0));
+    }
+    if (has('wand') && !has('cocoa')) {
+      add(rightHandGroup, cyl(0.016, 0.016, 0.4, 8), std(0x8b5cf6), 0, 0.14, 0);
+      add(rightHandGroup, flatShape('star', 0.09), std(0xffd84a, { emissive: 0xffb300, emissiveIntensity: 0.6, side: THREE.DoubleSide }), 0, 0.39, 0);
+    } else if (has('wand')) {
+      add(leftHandGroup, cyl(0.016, 0.016, 0.4, 8), std(0x8b5cf6), -0.07, 0.14, 0);
+      add(leftHandGroup, flatShape('star', 0.09), std(0xffd84a, { emissive: 0xffb300, emissiveIntensity: 0.6, side: THREE.DoubleSide }), -0.07, 0.39, 0);
+    }
+    if (has('banana')) {
+      const curve = new THREE.QuadraticBezierCurve3(v3(-0.13, 0.1, 0), v3(0, -0.09, 0.03), v3(0.14, 0.09, 0));
+      add(leftHandGroup, new THREE.TubeGeometry(curve, 14, 0.042, 8, false), std(0xffd84a, { roughness: 0.5 }));
+      add(leftHandGroup, sphere(0.03, 8, 8), std(0x5a4020), -0.13, 0.1, 0);
+      add(leftHandGroup, sphere(0.042, 8, 8), std(0xffd84a), 0.14, 0.09, 0);
+    }
+    if (has('gift')) {
+      const g = new THREE.Group();
+      g.position.set(0, 0.04, 0.6);
+      bodyExtras.add(g);
+      const ribbon = std(0xffd166, { metalness: 0.5 });
+      add(g, box(0.24, 0.2, 0.2), std(0xd93845, { roughness: 0.45 }), 0, -0.14, 0);
+      add(g, box(0.05, 0.205, 0.205), ribbon, 0, -0.14, 0);
+      [-0.05, 0.05].forEach((x) => add(g, torus(0.045, 0.016, 8, 16), ribbon, x, -0.01, 0));
+    }
+  }
+
+  // ---------- Buddy beside the chair ----------
+  const buddyGroup = new THREE.Group();
+  buddyGroup.position.set(1.0, 0, 0.55);
+  buddyGroup.rotation.y = -0.45;
+  scene.add(buddyGroup);
+
+  function rebuildBuddy() {
+    clearGroup(buddyGroup);
+    const b = buddyGroup;
+    const white = std(0xffffff, { roughness: 0.8 });
+    const black = std(0x1c1e28, { roughness: 0.5 });
+    const orange = std(0xff9a2f, { roughness: 0.5 });
+    const eyes = (y, z, gap) => [-gap, gap].forEach((x) => add(b, sphere(0.026, 8, 8), black, x, y, z));
+    if (look.buddy === 'snowman') {
+      add(b, sphere(0.25, 20, 16), white, 0, 0.24, 0);
+      add(b, sphere(0.17, 20, 16), white, 0, 0.6, 0);
+      add(b, torus(0.13, 0.035, 8, 20), std(0xd93845), 0, 0.47, 0).rotation.x = Math.PI / 2;
+      add(b, cone(0.035, 0.16, 8), orange, 0, 0.6, 0.22).rotation.x = Math.PI / 2;
+      add(b, cyl(0.1, 0.1, 0.15, 16), black, 0, 0.82, 0);
+      add(b, cyl(0.16, 0.16, 0.02, 16), black, 0, 0.745, 0);
+      eyes(0.66, 0.155, 0.06);
+    } else if (look.buddy === 'penguin') {
+      add(b, sphere(0.25, 20, 16), black, 0, 0.34, 0).scale.set(1, 1.35, 0.9);
+      add(b, sphere(0.2, 20, 16), white, 0, 0.3, 0.09).scale.set(0.95, 1.25, 0.75);
+      add(b, cone(0.055, 0.12, 8), orange, 0, 0.51, 0.27).rotation.x = Math.PI / 2;
+      [-0.27, 0.27].forEach((x) => add(b, sphere(0.09), black, x, 0.36, 0).scale.set(0.35, 1.4, 0.7));
+      [-0.1, 0.1].forEach((x) => add(b, sphere(0.08), orange, x, 0.03, 0.12).scale.set(1, 0.35, 1.3));
+      eyes(0.57, 0.22, 0.075);
+    } else if (look.buddy === 'duck') {
+      const yellow = std(0xffd84a, { roughness: 0.45 });
+      add(b, sphere(0.25, 20, 16), yellow, 0, 0.22, 0).scale.set(1, 0.85, 1.15);
+      add(b, sphere(0.17, 20, 16), yellow, 0, 0.52, 0.11);
+      add(b, sphere(0.08), orange, 0, 0.48, 0.28).scale.set(1.2, 0.45, 0.9);
+      add(b, cone(0.09, 0.18, 10), yellow, 0, 0.3, -0.29).rotation.x = -1.0;
+      eyes(0.57, 0.26, 0.07);
+    }
+  }
+
+  // ==========================================
+  // ROOM, AMBIENCE, BURSTS
+  // ==========================================
+  function applyRoom() {
+    const room = ROOMS[look.room] || ROOMS.cozy;
+    scene.background.setHex(room[2]);
+    scene.fog.color.setHex(room[2]);
+    creamWallMat.color.setHex(room[3]);
+    wainscotMat.color.setHex(room[4]);
+    floor.material.color.setHex(FLOORS[look.floor] ?? FLOORS.wood);
+  }
+
+  const keep = (g) => { g.userData.keep = true; return g; };
+  const PARTICLE_GEO = {
+    snow: keep(sphere(0.022, 6, 6)),
+    hearts: keep(flatShape('heart', 0.065)),
+    bubbles: keep(sphere(0.06, 12, 10)),
+    confetti: keep(box(0.07, 0.04, 0.008)),
+    sparkle: keep(new THREE.OctahedronGeometry(0.036)),
+    wind: keep(box(0.28, 0.018, 0.018)),
+    snip: keep(box(0.09, 0.028, 0.028))
+  };
+  const PARTICLE_COLORS = {
+    snow: [0xffffff], hearts: [0xff5e86, 0xff9ec4, 0xe8344e], bubbles: [0xcfeeff, 0xffe3f3],
+    confetti: [0xff5e6c, 0xffd166, 0x6bb9e8, 0x72efdd, 0xb892ff], sparkle: [0xffd94a, 0x6bb9e8, 0xff85c0, 0xffffff], wind: [0xbde3fa]
+  };
+  const particleMats = new Map();
+  function particleMat(color, opacity) {
+    const key = `${color}:${opacity}`;
+    if (!particleMats.has(key)) {
+      particleMats.set(key, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide }));
+    }
+    return particleMats.get(key);
+  }
+
+  const ambience = new THREE.Group();
+  scene.add(ambience);
+  let ambienceKind = 'none';
+
+  function rebuildAmbience() {
+    if (ambienceKind === look.fx) return;
+    ambienceKind = look.fx;
+    while (ambience.children.length) ambience.remove(ambience.children[0]);
+    if (look.fx === 'none') return;
+    const cols = PARTICLE_COLORS[look.fx];
+    const count = look.fx === 'snow' ? 70 : look.fx === 'confetti' ? 45 : 26;
+    for (let i = 0; i < count; i++) {
+      const m = add(ambience, PARTICLE_GEO[look.fx], particleMat(cols[i % cols.length], look.fx === 'bubbles' ? 0.42 : 0.85),
+        (Math.random() - 0.5) * 4, Math.random() * 3.4, -1.8 + Math.random() * 3);
+      m.userData = { phase: Math.random() * 7, speed: 0.22 + Math.random() * 0.35 };
+    }
+  }
+
+  function moveAmbience(dt) {
+    const rising = ambienceKind === 'hearts' || ambienceKind === 'bubbles';
+    ambience.children.forEach((m) => {
+      const d = m.userData;
+      if (ambienceKind === 'sparkle') {
+        m.scale.setScalar(0.3 + Math.abs(Math.sin(time * 2.4 + d.phase)) * 1.1);
+        m.rotation.y += dt * 2;
+        return;
+      }
+      m.position.y += (rising ? 1 : -1) * d.speed * dt;
+      m.position.x += Math.sin(time * 1.3 + d.phase) * dt * 0.12;
+      if (ambienceKind === 'confetti') { m.rotation.x += dt * 3; m.rotation.z += dt * 2; }
+      if (m.position.y < 0.05) m.position.y = 3.4;
+      if (m.position.y > 3.4) m.position.y = 0.1;
+    });
   }
 
   const fxList = [];
 
-  function spawn3DFx(kind) {
-    const count = kind === 'wind' ? 14 : 16;
-    for (let i = 0; i < count; i++) {
-      let geo, mat;
-      if (kind === 'wind') {
-        geo = new THREE.BoxGeometry(0.28, 0.02, 0.02);
-        mat = new THREE.MeshBasicMaterial({ color: 0xbde3fa, transparent: true, opacity: 0.85 });
-      } else if (kind === 'snip') {
-        geo = new THREE.BoxGeometry(0.09, 0.028, 0.028);
-        const pal = HAIR_COLORS[currentColor] || HAIR_COLORS.black;
-        mat = new THREE.MeshBasicMaterial({ color: pal[i % pal.length] });
-      } else {
-        geo = new THREE.OctahedronGeometry(0.045);
-        const cols = [0xffd94a, 0x6bb9e8, 0xff85c0, 0xffffff];
-        mat = new THREE.MeshBasicMaterial({ color: cols[i % cols.length] });
-      }
-
-      const m = new THREE.Mesh(geo, mat);
-      if (kind === 'wind') {
-        m.position.set(-1.6 + Math.random() * 0.5, 1.1 + Math.random() * 1.1, (Math.random() - 0.5) * 0.8);
-      } else {
-        m.position.set((Math.random() - 0.5) * 1.1, 1.3 + Math.random() * 0.8, (Math.random() - 0.5) * 0.7);
-      }
-      scene.add(m);
+  function spawn3DFx(kind, count = 16) {
+    const type = kind === 'wind' || kind === 'snip' ? kind : kind === 'hearts' || kind === 'bubbles' || kind === 'confetti' ? kind : 'sparkle';
+    const hair = isHex(look.color) ? [toHex(look.color)] : (HAIR[look.color] || HAIR.black)[1];
+    for (let i = 0; i < count && fxList.length < 120; i++) {
+      const cols = type === 'snip' ? hair : PARTICLE_COLORS[type];
+      const m = add(scene, PARTICLE_GEO[type], particleMat(cols[i % cols.length], type === 'bubbles' ? 0.5 : 0.9));
+      if (type === 'wind') m.position.set(-1.6 + Math.random() * 0.5, 1.1 + Math.random() * 1.1, (Math.random() - 0.5) * 0.8);
+      else m.position.set((Math.random() - 0.5) * 1.3, 1.2 + Math.random(), 0.2 + (Math.random() - 0.5) * 0.9);
       fxList.push({
         mesh: m,
-        kind,
-        vx: kind === 'wind' ? 3.8 + Math.random() * 1.5 : (Math.random() - 0.5) * 1.4,
-        vy: kind === 'snip' ? 0.5 + Math.random() * 0.5 : kind === 'wind' ? (Math.random() - 0.5) * 0.3 : 1.0 + Math.random() * 1.1,
-        vz: (Math.random() - 0.5) * 1.1,
+        type,
+        vx: type === 'wind' ? 3.8 + Math.random() * 1.5 : (Math.random() - 0.5) * 1.4,
+        vy: type === 'snip' ? 0.5 + Math.random() * 0.5 : type === 'wind' ? (Math.random() - 0.5) * 0.3 : 0.7 + Math.random() * 1.1,
+        vz: (Math.random() - 0.5) * 0.9,
         life: 0.9 + Math.random() * 0.45
       });
     }
   }
 
-  rebuildHair();
-  rebuildGlasses();
-  rebuildExtra();
+  // Apply only the parts of the look that changed
+  let drawn = {};
+  function render3DLook() {
+    const changed = (...keys) => keys.some((k) => String(drawn[k]) !== String(look[k]));
+    if (changed('style', 'color', 'hi', 'finish', 'hat')) rebuildHair();
+    if (changed('gShape', 'gColor', 'lens')) rebuildGlasses();
+    if (changed('hat', 'hatColor')) rebuildHat();
+    if (changed('extras', 'hatColor')) rebuildExtras();
+    if (changed('buddy')) rebuildBuddy();
+    if (changed('dress', 'pattern', 'trim', 'legs', 'boots', 'eyes', 'lips', 'blush', 'sticker')) applyColors();
+    if (changed('room', 'floor')) applyRoom();
+    rebuildAmbience();
+    drawn = cloneLook(look);
+  }
 
+  // ==========================================
+  // MENU
+  // ==========================================
+  let currentTab = 'hair';
+
+  const dot = (hex) => {
+    const css = (h) => `#${h.toString(16).padStart(6, '0')}`;
+    if (Array.isArray(hex)) return `linear-gradient(135deg,${hex.map(css).join(',')})`;
+    return css(hex);
+  };
+
+  function tiles(key, list) {
+    return `<div class="sl-grid">${list.map((o) => {
+      const on = key === 'extras' ? look.extras.includes(o.id) : look[key] === o.id;
+      return `<button class="sl-tile${on ? ' active' : ''}" data-k="${key}" data-v="${o.id}" aria-pressed="${on}"><em>${o.icon}</em><span>${o.label}</span></button>`;
+    }).join('')}</div>`;
+  }
+
+  function swatches(key, table, opts = {}) {
+    const items = Object.entries(table).map(([id, val]) => {
+      const label = opts.labels ? val[0] : id[0].toUpperCase() + id.slice(1);
+      const hex = opts.labels ? val[1] : val;
+      const on = look[key] === id;
+      const face = hex === null ? '<i class="sl-dot sl-off">✕</i>' : `<i class="sl-dot" style="background:${dot(hex)}"></i>`;
+      return `<button class="sl-swatch${on ? ' active' : ''}" data-k="${key}" data-v="${id}" aria-label="${label}" aria-pressed="${on}">${face}<span>${label}</span></button>`;
+    });
+    if (opts.custom) {
+      const val = isHex(look[key]) ? look[key] : '#ff66cc';
+      items.unshift(`<label class="sl-swatch sl-custom${isHex(look[key]) ? ' active' : ''}"><i class="sl-dot" style="background:${isHex(look[key]) ? val : 'conic-gradient(#f55,#fd5,#5d8,#5bf,#b7f,#f55)'}"></i><span>Any</span><input type="color" data-custom="${key}" value="${val}" aria-label="Pick any color" /></label>`);
+    }
+    if (opts.auto) {
+      items.unshift(`<button class="sl-swatch${look[key] === 'auto' ? ' active' : ''}" data-k="${key}" data-v="auto"><i class="sl-dot sl-off">A</i><span>Auto</span></button>`);
+    }
+    return `<div class="sl-swatches">${items.join('')}</div>`;
+  }
+
+  const head = (t) => `<p class="sl-head">${t}</p>`;
+
+  const TABS = {
+    hair: () => head('Hairstyle') + tiles('style', STYLES),
+    color: () => head('Hair color') + swatches('color', HAIR, { labels: true, custom: true }) +
+      head('Highlights') + swatches('hi', HIGHLIGHTS) +
+      head('Finish') + tiles('finish', [O('soft', 'Soft', { icon: '☁️' }), O('glossy', 'Glossy', { icon: '💧' }), O('glow', 'Glow', { icon: '🌟' })]),
+    dress: () => head('Dress color') + swatches('dress', DRESS, { custom: true }) +
+      head('Pattern') + tiles('pattern', PATTERNS) + head('Trim') + swatches('trim', TRIM) +
+      head('Leggings') + swatches('legs', LEGS) + head('Boots') + swatches('boots', BOOTS),
+    face: () => head('Eyes') + swatches('eyes', EYES) + head('Lips') + swatches('lips', LIPS) +
+      head('Blush') + swatches('blush', BLUSH) + head('Face sticker') + tiles('sticker', STICKERS),
+    specs: () => head('Frame shape') + tiles('gShape', GSHAPES) + head('Frame color') + swatches('gColor', GCOLORS) +
+      head('Lenses') + swatches('lens', Object.fromEntries(Object.entries(LENSES).map(([k, v]) => [k, v[0]]))),
+    hats: () => head('Hat') + tiles('hat', HATS) + head('Hat and scarf color') + swatches('hatColor', HATCOLORS, { auto: true }),
+    extras: () => head('Wear and hold as many as you like') + tiles('extras', EXTRAS),
+    room: () => head('Salon room') + tiles('room', Object.entries(ROOMS).map(([id, r]) => O(id, r[0], { icon: r[1] }))) +
+      head('Floor') + swatches('floor', FLOORS) + head('Ambience') + tiles('fx', AMBIENCE) + head('Salon buddy') + tiles('buddy', BUDDIES),
+    play: () => head('Stylist tools') + `<div class="sl-grid">${[
+      ['blow', '💨', 'Dryer'], ['cut', '✂️', 'Trim'], ['wash', '🫧', 'Wash'], ['shine', '✨', 'Shine'],
+      ['random', '🎲', 'Surprise Me'], ['undo', '↩️', 'Undo'], ['reset', '🔄', 'Start Over'], ['rate', '💯', 'Rate My Look']
+    ].map(([id, icon, label]) => `<button class="sl-tile" data-tool="${id}"><em>${icon}</em><span>${label}</span></button>`).join('')}</div>`,
+    looks: () => head('Save your favorite designs') + `<div class="sl-looks">${[0, 1, 2].map((i) => {
+      const s = slots[i];
+      return `<div class="sl-look">${s && s.img ? `<img src="${s.img}" alt="Saved look ${i + 1}" />` : `<span class="sl-empty">${s ? 'Old look' : 'Empty'}</span>`}
+        <div><button data-save="${i}">Save</button><button data-wear="${i}"${s ? '' : ' disabled'}>Wear</button></div></div>`;
+    }).join('')}</div>`
+  };
+
+  function renderPanel(keepScroll) {
+    const top = panel.scrollTop;
+    panel.innerHTML = TABS[currentTab]();
+    panel.scrollTop = keepScroll ? top : 0;
+    markScroll();
+  }
+
+  function markScroll() {
+    panel.classList.toggle('more', panel.scrollHeight - panel.scrollTop - panel.clientHeight > 4);
+  }
+  panel.addEventListener('scroll', markScroll, { passive: true });
+
+  const tabs = document.querySelectorAll('.salon-tab');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      currentTab = tab.getAttribute('data-tab');
+      tabs.forEach((b) => b.classList.toggle('active', b === tab));
+      renderPanel(false);
+      if (currentTab === 'face' || currentTab === 'specs') setCamera('face');
+      else if (camMode === 'face') setCamera('front');
+      sound('chime');
+    });
+  });
+
+  // ---------- Changing the look ----------
+  function remember() {
+    history.push(cloneLook(look));
+    if (history.length > 40) history.shift();
+  }
+
+  function refresh() {
+    render3DLook();
+    renderPanel(true);
+    checkWish();
+  }
+
+  let popT = 1;
+  const pop = () => { popT = 0; };
+
+  const PRICE = { style: 85, color: 120, hi: 60, finish: 30, dress: 95, pattern: 70, trim: 20, legs: 25, boots: 55, eyes: 40, lips: 18, blush: 15, sticker: 5, gShape: 90, gColor: 25, lens: 35, hat: 45, hatColor: 10, extras: 30, room: 60, floor: 80, fx: 25, buddy: 50 };
+  const LINES = {
+    style: { signature: 'Classic STH perfection.', bob: 'Wait... this fluffy bob is actually cute.', buns: 'Double monkey buns unlocked.', wavy: 'Main character energy activated.', long: 'Princess hair. No shower time added, promise.', pony: 'Ponytail on. Ready to run late.', twin: 'Twice the tails, twice the drama.', braids: 'Braids! Very organised. Suspicious.', topknot: 'Busy boss monkey bun.', curly: 'She is now 60% curls.', sweep: 'One eyebrow of mystery.', wild: 'WHO TURNED ON THE TORNADO?!' },
+    hat: { none: 'Hat off. Hair free!', santa: 'Christmas Queen mode.', elf: 'Santa has hired you.', beanie: 'Cozy head, happy monkey.', party: 'Is it your birthday again?', crown: 'All hail Queen Monkey.', tiara: 'Bow down to Princess STH.', bow: 'Cute. Too cute.', flowers: 'Garden monkey has bloomed.', antlers: 'Rudolph would be jealous.', cat: 'A monkey-cat. Science is worried.', halo: 'Angel? We have questions.', music: 'Cannot hear you. Do not care.' },
+    buddy: { none: 'Your buddy went home.', snowman: 'A snowman! Do not bonk into him.', penguin: 'Penguin approves this look.', duck: 'The emotional support ducky is back.' },
+    hi: 'Highlights! Very fancy.', finish: 'So shiny. So expensive.', color: 'Love this new color.', dress: 'New dress, who is this?', pattern: 'Fashion week is calling.', trim: 'Small detail, big difference.', legs: 'Matching game: strong.', boots: 'New boots, same clumsy feet.', eyes: 'Those eyes could get free snacks.', lips: 'Lip check: passed.', blush: 'Rosy and ready.', sticker: 'Cheek sticker applied.', gShape: 'Stylish frames secured.', gColor: 'Stylish frames secured.', lens: 'The future is bright.', hatColor: 'Colour coordinated.', extras: 'Accessorised!', room: 'The whole salon got a makeover.', floor: 'Fresh floor. Please do not slip.', fx: 'Setting the mood.'
+  };
+
+  function choose(key, value, { record = true } = {}) {
+    if (key === 'extras') {
+      if (record) remember();
+      const has = look.extras.includes(value);
+      look.extras = has ? look.extras.filter((x) => x !== value) : [...look.extras, value];
+    } else {
+      if (look[key] === value) return;
+      if (record) remember();
+      look[key] = value;
+      if (key === 'gShape' && value === 'none') showSpeech('Wait... I cannot see anything now.');
+    }
+    refresh();
+    if (key !== 'room' && key !== 'floor' && key !== 'fx') { spawn3DFx(key === 'sticker' ? 'hearts' : 'sparkle', 10); pop(); }
+    addBill(value === 'none' ? 0 : PRICE[key]);
+    sound(key === 'color' || key === 'style' || key === 'hi' ? 'dye' : key === 'dress' || key === 'pattern' ? 'bagRustle' : 'chime');
+    if (!(key === 'gShape' && value === 'none')) {
+      const line = typeof LINES[key] === 'string' ? LINES[key] : LINES[key] && LINES[key][value];
+      if (line) showSpeech(line);
+    }
+  }
+
+  let customStart = null;
+  panel.addEventListener('input', (e) => {
+    const key = e.target.getAttribute('data-custom');
+    if (!key) return;
+    if (!customStart) customStart = cloneLook(look);
+    look[key] = e.target.value;
+    render3DLook();
+    e.target.parentNode.querySelector('.sl-dot').style.background = e.target.value;
+  });
+  panel.addEventListener('change', (e) => {
+    if (!e.target.getAttribute('data-custom')) return;
+    const key = e.target.getAttribute('data-custom');
+    look[key] = e.target.value;
+    if (customStart) { history.push(customStart); customStart = null; }
+    render3DLook();
+    checkWish();
+    // keep the picker itself on screen: only move the highlight
+    const chosen = e.target.parentNode;
+    [...chosen.parentNode.children].forEach((el) => el.classList.toggle('active', el === chosen));
+    addBill(PRICE[key]);
+    spawn3DFx('sparkle'); sound('dye');
+    showSpeech('A colour nobody else has. Exclusive!');
+  });
+
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || !panel.contains(b)) return;
+    if (b.dataset.k) choose(b.dataset.k, b.dataset.v);
+    else if (b.dataset.tool) useTool(b.dataset.tool);
+    else if (b.dataset.save) saveSlot(Number(b.dataset.save));
+    else if (b.dataset.wear) wearSlot(Number(b.dataset.wear));
+  });
+
+  // ---------- Saved looks ----------
+  const SLOTS_KEY = 'sth_salon_slots_v2';
+  let slots = [null, null, null];
+
+  function cleanLook(raw) {
+    const l = cloneLook(DEFAULT_LOOK);
+    Object.keys(l).forEach((k) => {
+      if (k === 'extras') { if (Array.isArray(raw.extras)) l.extras = raw.extras.filter((x) => EXTRAS.some((o) => o.id === x)); }
+      else if (typeof raw[k] === 'string' && /^#?[a-z0-9]+$/i.test(raw[k])) l[k] = raw[k];
+    });
+    return l;
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(SLOTS_KEY) || 'null');
+    if (Array.isArray(saved)) {
+      slots = [0, 1, 2].map((i) => (saved[i] && saved[i].look ? { look: cleanLook(saved[i].look), img: String(saved[i].img || '').startsWith('data:image/') ? saved[i].img : '' } : null));
+    } else {
+      // keep a design saved in the previous salon
+      const old = JSON.parse(localStorage.getItem('sth_salon_look_v1') || 'null');
+      if (old) {
+        slots[0] = {
+          img: '',
+          look: cleanLook({
+            style: old.style, color: old.color, dress: old.outfit, room: old.room,
+            gShape: old.glasses === 'none' ? 'none' : 'round', gColor: old.glasses === 'none' ? 'black' : old.glasses, hat: old.extra
+          })
+        };
+      }
+    }
+  } catch (e) { /* private browsing */ }
+
+  function thumbnail() {
+    renderer.render(scene, camera);
+    const src = renderer.domElement;
+    const c = document.createElement('canvas');
+    c.width = c.height = 150;
+    const side = Math.min(src.width, src.height);
+    c.getContext('2d').drawImage(src, (src.width - side) / 2, (src.height - side) * 0.3, side, side, 0, 0, 150, 150);
+    return c.toDataURL('image/jpeg', 0.8);
+  }
+
+  function saveSlot(i) {
+    slots[i] = { look: cloneLook(look), img: thumbnail() };
+    let stored = true;
+    try { localStorage.setItem(SLOTS_KEY, JSON.stringify(slots)); } catch (e) { stored = false; }
+    renderPanel(true);
+    sound('waxSeal');
+    showSpeech(stored ? `Saved to slot ${i + 1}. Your design is safe.` : 'Saved until you close this page.');
+  }
+
+  function wearSlot(i) {
+    if (!slots[i]) return;
+    remember();
+    look = cloneLook(slots[i].look);
+    refresh(); pop(); spawn3DFx('sparkle'); sound('dye');
+    showSpeech('Your saved design is back.');
+  }
+
+  // ---------- Tools ----------
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+  function useTool(tool) {
+    window.STH.audio.unlock();
+    window.STH.app.updateAudioIcon();
+    if (tool === 'blow') {
+      startAction('blow', 1.8); spawn3DFx('wind'); addBill(65); sound('dryer');
+      window.STH.app.shakeScreen(wrap3d);
+      showSpeech('MY GLASSES! TURN IT DOWN!');
+    } else if (tool === 'cut') {
+      remember();
+      const order = ['long', 'wavy', 'signature', 'sweep', 'bob', 'curly', 'wild'];
+      look.style = order[(order.indexOf(look.style) + 1) % order.length];
+      refresh(); startAction('shock', 1.6); spawn3DFx('snip', 30); addBill(145); sound('snip');
+      window.STH.app.shakeScreen(wrap3d);
+      showSpeech('I SAID JUST A TINY TRIM!');
+    } else if (tool === 'wash') {
+      startAction('shy', 2.0); spawn3DFx('bubbles', 45); addBill(55); sound('shower');
+      showSpeech('Only 3 minutes? A new record.');
+    } else if (tool === 'shine') {
+      if (look.finish === 'soft') { remember(); look.finish = 'glossy'; refresh(); }
+      spawn3DFx('sparkle', 30); addBill(40); sound('brush');
+      showSpeech('Silky luxury shine restored.');
+    } else if (tool === 'random') {
+      remember();
+      const keys = (t) => Object.keys(t);
+      look = {
+        ...look,
+        style: pick(STYLES).id, color: pick(keys(HAIR)), hi: pick([...keys(HIGHLIGHTS), 'none', 'none']),
+        dress: pick(keys(DRESS)), pattern: pick(PATTERNS).id, trim: pick(keys(TRIM)), legs: pick(keys(LEGS)), boots: pick(keys(BOOTS)),
+        eyes: pick(keys(EYES)), lips: pick(keys(LIPS)), blush: pick(['pink', 'peach', 'rose']), sticker: pick(STICKERS).id,
+        gShape: pick(GSHAPES).id, gColor: pick(keys(GCOLORS)), lens: pick(keys(LENSES)),
+        hat: pick(HATS).id, hatColor: 'auto', extras: EXTRAS.filter(() => Math.random() < 0.18).map((o) => o.id),
+        room: pick(keys(ROOMS)), floor: pick(keys(FLOORS)), fx: pick(AMBIENCE).id, buddy: pick(BUDDIES).id
+      };
+      refresh(); pop(); spawn3DFx('confetti', 40); addBill(150); sound('confettiPop');
+      showSpeech("Today's appointment: Total chaos.");
+    } else if (tool === 'undo') {
+      if (!history.length) { showSpeech('Nothing to undo yet.'); return; }
+      look = history.pop();
+      refresh(); sound('pageFlip');
+      showSpeech('Undone. We never saw that.');
+    } else if (tool === 'reset') {
+      remember();
+      look = cloneLook(DEFAULT_LOOK);
+      billTotal = 0; billEl.textContent = '$0';
+      refresh(); pop(); sound('windChime');
+      showSpeech('Back to the original monkey.');
+    } else if (tool === 'rate') {
+      rateLook();
+    }
+  }
+
+  function rateLook() {
+    const changes = Object.keys(DEFAULT_LOOK).filter((k) => String(look[k]) !== String(DEFAULT_LOOK[k])).length;
+    const score = changes === 0 ? 100 : 82 + ((changes * 7 + JSON.stringify(look).length) % 19);
+    const stars = '★'.repeat(score >= 95 ? 5 : score >= 88 ? 4 : 3);
+    const line = changes === 0 ? 'The original is unbeatable.' : score >= 97 ? 'Vogue is on the phone!' : score >= 90 ? 'Gorgeous. Jungle CEO approves.' : 'Bold choice. Still cute.';
+    spawn3DFx(score >= 95 ? 'confetti' : 'hearts', 35);
+    startAction('wink', 1.6);
+    sound('wishChime');
+    showSpeech(`${stars} ${score}/100 · ${line}`);
+  }
+
+  // ==========================================
+  // DESIGN CHALLENGE
+  // ==========================================
+  const W = (title, need) => ({ title, need });
+  const WISHES = [
+    W('Christmas Eve party', [['dress', 'red'], ['hat', 'santa'], ['room', 'xmas']]),
+    W('Snowy night walk', [['style', 'wavy'], ['color', 'silver'], ['room', 'night']]),
+    W('Birthday princess', [['dress', 'pink'], ['hat', 'tiara'], ['color', 'pink']]),
+    W('Busy work day', [['style', 'topknot'], ['hat', 'music'], ['gShape', 'square']]),
+    W('Garden picnic', [['style', 'braids'], ['hat', 'flowers'], ['dress', 'mint']]),
+    W('Movie star', [['gShape', 'cat'], ['lens', 'sun'], ['lips', 'red']]),
+    W('Santa’s helper', [['hat', 'elf'], ['dress', 'emerald'], ['extras', 'gift']]),
+    W('Cozy cocoa morning', [['pattern', 'snow'], ['extras', 'cocoa'], ['fx', 'snow']]),
+    W('Banana festival', [['pattern', 'banana'], ['extras', 'banana'], ['dress', 'lemon']]),
+    W('Ice queen', [['color', 'white'], ['hat', 'crown'], ['room', 'ice']]),
+    W('Love letter day', [['sticker', 'heart'], ['gShape', 'heart'], ['fx', 'hearts']]),
+    W('Ocean dream', [['style', 'long'], ['color', 'teal'], ['room', 'ocean']]),
+    W('Little angel', [['hat', 'halo'], ['extras', 'wings'], ['dress', 'white']])
+  ];
+  const NEED_LABEL = { dress: 'dress', hat: '', room: 'room', style: 'hair', color: 'hair color', gShape: 'glasses', lens: 'lenses', lips: 'lips', extras: '', pattern: 'pattern', fx: '', sticker: 'sticker' };
+
+  function needText([key, value]) {
+    const list = { style: STYLES, hat: HATS, gShape: GSHAPES, extras: EXTRAS, pattern: PATTERNS }[key];
+    let name = list ? list.find((o) => o.id === value).label : key === 'color' ? HAIR[value][0] : value[0].toUpperCase() + value.slice(1);
+    if (key === 'fx') name = `${name} falling`;
+    if (key === 'fx' && value === 'hearts') name = 'Floating hearts';
+    if (key === 'lens' && value === 'sun') name = 'Sunny';
+    return `${name} ${NEED_LABEL[key] || ''}`.trim();
+  }
+  const meets = ([key, value]) => (key === 'extras' ? look.extras.includes(value) : look[key] === value);
+
+  const challengeBtn = $('salon-challenge-btn');
+  const card = $('salon-challenge');
+  const wishTitle = $('salon-wish-title');
+  const wishList = $('salon-wish-text');
+  const wishNext = $('salon-wish-check');
+  let wishIndex = 0;
+  let wishDone = false;
+  let wishStars = 0;
+
+  function drawWish() {
+    const wish = WISHES[wishIndex];
+    wishTitle.textContent = `${wish.title} · ⭐ ${wishStars}`;
+    wishList.innerHTML = wish.need.map((n) => `<span class="${meets(n) ? 'ok' : ''}">${meets(n) ? '✓' : '○'} ${needText(n)}</span>`).join('');
+    wishNext.textContent = wishDone ? 'NEXT ▶' : 'SKIP';
+  }
+
+  function checkWish() {
+    if (!card.classList.contains('open')) return;
+    if (!wishDone && WISHES[wishIndex].need.every(meets)) {
+      wishDone = true;
+      wishStars += 1;
+      setTimeout(() => {
+        spawn3DFx('confetti', 45); triggerFlash(); sound('chaChing'); startAction('wink', 1.8);
+        showSpeech(wishStars % 5 === 0 ? `${wishStars} wishes done. Monkey, Master Designer!` : 'Perfect design! Tap NEXT for another wish.');
+      }, 60);
+    }
+    drawWish();
+  }
+
+  function setChallenge(open) {
+    card.classList.toggle('open', open);
+    wrap3d.classList.toggle('challenging', open);
+    challengeBtn.classList.toggle('active', open);
+  }
+
+  challengeBtn.addEventListener('click', () => {
+    const open = !card.classList.contains('open');
+    setChallenge(open);
+    sound('peek');
+    if (open) checkWish();
+  });
+
+  wishNext.addEventListener('click', () => {
+    wishIndex = (wishIndex + 1) % WISHES.length;
+    wishDone = WISHES[wishIndex].need.every(meets); // already wearing it: no free star
+    sound('pageFlip');
+    drawWish();
+  });
+
+  // ==========================================
+  // CAMERA + TOUCH
+  // ==========================================
   let targetSwivel = 0;
   let currentSwivel = 0;
   let targetPitch = 0.1;
   let currentPitch = 0.1;
-  let targetDist = 4.55;
-  let currentDist = 4.55;
+  const FULL = { dist: 5.35, y: 1.61 };
+  const CLOSE = { dist: 2.95, y: 2.04 };
+  let targetDist = FULL.dist, currentDist = FULL.dist;
+  let targetLookY = FULL.y, currentLookY = FULL.y;
+  let zoom = 1;
+  let spinSpeed = 0;
   let autoSpin = false;
+  let camMode = 'front';
+  const camBtns = document.querySelectorAll('.cam-btn');
 
+  function setSwivelTarget(angle) {
+    const twoPi = Math.PI * 2;
+    const diff = (((angle - currentSwivel) + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
+    targetSwivel = currentSwivel + diff;
+    spinSpeed = 0;
+  }
+
+  function setCamera(mode) {
+    camMode = mode;
+    camBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-cam') === mode));
+    autoSpin = mode === 'spin';
+    zoom = 1;
+    const view = mode === 'face' ? CLOSE : FULL;
+    targetDist = view.dist;
+    targetLookY = view.y;
+    if (mode === 'front' || mode === 'face') { setSwivelTarget(0); targetPitch = 0.08; }
+    else if (mode === 'side') { setSwivelTarget(-1.25); targetPitch = 0.1; }
+    else if (mode === 'back') { setSwivelTarget(Math.PI); targetPitch = 0.14; }
+  }
+  camBtns.forEach((btn) => btn.addEventListener('click', () => { setCamera(btn.getAttribute('data-cam')); sound('peek'); }));
+
+  const pointers = new Map();
+  let tapStart = null;
+  let pinchStart = 0;
+  let lastMove = 0;
+  const hint = wrap3d.querySelector('.orbit-hint');
+  const pinchSize = () => {
+    const [a, b] = [...pointers.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+
+  mount.addEventListener('pointerdown', (e) => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    mount.setPointerCapture(e.pointerId);
+    autoSpin = false;
+    spinSpeed = 0;
+    if (pointers.size === 1) tapStart = { x: e.clientX, y: e.clientY };
+    else { tapStart = null; pinchStart = pinchSize() / zoom; }
+  });
+
+  mount.addEventListener('pointermove', (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    if (pointers.size > 1) {
+      zoom = Math.max(0.75, Math.min(1.8, pinchSize() / (pinchStart || 1)));
+      return;
+    }
+    targetSwivel += dx * 0.012;
+    spinSpeed = dx * 0.012 * 40;
+    lastMove = e.timeStamp;
+    targetPitch = Math.max(-0.08, Math.min(0.45, targetPitch + dy * 0.004));
+    if (Math.abs(dx) > 3) hint.classList.add('gone');
+  });
+
+  function release(e) {
+    pointers.delete(e.pointerId);
+    if (e.timeStamp - lastMove > 90) spinSpeed = 0; // finger rested before lifting
+    if (tapStart && e.type === 'pointerup' && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) <= 6) poke();
+    if (!pointers.size) tapStart = null;
+  }
+  mount.addEventListener('pointerup', release);
+  mount.addEventListener('pointercancel', release);
+  mount.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    zoom = Math.max(0.75, Math.min(1.8, zoom - e.deltaY * 0.001));
+  }, { passive: false });
+
+  let pokes = 0;
+  function poke() {
+    if (isPoseMode) return;
+    const reactions = [
+      ['shy', 'Stop poking me, I am being styled.'],
+      ['wink', 'Yes, I know. I look amazing.'],
+      ['shock', 'Hey! That tickles!'],
+      ['dance', 'Fine. One little dance.'],
+      ['heart', 'Aww. Okay, you get a heart.']
+    ];
+    const [pose, line] = reactions[pokes++ % reactions.length];
+    startAction(pose, 1.6);
+    spawn3DFx(pose === 'heart' ? 'hearts' : 'sparkle');
+    sound('peek');
+    showSpeech(line);
+  }
+
+  // ==========================================
+  // POSES + PHOTOS
+  // ==========================================
   let isPoseMode = false;
   let activePose = 'idle';
   let actionTimer = 0;
   let time = 0;
   let nextBlink = 2.4;
   let blinkTime = 0;
+  let frame = 'xmas';
 
-  function setSwivelTarget(angle) {
-    const twoPi = Math.PI * 2;
-    const diff = (((angle - currentSwivel) + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
-    targetSwivel = currentSwivel + diff;
-  }
-
-  let dragging = false;
-  let lastX = 0;
-  let lastY = 0;
-
-  mount.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    autoSpin = false;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    mount.setPointerCapture(e.pointerId);
-  });
-
-  mount.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    targetSwivel += dx * 0.012;
-    targetPitch = Math.max(-0.08, Math.min(0.45, targetPitch + dy * 0.004));
-  });
-
-  function stopDrag() { dragging = false; }
-  mount.addEventListener('pointerup', stopDrag);
-  mount.addEventListener('pointercancel', stopDrag);
-
-  const camBtns = document.querySelectorAll('.cam-btn');
-  camBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.getAttribute('data-cam');
-      camBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      autoSpin = false;
-
-      if (mode === 'front') { setSwivelTarget(0); targetPitch = 0.1; }
-      else if (mode === 'side') { setSwivelTarget(-1.25); targetPitch = 0.1; }
-      else if (mode === 'back') { setSwivelTarget(Math.PI); targetPitch = 0.14; }
-      else if (mode === 'spin') { autoSpin = true; }
-      window.STH.audio.play('peek');
-    });
-  });
-
-  const tabs = document.querySelectorAll('.salon-tab');
-  const panels = document.querySelectorAll('.salon-tab-panel');
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const t = tab.getAttribute('data-tab');
-      tabs.forEach((b) => b.classList.remove('active'));
-      panels.forEach((p) => p.classList.remove('active'));
-      tab.classList.add('active');
-      const targetPanel = document.getElementById(`tab-${t}`);
-      if (targetPanel) targetPanel.classList.add('active');
-      window.STH.audio.play('chime');
-    });
-  });
-
-  const styleBtns = document.querySelectorAll('[data-hair-style]');
-  styleBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      currentStyle = btn.getAttribute('data-hair-style');
-      styleBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      rebuildHair();
-      spawn3DFx('sparkle');
-      addBill(85);
-      window.STH.audio.play('dye');
-      const msgs = {
-        signature: 'Classic STH perfection.',
-        bob: 'Wait... this fluffy bob is actually cute.',
-        buns: 'Double monkey buns unlocked.',
-        wavy: 'Main character energy activated.',
-        wild: 'WHO TURNED ON THE TORNADO?!'
-      };
-      showSpeech(msgs[currentStyle] || 'New hairstyle applied.');
-    });
-  });
-
-  const colorBtns = document.querySelectorAll('[data-hair-color]');
-  colorBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      currentColor = btn.getAttribute('data-hair-color');
-      colorBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      rebuildHair();
-      spawn3DFx('sparkle');
-      addBill(120);
-      window.STH.audio.play('dye');
-      showSpeech(currentColor === 'rainbow' ? 'Expensive? Yes. Worth it? 100%.' : 'Love this new color.');
-    });
-  });
-
-  const glassBtns = document.querySelectorAll('[data-glasses]');
-  glassBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      currentGlasses = btn.getAttribute('data-glasses');
-      glassBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      rebuildGlasses();
-      window.STH.audio.play('chime');
-      showSpeech(currentGlasses === 'none' ? 'Wait... I cannot see anything now.' : 'Stylish frames secured.');
-    });
-  });
-
-  const extraBtns = document.querySelectorAll('[data-extra]');
-  extraBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      currentExtra = btn.getAttribute('data-extra');
-      extraBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      rebuildExtra();
-      spawn3DFx('sparkle');
-      addBill(currentExtra === 'none' ? 0 : 45);
-      window.STH.audio.play('chime');
-      showSpeech(currentExtra === 'santa' ? 'Christmas Queen mode.' : currentExtra === 'tiara' ? 'Bow down to Princess STH.' : 'Cute upgrade.');
-    });
-  });
-
-  document.querySelectorAll('[data-salon-tool]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tool = btn.getAttribute('data-salon-tool');
-      window.STH.audio.unlock();
-      window.STH.app.updateAudioIcon();
-
-      if (tool === 'blow') {
-        activePose = 'blow';
-        actionTimer = 1.8;
-        spawn3DFx('wind');
-        addBill(65);
-        window.STH.audio.play('dryer');
-        window.STH.app.shakeScreen(wrap3d);
-        showSpeech('MY GLASSES! TURN IT DOWN!');
-      } else if (tool === 'cut') {
-        const order = ['signature', 'bob', 'wild'];
-        currentStyle = order[(order.indexOf(currentStyle) + 1) % order.length];
-        styleBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-hair-style') === currentStyle));
-        rebuildHair();
-        activePose = 'shock';
-        actionTimer = 1.6;
-        spawn3DFx('snip');
-        addBill(145);
-        window.STH.audio.play('snip');
-        window.STH.app.shakeScreen(wrap3d);
-        showSpeech('I SAID JUST A TINY TRIM!');
-      } else if (tool === 'shine') {
-        hairGlossy = true;
-        rebuildHair();
-        spawn3DFx('sparkle');
-        addBill(40);
-        window.STH.audio.play('brush');
-        showSpeech('Silky luxury shine restored.');
-      } else if (tool === 'random') {
-        const styles = ['signature', 'bob', 'buns', 'wavy', 'wild'];
-        const colors = Object.keys(HAIR_COLORS);
-        const glasses = ['black', 'gold', 'pink', 'red', 'blue', 'none'];
-        const extras = ['none', 'santa', 'bow', 'tiara', 'antlers', 'flowers', 'music'];
-        applyLook({
-          ...getLook(),
-          outfit: Object.keys(OUTFITS)[Math.floor(Math.random() * Object.keys(OUTFITS).length)]
-        });
-        currentStyle = styles[Math.floor(Math.random() * styles.length)];
-        currentColor = colors[Math.floor(Math.random() * colors.length)];
-        currentGlasses = glasses[Math.floor(Math.random() * glasses.length)];
-        currentExtra = extras[Math.floor(Math.random() * extras.length)];
-
-        styleBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-hair-style') === currentStyle));
-        colorBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-hair-color') === currentColor));
-        glassBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-glasses') === currentGlasses));
-        extraBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-extra') === currentExtra));
-
-        rebuildHair();
-        rebuildGlasses();
-        rebuildExtra();
-        spawn3DFx('sparkle');
-        addBill(150);
-        window.STH.audio.play('dye');
-        showSpeech("Today's appointment: Total chaos.");
-      }
-    });
-  });
-
-  // ---------- Outfit, room, saved look ----------
-  const OUTFITS = { sky: 0x6bb9e8, red: 0xd93845, pink: 0xff8fc0, mint: 0x5fd0a8, lilac: 0xa98bea, navy: 0x34508f };
-  const ROOMS = {
-    cozy: [0x634f41, 0xd9c6b0, 0x5c473a],
-    xmas: [0x173a2c, 0x3d7a5e, 0x7a1f2b],
-    pink: [0x7a4a58, 0xf6c9d6, 0xb96a82],
-    night: [0x101a33, 0x3d5485, 0x1d2745]
-  };
-  let currentOutfit = 'sky';
-  let currentRoom = 'cozy';
-
-  function applyOutfit() {
-    robeMat.color.setHex(OUTFITS[currentOutfit] || OUTFITS.sky);
-  }
-
-  function applyRoom() {
-    const [bg, wallHex, lowerHex] = ROOMS[currentRoom] || ROOMS.cozy;
-    scene.background.setHex(bg);
-    scene.fog.color.setHex(bg);
-    creamWallMat.color.setHex(wallHex);
-    wainscotMat.color.setHex(lowerHex);
-  }
-
-  const LOOK_BUTTONS = [
-    ['style', 'data-hair-style'], ['color', 'data-hair-color'], ['glasses', 'data-glasses'],
-    ['extra', 'data-extra'], ['outfit', 'data-outfit'], ['room', 'data-room']
-  ];
-
-  function getLook() {
-    return { style: currentStyle, color: currentColor, glasses: currentGlasses, extra: currentExtra, outfit: currentOutfit, room: currentRoom };
-  }
-
-  function applyLook(look) {
-    currentStyle = look.style; currentColor = look.color; currentGlasses = look.glasses;
-    currentExtra = look.extra; currentOutfit = look.outfit; currentRoom = look.room;
-    LOOK_BUTTONS.forEach(([key, attr]) => {
-      document.querySelectorAll(`[${attr}]`).forEach((b) => b.classList.toggle('active', b.getAttribute(attr) === look[key]));
-    });
-    rebuildHair(); rebuildGlasses(); rebuildExtra(); applyOutfit(); applyRoom();
-  }
-
-  document.querySelectorAll('[data-outfit]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyLook({ ...getLook(), outfit: btn.getAttribute('data-outfit') });
-      spawn3DFx('sparkle'); addBill(95); window.STH.audio.play('chime');
-      showSpeech('New dress, who is this?');
-    });
-  });
-
-  document.querySelectorAll('[data-room]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyLook({ ...getLook(), room: btn.getAttribute('data-room') });
-      addBill(60); window.STH.audio.play('chime');
-      showSpeech('The whole salon got a makeover.');
-    });
-  });
-
-  const LOOK_KEY = 'sth_salon_look_v1';
-  document.querySelectorAll('[data-look]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      try {
-        if (btn.getAttribute('data-look') === 'save') {
-          localStorage.setItem(LOOK_KEY, JSON.stringify(getLook()));
-          showSpeech('Saved. Your design is safe with me.');
-        } else {
-          const saved = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null');
-          if (saved) { applyLook(saved); spawn3DFx('sparkle'); showSpeech('Your saved design is back.'); }
-          else showSpeech('Nothing saved yet. Tap Save first.');
-        }
-      } catch (e) {
-        showSpeech('This browser would not let me save.');
-      }
-      window.STH.audio.play('chime');
-    });
-  });
-
-  // ---------- Monkey's design challenge ----------
-  const WISHES = [
-    { title: 'Christmas Eve party', text: 'Red dress, Santa hat, Xmas room', need: { outfit: 'red', extra: 'santa', room: 'xmas' } },
-    { title: 'Snowy night walk', text: 'Wavy hair, silver color, Night room', need: { style: 'wavy', color: 'silver', room: 'night' } },
-    { title: 'Birthday princess', text: 'Pink dress, tiara, pink hair', need: { outfit: 'pink', extra: 'tiara', color: 'pink' } },
-    { title: 'Busy work day', text: 'Buns, headphones, blue glasses', need: { style: 'buns', extra: 'music', glasses: 'blue' } },
-    { title: 'Garden picnic', text: 'Bob hair, flower crown, mint dress', need: { style: 'bob', extra: 'flowers', outfit: 'mint' } }
-  ];
-  const challengeBtn = document.getElementById('salon-challenge-btn');
-  const challengeCard = document.getElementById('salon-challenge');
-  const challengeTitle = document.getElementById('salon-wish-title');
-  const challengeText = document.getElementById('salon-wish-text');
-  const challengeCheck = document.getElementById('salon-wish-check');
-  let wishIndex = 0;
-
-  function showWish() {
-    const wish = WISHES[wishIndex];
-    challengeTitle.textContent = `WISH ${wishIndex + 1}/${WISHES.length}: ${wish.title}`;
-    challengeText.textContent = wish.text;
-  }
-
-  challengeBtn.addEventListener('click', () => {
-    const open = challengeCard.classList.toggle('open');
-    wrap3d.classList.toggle('challenging', open);
-    if (open) showWish();
-    window.STH.audio.play('peek');
-  });
-
-  challengeCheck.addEventListener('click', () => {
-    const need = Object.entries(WISHES[wishIndex].need);
-    const look = getLook();
-    const hits = need.filter(([key, value]) => look[key] === value).length;
-    const stars = '★'.repeat(hits) + '☆'.repeat(need.length - hits);
-    if (hits < need.length) {
-      showSpeech(`${stars}  Almost! Check the wish again.`);
-      window.STH.audio.play('peek');
-      return;
-    }
-    spawn3DFx('sparkle'); triggerFlash(); window.STH.audio.play('camera');
-    if (wishIndex === WISHES.length - 1) {
-      showSpeech(`${stars}  All wishes done. Monkey, Master Designer!`);
-      spawn3DFx('sparkle');
-      wishIndex = 0;
-      challengeCard.classList.remove('open');
-      wrap3d.classList.remove('challenging');
-    } else {
-      showSpeech(`${stars}  Perfect design! Next wish.`);
-      wishIndex += 1;
-      showWish();
-    }
-  });
-
-  // ---------- Tap her to get a reaction ----------
-  let tapStart = null;
-  let pokes = 0;
-  mount.addEventListener('pointerdown', (e) => { tapStart = { x: e.clientX, y: e.clientY }; });
-  mount.addEventListener('pointerup', (e) => {
-    if (!tapStart || isPoseMode) return;
-    const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
-    tapStart = null;
-    if (moved > 6) return;
-    const reactions = [
-      ['shy', 'Stop poking me, I am being styled.'],
-      ['wink', 'Yes, I know. I look amazing.'],
-      ['shock', 'Hey! That tickles!']
-    ];
-    const [pose, line] = reactions[pokes++ % reactions.length];
+  function startAction(pose, seconds) {
     activePose = pose;
-    actionTimer = 1.4;
-    spawn3DFx('sparkle');
-    window.STH.audio.play('peek');
-    showSpeech(line);
-  });
-
-  const doneBtn = document.getElementById('salon-done-btn');
-  const editBtn = document.getElementById('salon-edit-btn');
-  const snapBtn = document.getElementById('salon-snap-btn');
-  const poseBtns = document.querySelectorAll('.pose-btn');
-
-  function setCelebrityPose(poseName) {
-    activePose = poseName;
-    actionTimer = 99;
-    poseBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-pose') === poseName));
-
-    if (poseName === 'wink') {
-      autoSpin = false; setSwivelTarget(-0.1); targetPitch = 0.08;
-      triggerFlash(); spawn3DFx('sparkle');
-      window.STH.audio.play('camera');
-      showSpeech('Bad hair day? Not my problem.');
-    } else if (poseName === 'flip') {
-      autoSpin = false; setSwivelTarget(0.24); targetPitch = 0.09;
-      spawn3DFx('sparkle');
-      window.STH.audio.play('brush');
-      showSpeech('Slow-mo shampoo commercial moment.');
-    } else if (poseName === 'spin') {
-      autoSpin = true;
-      spawn3DFx('sparkle');
-      window.STH.audio.play('chime');
-      showSpeech('Look at it from every angle.');
-    } else if (poseName === 'shy') {
-      autoSpin = false; setSwivelTarget(0); targetPitch = 0.1;
-      window.STH.audio.play('peek');
-      showSpeech('Okay stop staring... I know I look good.');
-    }
+    actionTimer = seconds;
   }
 
-  doneBtn.addEventListener('click', () => {
+  const poseBtns = document.querySelectorAll('.pose-btn');
+  const POSES = {
+    wink: [-0.1, 0.08, 'camera', 'Bad hair day? Not my problem.'],
+    flip: [0.24, 0.09, 'brush', 'Slow-mo shampoo commercial moment.'],
+    spin: [null, 0.1, 'chime', 'Look at it from every angle.'],
+    shy: [0, 0.1, 'peek', 'Okay stop staring... I know I look good.'],
+    dance: [0, 0.1, 'wishChime', 'Dance like the shower can wait.'],
+    jump: [0, 0.06, 'yeet', 'Do not slip. Do not slip. Do not slip.'],
+    wave: [-0.18, 0.08, 'chime', 'Hi! Yes, you. Merry Christmas!'],
+    heart: [0, 0.08, 'windChime', 'This one is for you.']
+  };
+
+  function setCelebrityPose(name) {
+    const [angle, pitch, snd, line] = POSES[name];
+    startAction(name, 9999);
+    poseBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-pose') === name));
+    autoSpin = angle === null;
+    if (angle !== null) setSwivelTarget(angle);
+    targetPitch = pitch;
+    if (name === 'wink') triggerFlash();
+    spawn3DFx(name === 'heart' ? 'hearts' : name === 'jump' || name === 'dance' ? 'confetti' : 'sparkle', 18);
+    sound(snd);
+    showSpeech(line);
+  }
+
+  $('salon-done-btn').addEventListener('click', () => {
     isPoseMode = true;
     dock.classList.add('pose-mode');
-    targetDist = 3.95;
+    setChallenge(false);
+    setCamera('front');
     divaSpot.intensity = 1.4;
     setCelebrityPose('wink');
   });
 
-  editBtn.addEventListener('click', () => {
+  $('salon-edit-btn').addEventListener('click', () => {
     isPoseMode = false;
     dock.classList.remove('pose-mode');
-    autoSpin = false;
-    targetDist = 4.55;
     divaSpot.intensity = 0;
-    activePose = 'idle';
-    setSwivelTarget(0);
+    startAction('idle', 0);
+    setCamera('front');
     showSpeech('Back to the chair — change anything you want.');
   });
 
-  poseBtns.forEach((btn) => {
-    btn.addEventListener('click', () => setCelebrityPose(btn.getAttribute('data-pose')));
-  });
+  poseBtns.forEach((btn) => btn.addEventListener('click', () => setCelebrityPose(btn.getAttribute('data-pose'))));
 
-  snapBtn.addEventListener('click', () => {
-    triggerFlash();
-    window.STH.audio.play('camera');
+  const frameBtns = document.querySelectorAll('[data-frame-pick]');
+  frameBtns.forEach((btn) => btn.addEventListener('click', () => {
+    frame = btn.getAttribute('data-frame-pick');
+    frameBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    sound('chime');
+  }));
+  $('salon-rate-btn').addEventListener('click', rateLook);
+
+  const FRAMES = {
+    xmas: ['#8f1f2d', ['🎄', '❄️', '🎁', '⭐'], 'Merry Christmas'],
+    hearts: ['#e8688f', ['💗', '💕', '💖', '🎀'], 'So much love'],
+    gold: ['#b8892f', ['✨', '👑', '✨', '💎'], 'Superstar'],
+    jungle: ['#2f7a4d', ['🍌', '🌿', '🐒', '🌺'], 'Jungle Queen']
+  };
+
+  function composePhoto() {
     renderer.render(scene, camera);
+    const src = renderer.domElement;
+    const w = 720;
+    const h = Math.round(Math.min(900, Math.max(600, (w * src.height) / src.width)));
+    const c = document.createElement('canvas');
+    c.width = w + 56;
+    c.height = h + 150;
+    const g = c.getContext('2d');
+    const [color, stamps, title] = FRAMES[frame];
+    g.fillStyle = color;
+    g.fillRect(0, 0, c.width, c.height);
+    // crop the scene to fill the photo window
+    const scale = Math.max(w / src.width, h / src.height);
+    const sw = w / scale, sh = h / scale;
+    g.drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, 28, 28, w, h);
+    g.strokeStyle = '#fff8eb';
+    g.lineWidth = 6;
+    g.strokeRect(28, 28, w, h);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = '50px sans-serif';
+    [[50, 50], [c.width - 50, 50], [50, h + 6], [c.width - 50, h + 6]].forEach(([x, y], i) => g.fillText(stamps[i], x, y));
+    g.fillStyle = '#fff8eb';
+    g.font = 'bold 46px Georgia, serif';
+    g.fillText(title, c.width / 2, h + 74);
+    g.font = '26px Georgia, serif';
+    g.fillText(`Designed by Monkey  •  Bill: $${billTotal.toLocaleString('en-US')}`, c.width / 2, h + 118);
+    return c.toDataURL('image/jpeg', 0.92);
+  }
+
+  $('salon-snap-btn').addEventListener('click', () => {
+    triggerFlash();
+    sound('camera');
     try {
-      polaroidImg.src = renderer.domElement.toDataURL('image/png');
-      polaroidCaption.textContent = `Designed by Monkey • Bill: $${billTotal}`;
+      polaroidImg.src = composePhoto();
+      polaroidCaption.textContent = 'Hold the photo to save it 📸';
       polaroidModal.classList.add('open');
     } catch (e) {
       showSpeech('Photo snapped!');
     }
   });
 
+  $('polaroid-save').addEventListener('click', async () => {
+    const data = polaroidImg.src;
+    try {
+      const blob = await (await fetch(data)).blob();
+      const file = new File([blob], 'monkey-salon.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+    const a = document.createElement('a');
+    a.href = data;
+    a.download = 'monkey-salon.jpg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+
+  // ==========================================
+  // ANIMATION LOOP
+  // ==========================================
   let isActive = false;
   let rafId = null;
   let lastTs = 0;
@@ -1335,25 +1974,26 @@
   function renderOneFrame(dt) {
     time += dt;
 
-    if (!isPoseMode && actionTimer > 0) {
+    if (actionTimer > 0 && !isPoseMode) {
       actionTimer -= dt;
       if (actionTimer <= 0) activePose = 'idle';
     }
 
     if (autoSpin) targetSwivel += dt * 1.35;
-    currentSwivel += (targetSwivel - currentSwivel) * Math.min(1, dt * 8);
-    currentPitch += (targetPitch - currentPitch) * Math.min(1, dt * 8);
-    currentDist += (targetDist - currentDist) * Math.min(1, dt * 7);
+    else if (!pointers.size && Math.abs(spinSpeed) > 0.02) {
+      targetSwivel += spinSpeed * dt;
+      spinSpeed *= Math.exp(-4 * dt);
+    }
+    const ease = 1 - Math.exp(-9 * dt);
+    currentSwivel += (targetSwivel - currentSwivel) * ease;
+    currentPitch += (targetPitch - currentPitch) * ease;
+    currentDist += (targetDist / zoom - currentDist) * ease;
+    currentLookY += (targetLookY - currentLookY) * ease;
 
     swivelGroup.rotation.y = currentSwivel;
 
-    const lookY = 1.5;
-    camera.position.set(
-      0,
-      lookY + Math.sin(currentPitch) * currentDist,
-      Math.cos(currentPitch) * currentDist
-    );
-    camera.lookAt(0, lookY, 0);
+    camera.position.set(0, currentLookY + Math.sin(currentPitch) * currentDist, Math.cos(currentPitch) * currentDist);
+    camera.lookAt(0, currentLookY, 0);
 
     fairyBulbs.forEach((fb) => {
       fb.mat.emissiveIntensity = 0.55 + Math.sin(time * 3.2 + fb.phase) * 0.45;
@@ -1363,8 +2003,13 @@
       dm.mesh.position.x = dm.base.x + Math.cos(time * 0.7 + dm.base.phase) * 0.1;
     });
     treeStar.rotation.y = time * 1.4;
+    moveAmbience(dt);
+    buddyGroup.position.y = Math.abs(Math.sin(time * 2)) * 0.03;
+    wings.forEach((w) => { w.group.rotation.y = w.side * Math.sin(time * 4) * 0.22; });
 
-    bodyGroup.position.y = 0.48 + Math.sin(time * 2.5) * 0.014;
+    let bodyY = 0.48 + Math.sin(time * 2.5) * 0.014;
+    let bodyZ = 0;
+    let rootY = 0.11;
     tailPivot.rotation.z = Math.sin(time * 3.4) * 0.14;
     tailPivot.rotation.y = Math.cos(time * 2.2) * 0.1;
 
@@ -1382,9 +2027,12 @@
     let rShX = -0.35, rShZ = 0.22, rElbX = -0.62;
     let lEyeShut = isBlinking;
     let rEyeShut = isBlinking;
+    let hairZ = 0;
+    let hairEase = 8;
     shockMouth.visible = false;
     smileMouth.visible = true;
-    blushMat.opacity = 0.45;
+    blushMat.opacity = blushStrength;
+    const boost = (v) => (blushStrength ? v : 0);
 
     if (activePose === 'blow') {
       headRotZ = 0.14 + Math.sin(time * 28) * 0.04;
@@ -1392,52 +2040,76 @@
       lShX = -0.45; lShZ = -0.8; lElbX = -0.45;
       lEyeShut = false; rEyeShut = false;
       shockMouth.visible = true; smileMouth.visible = false;
-      hairStrands.forEach((s) => {
-        s.rotation.z = 0.28 + Math.sin(time * 24 + (s.userData.phase || 0)) * 0.1;
-      });
+      hairZ = 0.26; hairEase = 30;
     } else if (activePose === 'shock') {
       headRotZ = Math.sin(time * 20) * 0.05;
       lShX = -0.6; lShZ = -1.35; lElbX = -0.65;
       rShX = -0.6; rShZ = 1.35; rElbX = -0.65;
       lEyeShut = false; rEyeShut = false;
       shockMouth.visible = true; smileMouth.visible = false;
-      hairStrands.forEach((s) => { s.rotation.z *= 0.85; });
     } else if (activePose === 'wink') {
       headRotZ = -0.1;
       headRotY = 0.14;
       lEyeShut = false;
       rEyeShut = true;
       rShX = -0.35; rShZ = 1.48 + Math.sin(time * 6) * 0.14; rElbX = -0.38;
-      lShX = -0.42; lShZ = -0.26; lElbX = -0.62;
-      blushMat.opacity = 0.68;
-      hairStrands.forEach((s) => { s.rotation.z = Math.sin(time * 2.2) * 0.03; });
+      lShX = -0.42; lShZ = -0.26;
+      blushMat.opacity = boost(0.68);
+      hairZ = Math.sin(time * 2.2) * 0.03;
     } else if (activePose === 'flip') {
       const wave = Math.sin(time * 4.2);
       headRotY = wave * 0.38;
       headRotZ = -wave * 0.15;
       lShX = -0.45; lShZ = -1.05; lElbX = -0.55;
       rShX = -0.45; rShZ = 0.65; rElbX = -0.55;
-      hairStrands.forEach((s) => { s.rotation.z = -wave * 0.18; });
+      hairZ = -wave * 0.18; hairEase = 20;
     } else if (activePose === 'spin') {
       lShX = -0.45; lShZ = -1.42 + Math.sin(time * 6) * 0.18; lElbX = -0.4;
       rShX = -0.45; rShZ = 1.42 - Math.sin(time * 6) * 0.18; rElbX = -0.4;
-      hairStrands.forEach((s) => { s.rotation.z = 0.14; });
+      hairZ = 0.14;
     } else if (activePose === 'shy') {
       headRotZ = 0.13;
       headRotY = Math.sin(time * 2.2) * 0.1;
       lEyeShut = true; rEyeShut = true;
       lShX = -0.55; lShZ = -0.32; lElbX = -0.75;
       rShX = -0.55; rShZ = 0.32; rElbX = -0.75;
-      blushMat.opacity = 0.85;
-      hairStrands.forEach((s) => { s.rotation.z *= 0.88; });
-    } else {
-      hairStrands.forEach((s) => { s.rotation.z *= 0.86; });
+      blushMat.opacity = boost(0.85);
+    } else if (activePose === 'dance') {
+      const beat = Math.sin(time * 7);
+      bodyZ = beat * 0.11;
+      headRotZ = -beat * 0.14;
+      lShX = -0.5; lShZ = -1.1 - beat * 0.8; lElbX = -0.7;
+      rShX = -0.5; rShZ = 1.1 - beat * 0.8; rElbX = -0.7;
+      bodyY += Math.abs(beat) * 0.05;
+      hairZ = beat * 0.1; hairEase = 20;
+      blushMat.opacity = boost(0.7);
+    } else if (activePose === 'jump') {
+      const hop = Math.abs(Math.sin(time * 5));
+      rootY += hop * 0.3;
+      lShX = -0.6; lShZ = -1.6 - hop * 0.25; lElbX = -0.5;
+      rShX = -0.6; rShZ = 1.6 + hop * 0.25; rElbX = -0.5;
+      lEyeShut = true; rEyeShut = true;
+      blushMat.opacity = boost(0.75);
+    } else if (activePose === 'wave') {
+      headRotZ = 0.09;
+      headRotY = -0.12;
+      rShX = -0.75; rShZ = 1.5 + Math.sin(time * 9) * 0.35; rElbX = -0.8;
+      lEyeShut = false; rEyeShut = false;
+    } else if (activePose === 'heart') {
+      headRotZ = -0.12;
+      lShX = -0.95; lShZ = 0.3; lElbX = -1.35;
+      rShX = -0.95; rShZ = -0.3; rElbX = -1.35;
+      lEyeShut = true; rEyeShut = true;
+      blushMat.opacity = boost(0.85);
     }
 
     setEyeClosed(leftEye, lEyeShut);
     setEyeClosed(rightEye, rEyeShut);
 
-    const k = Math.min(1, dt * 10);
+    const k = 1 - Math.exp(-11 * dt);
+    sthRoot.position.y = rootY;
+    bodyGroup.position.y = bodyY;
+    bodyGroup.rotation.z += (bodyZ - bodyGroup.rotation.z) * k;
     headGroup.rotation.y += (headRotY - headGroup.rotation.y) * k;
     headGroup.rotation.z += (headRotZ - headGroup.rotation.z) * k;
     leftArm.shoulder.rotation.x += (lShX - leftArm.shoulder.rotation.x) * k;
@@ -1446,20 +2118,35 @@
     rightArm.shoulder.rotation.x += (rShX - rightArm.shoulder.rotation.x) * k;
     rightArm.shoulder.rotation.z += (rShZ - rightArm.shoulder.rotation.z) * k;
     rightArm.elbow.rotation.x += (rElbX - rightArm.elbow.rotation.x) * k;
+    // held things stay upright while the arms move
+    rightHandGroup.rotation.x = -(rightArm.shoulder.rotation.x + rightArm.elbow.rotation.x);
+    leftHandGroup.rotation.x = -(leftArm.shoulder.rotation.x + leftArm.elbow.rotation.x);
+    rightHandGroup.rotation.z = -rightArm.shoulder.rotation.z;
+    leftHandGroup.rotation.z = -leftArm.shoulder.rotation.z;
+
+    const hk = 1 - Math.exp(-hairEase * dt);
+    hairStrands.forEach((s) => {
+      const jitter = activePose === 'blow' ? Math.sin(time * 24 + (s.userData.phase || 0)) * 0.1 : 0;
+      s.rotation.z += (hairZ + jitter - s.rotation.z) * hk;
+    });
+
+    // little bounce when something new is put on
+    if (popT < 1) {
+      popT = Math.min(1, popT + dt * 3.2);
+      headGroup.scale.setScalar(1 + Math.sin(popT * Math.PI) * 0.07 * (1 - popT * 0.4));
+    }
 
     for (let i = fxList.length - 1; i >= 0; i--) {
       const f = fxList[i];
       f.life -= dt;
-      if (f.kind === 'snip') f.vy -= 4.2 * dt;
+      if (f.type === 'snip') f.vy -= 4.2 * dt;
       f.mesh.position.x += f.vx * dt;
       f.mesh.position.y += f.vy * dt;
       f.mesh.position.z += f.vz * dt;
-      f.mesh.rotation.x += 5 * dt;
-      f.mesh.rotation.y += 4 * dt;
+      if (f.type !== 'hearts') { f.mesh.rotation.x += 5 * dt; f.mesh.rotation.y += 4 * dt; }
+      f.mesh.scale.setScalar(Math.min(1, f.life * 3));
       if (f.life <= 0) {
         scene.remove(f.mesh);
-        f.mesh.geometry.dispose();
-        f.mesh.material.dispose();
         fxList.splice(i, 1);
       }
     }
@@ -1476,6 +2163,17 @@
     rafId = requestAnimationFrame(animate);
   }
 
+  // Keep the picture sharp whenever its box changes size
+  function sizeAndDraw() {
+    if (!mount.clientWidth || !mount.clientHeight) return;
+    resize3D();
+    renderer.render(scene, camera);
+  }
+  if (window.ResizeObserver) new ResizeObserver(sizeAndDraw).observe(mount);
+
+  render3DLook();
+  renderPanel(false);
+
   window.STH.warmup3D = function () {
     resize3D();
     renderOneFrame(0.016);
@@ -1486,17 +2184,20 @@
     isActive = true;
     requestAnimationFrame(() => {
       resize3D();
+      markScroll();
       lastTs = 0;
       if (!rafId) rafId = requestAnimationFrame(animate);
     });
     if (!greeted) {
       greeted = true;
+      setTimeout(() => hint.classList.add('gone'), 7000);
       showSpeech("Today's appointment: Financial damage. Drag to spin the chair.");
     }
   });
 
   window.STH.app.onSceneLeave('ch-2', () => {
     isActive = false;
+    pointers.clear();
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;

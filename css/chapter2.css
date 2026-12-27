@@ -1,42 +1,44 @@
 /* ==========================================
    CHAPTER 2 — 3D PREMIUM LUXURY HAIR STUDIO
+   The menu below the 3D view always keeps the
+   same height, so the view never changes size.
    ========================================== */
 .salon-scene {
+  --panel-h: 116px;
+  --tile-h: 52px;
   background: radial-gradient(circle at 50% 18%, #47362a 0%, #241a14 56%, #140e0b 100%);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-  padding: calc(70px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));
+  gap: 7px;
+  padding: calc(68px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom));
 }
 
 .ch2-header {
   position: relative;
   z-index: 15;
   width: 100%;
-  max-width: 420px;
+  max-width: 430px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 2px 4px;
+  padding: 0 4px;
   flex-shrink: 0;
 }
 
-.ch2-title-wrap { text-align: left; }
+.ch2-title-wrap { text-align: left; min-width: 0; }
 
 .ch2-title {
   font-family: var(--font-display);
-  font-size: clamp(19px, 5.2vw, 24px);
+  font-size: clamp(18px, 5vw, 23px);
   line-height: 1.1;
   color: var(--soft-cream);
 }
 
 .ch2-subtitle {
-  font-size: 11px;
-  color: rgba(255, 248, 235, 0.8);
-  margin-top: 2px;
+  font-size: 10.5px;
+  color: rgba(255, 248, 235, 0.75);
 }
 
 .salon-bill-pill {
@@ -59,30 +61,29 @@
   font-size: 13px;
 }
 
-/* Flexible 3D Viewport (Auto-sizes cleanly on every iPhone screen!) */
+/* ---------- 3D view ---------- */
 .ch2-3d-wrap {
   position: relative;
   z-index: 16;
   width: 100%;
-  max-width: 420px;
-  flex: 1;
-  min-height: 235px;
+  max-width: 430px;
+  flex: 1 1 0;
+  min-height: 0;
   margin: 0 auto;
   border-radius: 22px;
   overflow: hidden;
-  border: 1.5px solid rgba(244, 201, 122, 0.45);
+  border: 1.5px solid rgba(244, 201, 122, 0.5);
   background: radial-gradient(circle at 50% 35%, #d9c5af 0%, #6d5340 100%);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
-  touch-action: none;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 248, 235, 0.08);
   user-select: none;
+  -webkit-user-select: none;
 }
 
 #ch2-canvas-mount {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
   cursor: grab;
+  touch-action: none;
 }
 
 #ch2-canvas-mount:active { cursor: grabbing; }
@@ -93,22 +94,29 @@
   display: block;
 }
 
+/* camera buttons sit down the left side, leaving room above her head for hats */
 .cam-bar {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 9px;
+  left: 9px;
   z-index: 20;
   display: flex;
-  gap: 5px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 16px;
+  background: rgba(26, 18, 13, 0.6);
+  border: 1px solid rgba(255, 248, 235, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .cam-btn {
-  padding: 5px 9px;
+  min-width: 40px;
+  padding: 5px 6px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 248, 235, 0.3);
-  background: rgba(26, 18, 13, 0.62);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  border: 0;
+  background: transparent;
   color: var(--soft-cream);
   font-size: 10px;
   font-weight: 700;
@@ -116,52 +124,60 @@
 }
 
 .cam-btn.active {
-  border-color: var(--warm-gold);
-  background: rgba(244, 201, 122, 0.36);
-  color: #fffaf0;
+  background: var(--warm-gold);
+  color: #1c1206;
+}
+
+.salon-overlay {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
 }
 
 .orbit-hint {
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 18;
-  background: rgba(20, 14, 11, 0.54);
+  background: rgba(20, 14, 11, 0.55);
   border: 1px solid rgba(255, 248, 235, 0.22);
   border-radius: 999px;
   padding: 3px 10px;
   font-size: 10px;
   color: rgba(255, 248, 235, 0.92);
-  pointer-events: none;
   white-space: nowrap;
+  transition: opacity 0.4s ease;
 }
+
+.orbit-hint.gone { opacity: 0; }
+.ch2-3d-wrap.challenging .orbit-hint { display: none; }
 
 .ch2-speech-bar {
   position: relative;
-  z-index: 18;
-  width: 100%;
-  max-width: 420px;
-  margin: 0 auto;
-  min-height: 32px;
+  max-width: 100%;
+  min-height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 5px 12px;
-  border-radius: 13px;
-  background: rgba(255, 248, 235, 0.13);
-  border: 1px solid rgba(244, 201, 122, 0.3);
+  border-radius: 14px;
+  background: rgba(24, 17, 13, 0.76);
+  border: 1px solid rgba(244, 201, 122, 0.4);
   color: var(--soft-cream);
   font-family: var(--font-playful);
   font-size: 11.5px;
+  line-height: 1.3;
   text-align: center;
-  flex-shrink: 0;
+  pointer-events: auto;
   transition: transform 0.18s ease, background 0.2s ease;
 }
 
 .ch2-speech-bar.pop {
-  transform: scale(1.02);
-  background: rgba(244, 201, 122, 0.24);
+  transform: scale(1.03);
+  background: rgba(92, 66, 34, 0.92);
 }
 
 .salon-flash {
@@ -182,8 +198,8 @@
 
 .ch2-banana {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 9px;
+  right: 9px;
   z-index: 24;
   background: rgba(24, 17, 13, 0.58);
   border: 1px solid rgba(244, 201, 122, 0.4);
@@ -201,154 +217,290 @@
   pointer-events: none;
 }
 
-.salon-dock {
-  position: relative;
-  z-index: 20;
-  width: 100%;
-  max-width: 420px;
-  margin: 0 auto;
-  background: rgba(24, 17, 13, 0.88);
-  border: 1px solid rgba(244, 201, 122, 0.3);
-  border-radius: 20px;
-  padding: 9px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  flex-shrink: 0;
-}
-
-.salon-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-  margin-bottom: 8px;
-}
-
-.salon-tab {
-  padding: 7px 4px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 248, 235, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 248, 235, 0.8);
+.salon-challenge-btn {
+  position: absolute;
+  top: 48px;
+  right: 9px;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 201, 122, 0.7);
+  background: rgba(24, 17, 13, 0.72);
+  color: #ffe2a6;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
 }
 
-.salon-tab.active {
-  background: rgba(244, 201, 122, 0.24);
-  border-color: var(--warm-gold);
-  color: var(--soft-cream);
+.salon-challenge-btn.active { background: var(--warm-gold); color: #1c1206; }
+
+.salon-challenge {
+  width: 100%;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(24, 17, 13, 0.9);
+  border: 1px solid #f4c97a;
+  color: #fff8eb;
+  font-size: 10.5px;
+  line-height: 1.45;
+  pointer-events: auto;
 }
 
-.salon-tab-panel { display: none; }
-.salon-tab-panel.active { display: block; }
+.salon-challenge.open { display: flex; }
+.salon-challenge strong { color: #f4c97a; font-size: 11px; }
+.salon-challenge p { display: flex; flex-wrap: wrap; gap: 0 9px; }
+.salon-challenge p span.ok { color: #8ff0b5; }
+.salon-challenge button {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 999px;
+  background: #f4c97a;
+  color: #1b1106;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
 
-.opt-grid {
+/* ---------- Menu ---------- */
+.salon-dock {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  background: rgba(24, 17, 13, 0.9);
+  border: 1px solid rgba(244, 201, 122, 0.3);
+  border-radius: 20px;
+  padding: 8px;
+  flex-shrink: 0;
+}
+
+/* Fixed row sizes keep edit mode and pose mode the same height */
+.salon-edit-panel,
+.salon-dock.pose-mode .salon-pose-panel {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  grid-template-rows: 63px var(--panel-h) 40px;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 6px;
 }
 
-.opt-grid-4 { grid-template-columns: repeat(4, 1fr); }
-.opt-grid-6 { grid-template-columns: repeat(6, 1fr); }
+.salon-pose-panel { display: none; }
+.salon-dock.pose-mode .salon-edit-panel { display: none; }
 
-.opt-btn {
+.salon-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 30px);
+  gap: 3px;
+}
+
+.salon-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 248, 235, 0.13);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 248, 235, 0.78);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.salon-tab em { font-style: normal; font-size: 12px; }
+
+.salon-tab.active {
+  background: var(--warm-gold);
+  border-color: var(--warm-gold);
+  color: #1c1206;
+}
+
+.salon-panel {
+  height: var(--panel-h);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.salon-panel::-webkit-scrollbar { display: none; }
+
+/* a soft fade says "there is more below" */
+.salon-panel.more {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+}
+
+.sl-head {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--warm-gold);
+  margin: 0 2px 4px;
+}
+
+.sl-grid + .sl-head,
+.sl-swatches + .sl-head { margin-top: 10px; }
+
+.sl-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.sl-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 7px 3px;
+  min-height: var(--tile-h);
+  padding: 4px 2px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 248, 235, 0.16);
+  border: 1px solid rgba(255, 248, 235, 0.15);
   background: rgba(255, 255, 255, 0.06);
   color: var(--soft-cream);
   font-size: 10px;
   font-weight: 700;
+  line-height: 1.1;
   cursor: pointer;
   transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
-.opt-btn span:first-child { font-size: 17px; }
+.sl-tile em { font-style: normal; font-size: 19px; line-height: 1.15; }
 
-.opt-btn.active {
+.sl-tile.active {
   border-color: var(--sky-blue);
-  background: rgba(107, 185, 232, 0.25);
+  background: rgba(107, 185, 232, 0.3);
+  box-shadow: inset 0 0 0 1px var(--sky-blue);
 }
 
-.opt-btn:active { transform: scale(0.92); }
+.sl-tile:active,
+.sl-swatch:active { transform: scale(0.92); }
 
-.swatch-btn {
+.sl-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.sl-swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 0 3px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 248, 235, 0.85);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.sl-dot {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 -4px 7px rgba(0, 0, 0, 0.22), 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.sl-off {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--soft-cream);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sl-swatch.active {
+  border-color: var(--warm-gold);
+  background: rgba(244, 201, 122, 0.22);
+  color: #fff;
+}
+
+.sl-custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sl-looks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sl-look {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 6px 2px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 248, 235, 0.16);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--soft-cream);
-  font-size: 9px;
-  font-weight: 700;
-  cursor: pointer;
 }
 
-.swatch-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.8);
-}
-
-.swatch-btn.active {
-  border-color: var(--warm-gold);
-  background: rgba(244, 201, 122, 0.22);
-}
-
-.extras-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.extras-row {
-  display: grid;
-  grid-template-columns: 54px repeat(4, 1fr);
-  align-items: center;
-  gap: 5px;
-}
-
-.extras-label {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--warm-gold);
-}
-
-.mini-pill-btn {
-  padding: 6px 4px;
+.sl-look img,
+.sl-empty {
+  width: calc(var(--panel-h) - 52px);
+  height: calc(var(--panel-h) - 52px);
   border-radius: 10px;
-  border: 1px solid rgba(255, 248, 235, 0.16);
-  background: rgba(255, 255, 255, 0.06);
+  object-fit: cover;
+}
+
+.sl-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(255, 248, 235, 0.3);
+  color: rgba(255, 248, 235, 0.55);
+  font-size: 10px;
+}
+
+.sl-look div { display: flex; gap: 4px; }
+
+.sl-look button {
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 201, 122, 0.5);
+  background: rgba(244, 201, 122, 0.16);
   color: var(--soft-cream);
   font-size: 10px;
   font-weight: 700;
   cursor: pointer;
 }
 
-.mini-pill-btn.active {
-  border-color: var(--sky-blue);
-  background: rgba(107, 185, 232, 0.26);
-}
+.sl-look button:disabled { opacity: 0.35; cursor: default; }
 
 .salon-action-bar {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 7px;
 }
 
 .salon-done-btn {
-  padding: 11px 14px;
   border: none;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--warm-gold) 0%, #e6a340 100%);
@@ -356,44 +508,77 @@
   font-family: var(--font-playful);
   font-size: 13.5px;
   font-weight: 700;
-  box-shadow: 0 8px 20px rgba(244, 201, 122, 0.35);
+  box-shadow: 0 6px 16px rgba(244, 201, 122, 0.3);
   cursor: pointer;
 }
 
-.salon-done-btn:active { transform: scale(0.95); }
+.salon-done-btn:active,
+.snap-btn:active { transform: scale(0.95); }
 
 .ch2-next-btn {
-  padding: 11px 14px;
+  padding: 0 14px;
   border-radius: 999px;
   border: 1px solid rgba(244, 201, 122, 0.35);
   background: rgba(244, 201, 122, 0.16);
   color: var(--soft-cream);
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.salon-pose-panel { display: none; }
-.salon-dock.pose-mode .salon-edit-panel { display: none; }
-.salon-dock.pose-mode .salon-pose-panel { display: block; }
+/* ---------- Pose mode ---------- */
+.pose-top {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3px 0 2px;
+}
 
 .pose-banner {
   text-align: center;
   font-family: var(--font-playful);
   font-size: 12px;
   color: var(--warm-gold);
-  margin-bottom: 7px;
+}
+
+.frame-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.frame-chip {
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 248, 235, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--soft-cream);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.frame-chip.active {
+  border-color: var(--warm-gold);
+  background: rgba(244, 201, 122, 0.25);
+}
+
+.pose-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--tile-h), 1fr);
+  gap: 5px;
 }
 
 .pose-actions-row {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 7px;
-  margin-top: 8px;
+  grid-template-columns: 1.3fr 1fr 1fr auto;
+  gap: 6px;
 }
 
 .snap-btn {
-  padding: 11px 10px;
   border: none;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--sky-blue) 0%, #3d95cf 100%);
@@ -405,16 +590,17 @@
 }
 
 .edit-again-btn {
-  padding: 11px 10px;
   border-radius: 999px;
   border: 1px solid rgba(255, 248, 235, 0.25);
   background: rgba(255, 255, 255, 0.08);
   color: var(--soft-cream);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
+/* ---------- Photo ---------- */
 .polaroid-modal {
   position: fixed;
   inset: 0;
@@ -441,7 +627,7 @@
   max-width: 315px;
   background: #fffdf7;
   color: #241b16;
-  padding: 12px 12px 18px;
+  padding: 12px 12px 16px;
   border-radius: 8px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
   text-align: center;
@@ -449,21 +635,28 @@
 }
 
 .polaroid-frame img {
-  width: 100%;
-  border-radius: 4px;
   display: block;
-  margin-bottom: 10px;
-  background: #3d2e24;
+  max-width: 100%;
+  max-height: 62vh;
+  margin: 0 auto 10px;
+  border-radius: 4px;
 }
 
 .polaroid-caption {
   font-family: var(--font-playful);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   margin-bottom: 10px;
 }
 
-.polaroid-close {
+.polaroid-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.polaroid-close,
+.polaroid-save {
   padding: 9px 18px;
   border: none;
   border-radius: 999px;
@@ -474,33 +667,33 @@
   cursor: pointer;
 }
 
-/* Salon upgrade: 5 tabs, pick grids, design challenge */
-.salon-tabs { grid-template-columns: repeat(5, 1fr); }
-.salon-tab { flex-direction: column; gap: 2px; font-size: 10px; padding: 5px 2px; }
-.extras-stack { display: flex; flex-direction: column; gap: 5px; }
-.pick-grid { display: grid; gap: 5px; }
-.pick-3 { grid-template-columns: repeat(3, 1fr); }
-.pick-4 { grid-template-columns: repeat(4, 1fr); }
-.pick-grid .mini-pill-btn { padding: 5px 2px; }
-.salon-challenge-btn {
-  position: absolute; top: 48px; right: 10px; z-index: 24;
-  display: flex; align-items: center; gap: 4px;
-  padding: 6px 10px; border-radius: 999px;
-  border: 1px solid rgba(244, 201, 122, 0.7);
-  background: rgba(24, 17, 13, 0.75); color: #ffe2a6;
-  font-size: 11px; font-weight: 700; cursor: pointer;
+.polaroid-save { background: #b0313f; }
+
+/* ---------- Smaller screens ---------- */
+@media (max-height: 740px) {
+  .salon-scene { --panel-h: 106px; --tile-h: 49px; gap: 6px; }
+  .ch2-subtitle { display: none; }
 }
-.salon-challenge {
-  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 25;
-  display: none; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 10px; border-radius: 14px;
-  background: rgba(24, 17, 13, 0.9); border: 1px solid #f4c97a;
-  color: #fff8eb; font-size: 11px; line-height: 1.35;
+
+@media (max-height: 660px) {
+  .salon-scene { --panel-h: 88px; --tile-h: 42px; padding-top: calc(62px + env(safe-area-inset-top)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .sl-tile em { font-size: 16px; }
+  .sl-dot { width: 25px; height: 25px; }
+  .orbit-hint { display: none; }
 }
-.salon-challenge.open { display: flex; }
-.salon-challenge strong { color: #f4c97a; font-size: 10px; }
-.salon-challenge button {
-  flex-shrink: 0; padding: 8px 12px; border: none; border-radius: 999px;
-  background: #f4c97a; color: #1b1106; font-size: 11px; font-weight: 800; cursor: pointer;
+
+/* Phone turned sideways: view on the left, menu on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  .salon-scene {
+    --panel-h: calc(100vh - 215px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 10px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .ch2-header { grid-column: 1; max-width: none; }
+  .ch2-subtitle { display: none; }
+  .ch2-3d-wrap { grid-column: 1; max-width: none; }
+  .salon-dock { grid-column: 2; grid-row: 1 / -1; align-self: end; }
 }
-.ch2-3d-wrap.challenging .orbit-hint { display: none; }
