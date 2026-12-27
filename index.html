@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/theme.css?v=17" />
   <link rel="stylesheet" href="css/intro.css?v=17" />
   <link rel="stylesheet" href="css/chapter1.css?v=32" />
-  <link rel="stylesheet" href="css/chapter2.css?v=33" />
+  <link rel="stylesheet" href="css/chapter2.css?v=34" />
   <link rel="stylesheet" href="css/chapter3.css?v=17" />
   <link rel="stylesheet" href="css/chapter4.css?v=19" />
   <link rel="stylesheet" href="css/chapter5.css?v=21" />
@@ -256,7 +256,12 @@
           <button class="cam-btn" data-cam="spin">360°</button>
         </div>
         <button id="ch2-banana" class="ch2-banana" aria-label="Collect hidden banana"><i data-icon="banana"></i></button>
-        <button id="salon-challenge-btn" class="salon-challenge-btn"><i data-icon="trophy"></i><span>Challenge</span></button>
+        <div class="salon-side">
+          <button id="salon-challenge-btn" class="salon-side-btn"><i data-icon="trophy"></i><span>Challenge</span></button>
+          <button id="salon-full-btn" class="salon-side-btn"><em>⛶</em><span>Full</span></button>
+          <button id="salon-photo-btn" class="salon-side-btn"><i data-icon="camera"></i><span>Photo</span></button>
+          <button id="salon-menu-btn" class="salon-side-btn salon-menu-btn"><em>▾</em><span>Hide menu</span></button>
+        </div>
         <div class="salon-overlay">
           <div class="orbit-hint"><i data-icon="rotate"></i><span>Drag to spin · pinch to zoom · tap her</span></div>
           <div id="ch2-speech" class="ch2-speech-bar">Today's appointment: Financial damage. Drag to spin the chair.</div>
@@ -289,10 +294,11 @@
         </div>
         <div class="salon-pose-panel">
           <div class="pose-top">
-            <div class="pose-banner">PICK A POSE, THEN SNAP A PHOTO</div>
             <div class="frame-row"><button class="frame-chip active" data-frame-pick="xmas">🎄 Xmas</button><button class="frame-chip" data-frame-pick="hearts">💗 Hearts</button><button class="frame-chip" data-frame-pick="gold">👑 Gold</button><button class="frame-chip" data-frame-pick="jungle">🍌 Jungle</button></div>
           </div>
-          <div class="salon-panel pose-grid">
+          <div class="salon-panel">
+            <div class="sl-subs"><span class="sl-sub active">Pick a pose</span><span class="sl-swipe">swipe ›</span></div>
+            <div class="sl-strip">
             <button class="sl-tile pose-btn active" data-pose="wink"><em>😉</em><span>Wink</span></button>
             <button class="sl-tile pose-btn" data-pose="flip"><em>💁‍♀️</em><span>Hair Flip</span></button>
             <button class="sl-tile pose-btn" data-pose="spin"><em>💫</em><span>Diva Spin</span></button>
@@ -301,6 +307,7 @@
             <button class="sl-tile pose-btn" data-pose="jump"><em>🤸‍♀️</em><span>Jump</span></button>
             <button class="sl-tile pose-btn" data-pose="wave"><em>👋</em><span>Wave</span></button>
             <button class="sl-tile pose-btn" data-pose="heart"><em>🫶</em><span>Love</span></button>
+          </div>
           </div>
           <div class="pose-actions-row">
             <button id="salon-snap-btn" class="snap-btn"><i data-icon="camera"></i><span>SNAP</span></button>
@@ -894,7 +901,7 @@
       <img id="polaroid-img" alt="Custom 3D STH makeover snapshot" />
       <div id="polaroid-caption" class="polaroid-caption">STH's VIP Makeover</div>
       <div class="polaroid-actions">
-        <button id="polaroid-save" class="polaroid-save">Save Photo</button>
+        <button id="polaroid-save" class="polaroid-save">💾 Save Photo</button>
         <button id="polaroid-close" class="polaroid-close">Keep Styling</button>
       </div>
     </div>
@@ -1101,7 +1108,7 @@
   <script defer src="js/intro.js?v=17"></script>
   <script defer src="js/chapter1.js?v=17"></script>
   <script defer src="js/parkour.js?v=32"></script>
-  <script defer src="js/chapter2.js?v=33"></script>
+  <script defer src="js/chapter2.js?v=34"></script>
   <script defer src="js/chapter3.js?v=17"></script>
   <script defer src="js/chapter4.js?v=19"></script>
   <script defer src="js/chapter5.js?v=21"></script>

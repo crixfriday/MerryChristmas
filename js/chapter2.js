@@ -1362,7 +1362,7 @@
   };
 
   function tiles(key, list) {
-    return `<div class="sl-grid">${list.map((o) => {
+    return `<div class="sl-strip">${list.map((o) => {
       const on = key === 'extras' ? look.extras.includes(o.id) : look[key] === o.id;
       return `<button class="sl-tile${on ? ' active' : ''}" data-k="${key}" data-v="${o.id}" aria-pressed="${on}"><em>${o.icon}</em><span>${o.label}</span></button>`;
     }).join('')}</div>`;
@@ -1383,55 +1383,79 @@
     if (opts.auto) {
       items.unshift(`<button class="sl-swatch${look[key] === 'auto' ? ' active' : ''}" data-k="${key}" data-v="auto"><i class="sl-dot sl-off">A</i><span>Auto</span></button>`);
     }
-    return `<div class="sl-swatches">${items.join('')}</div>`;
+    return `<div class="sl-strip">${items.join('')}</div>`;
   }
 
-  const head = (t) => `<p class="sl-head">${t}</p>`;
+  const lookCards = () => `<div class="sl-strip sl-looks">${[0, 1, 2].map((i) => {
+    const s = slots[i];
+    return `<div class="sl-look">${s && s.img ? `<img src="${s.img}" alt="Saved look ${i + 1}" />` : `<span class="sl-empty">${s ? 'Old look' : 'Empty'}</span>`}
+      <div><button data-save="${i}">Save</button><button data-wear="${i}"${s ? '' : ' disabled'}>Wear</button></div></div>`;
+  }).join('')}</div>`;
 
+  const toolTiles = () => `<div class="sl-strip">${[
+    ['random', '🎲', 'Surprise'], ['blow', '💨', 'Dryer'], ['cut', '✂️', 'Trim'], ['wash', '🫧', 'Wash'],
+    ['shine', '✨', 'Shine'], ['undo', '↩️', 'Undo'], ['reset', '🔄', 'Start Over'], ['rate', '💯', 'Rate Me']
+  ].map(([id, icon, label]) => `<button class="sl-tile" data-tool="${id}"><em>${icon}</em><span>${label}</span></button>`).join('')}</div>`;
+
+  // every tab is a few groups; each group is one row you swipe sideways
   const TABS = {
-    hair: () => head('Hairstyle') + tiles('style', STYLES),
-    color: () => head('Hair color') + swatches('color', HAIR, { labels: true, custom: true }) +
-      head('Highlights') + swatches('hi', HIGHLIGHTS) +
-      head('Finish') + tiles('finish', [O('soft', 'Soft', { icon: '☁️' }), O('glossy', 'Glossy', { icon: '💧' }), O('glow', 'Glow', { icon: '🌟' })]),
-    dress: () => head('Dress color') + swatches('dress', DRESS, { custom: true }) +
-      head('Pattern') + tiles('pattern', PATTERNS) + head('Trim') + swatches('trim', TRIM) +
-      head('Leggings') + swatches('legs', LEGS) + head('Boots') + swatches('boots', BOOTS),
-    face: () => head('Eyes') + swatches('eyes', EYES) + head('Lips') + swatches('lips', LIPS) +
-      head('Blush') + swatches('blush', BLUSH) + head('Face sticker') + tiles('sticker', STICKERS),
-    specs: () => head('Frame shape') + tiles('gShape', GSHAPES) + head('Frame color') + swatches('gColor', GCOLORS) +
-      head('Lenses') + swatches('lens', Object.fromEntries(Object.entries(LENSES).map(([k, v]) => [k, v[0]]))),
-    hats: () => head('Hat') + tiles('hat', HATS) + head('Hat and scarf color') + swatches('hatColor', HATCOLORS, { auto: true }),
-    extras: () => head('Wear and hold as many as you like') + tiles('extras', EXTRAS),
-    room: () => head('Salon room') + tiles('room', Object.entries(ROOMS).map(([id, r]) => O(id, r[0], { icon: r[1] }))) +
-      head('Floor') + swatches('floor', FLOORS) + head('Ambience') + tiles('fx', AMBIENCE) + head('Salon buddy') + tiles('buddy', BUDDIES),
-    play: () => head('Stylist tools') + `<div class="sl-grid">${[
-      ['blow', '💨', 'Dryer'], ['cut', '✂️', 'Trim'], ['wash', '🫧', 'Wash'], ['shine', '✨', 'Shine'],
-      ['random', '🎲', 'Surprise Me'], ['undo', '↩️', 'Undo'], ['reset', '🔄', 'Start Over'], ['rate', '💯', 'Rate My Look']
-    ].map(([id, icon, label]) => `<button class="sl-tile" data-tool="${id}"><em>${icon}</em><span>${label}</span></button>`).join('')}</div>`,
-    looks: () => head('Save your favorite designs') + `<div class="sl-looks">${[0, 1, 2].map((i) => {
-      const s = slots[i];
-      return `<div class="sl-look">${s && s.img ? `<img src="${s.img}" alt="Saved look ${i + 1}" />` : `<span class="sl-empty">${s ? 'Old look' : 'Empty'}</span>`}
-        <div><button data-save="${i}">Save</button><button data-wear="${i}"${s ? '' : ' disabled'}>Wear</button></div></div>`;
-    }).join('')}</div>`
+    hair: [['Hairstyle', () => tiles('style', STYLES)]],
+    color: [['Color', () => swatches('color', HAIR, { labels: true, custom: true })], ['Highlights', () => swatches('hi', HIGHLIGHTS)],
+      ['Finish', () => tiles('finish', [O('soft', 'Soft', { icon: '☁️' }), O('glossy', 'Glossy', { icon: '💧' }), O('glow', 'Glow', { icon: '🌟' })])]],
+    dress: [['Color', () => swatches('dress', DRESS, { custom: true })], ['Pattern', () => tiles('pattern', PATTERNS)],
+      ['Trim', () => swatches('trim', TRIM)], ['Leggings', () => swatches('legs', LEGS)], ['Boots', () => swatches('boots', BOOTS)]],
+    face: [['Eyes', () => swatches('eyes', EYES)], ['Lips', () => swatches('lips', LIPS)], ['Blush', () => swatches('blush', BLUSH)],
+      ['Sticker', () => tiles('sticker', STICKERS)]],
+    specs: [['Shape', () => tiles('gShape', GSHAPES)], ['Frame color', () => swatches('gColor', GCOLORS)],
+      ['Lenses', () => swatches('lens', Object.fromEntries(Object.entries(LENSES).map(([k, v]) => [k, v[0]])))]],
+    hats: [['Hat', () => tiles('hat', HATS)], ['Hat & scarf color', () => swatches('hatColor', HATCOLORS, { auto: true })]],
+    extras: [['Pick as many as you like', () => tiles('extras', EXTRAS)]],
+    room: [['Room', () => tiles('room', Object.entries(ROOMS).map(([id, r]) => O(id, r[0], { icon: r[1] })))],
+      ['Floor', () => swatches('floor', FLOORS)], ['Falling', () => tiles('fx', AMBIENCE)], ['Buddy', () => tiles('buddy', BUDDIES)]],
+    play: [['Stylist tools', toolTiles]],
+    looks: [['Your saved designs', lookCards]]
   };
+  const groupOf = {};
+  const scrollOf = {};
 
   function renderPanel(keepScroll) {
-    const top = panel.scrollTop;
-    panel.innerHTML = TABS[currentTab]();
-    panel.scrollTop = keepScroll ? top : 0;
+    const groups = TABS[currentTab];
+    const g = groupOf[currentTab] || 0;
+    const chips = groups.map(([name], i) => `<button class="sl-sub${i === g ? ' active' : ''}" data-group="${i}">${name}</button>`).join('');
+    panel.innerHTML = `<div class="sl-subs">${chips}<span class="sl-swipe">swipe ›</span></div>${groups[g][1]()}`;
+    const strip = panel.querySelector('.sl-strip');
+    const key = `${currentTab}:${g}`;
+    const chosen = strip.querySelector('.active');
+    if (keepScroll && scrollOf[key] !== undefined) strip.scrollLeft = scrollOf[key];
+    else if (chosen) strip.scrollLeft = chosen.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2;
+    strip.addEventListener('scroll', () => { scrollOf[key] = strip.scrollLeft; markScroll(); }, { passive: true });
+    scrollOf[key] = strip.scrollLeft;
     markScroll();
   }
 
+  // fades the edge of a row when there is more to swipe to
   function markScroll() {
-    panel.classList.toggle('more', panel.scrollHeight - panel.scrollTop - panel.clientHeight > 4);
+    const strip = panel.querySelector('.sl-strip');
+    if (!strip) return;
+    const rest = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
+    strip.classList.toggle('more-left', strip.scrollLeft > 4);
+    strip.classList.toggle('more-right', rest > 4);
+    panel.querySelector('.sl-swipe').hidden = strip.scrollWidth - strip.clientWidth <= 4;
   }
-  panel.addEventListener('scroll', markScroll, { passive: true });
+  // mouse wheel moves the row sideways on a computer
+  panel.addEventListener('wheel', (e) => {
+    const strip = panel.querySelector('.sl-strip');
+    if (!strip || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    strip.scrollLeft += e.deltaY;
+  }, { passive: false });
 
   const tabs = document.querySelectorAll('.salon-tab');
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       currentTab = tab.getAttribute('data-tab');
       tabs.forEach((b) => b.classList.toggle('active', b === tab));
+      tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       renderPanel(false);
       if (currentTab === 'face' || currentTab === 'specs') setCamera('face');
       else if (camMode === 'face') setCamera('front');
@@ -1510,7 +1534,8 @@
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || !panel.contains(b)) return;
-    if (b.dataset.k) choose(b.dataset.k, b.dataset.v);
+    if (b.dataset.group) { groupOf[currentTab] = Number(b.dataset.group); renderPanel(false); sound('chime'); }
+    else if (b.dataset.k) choose(b.dataset.k, b.dataset.v);
     else if (b.dataset.tool) useTool(b.dataset.tool);
     else if (b.dataset.save) saveSlot(Number(b.dataset.save));
     else if (b.dataset.wear) wearSlot(Number(b.dataset.wear));
@@ -1719,6 +1744,30 @@
     sound('pageFlip');
     drawWish();
   });
+
+  // ==========================================
+  // FULL SCREEN
+  // ==========================================
+  const scene2 = $('ch-2');
+  const fullBtn = $('salon-full-btn');
+  const menuBtn = $('salon-menu-btn');
+
+  function setFull(on) {
+    scene2.classList.toggle('full', on);
+    document.body.classList.toggle('salon-full', on);
+    if (!on) setMenu(true);
+    fullBtn.querySelector('span').textContent = on ? 'Exit' : 'Full';
+    fullBtn.querySelector('em').textContent = on ? '✕' : '⛶';
+  }
+
+  function setMenu(show) {
+    scene2.classList.toggle('nomenu', !show);
+    menuBtn.querySelector('span').textContent = show ? 'Hide menu' : 'Menu';
+    menuBtn.querySelector('em').textContent = show ? '▾' : '▴';
+  }
+
+  fullBtn.addEventListener('click', () => { setFull(!scene2.classList.contains('full')); sound('peek'); });
+  menuBtn.addEventListener('click', () => { setMenu(scene2.classList.contains('nomenu')); sound('chime'); });
 
   // ==========================================
   // CAMERA + TOUCH
@@ -1932,36 +1981,51 @@
     return c.toDataURL('image/jpeg', 0.92);
   }
 
-  $('salon-snap-btn').addEventListener('click', () => {
+  let photoFile = null;
+
+  // built ahead of time so the phone's save sheet opens straight from the tap
+  function toFile(dataUrl) {
+    const bytes = atob(dataUrl.split(',')[1]);
+    const buffer = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) buffer[i] = bytes.charCodeAt(i);
+    return new File([buffer], 'monkey-salon.jpg', { type: 'image/jpeg' });
+  }
+
+  function snapPhoto() {
     triggerFlash();
     sound('camera');
     try {
-      polaroidImg.src = composePhoto();
-      polaroidCaption.textContent = 'Hold the photo to save it 📸';
+      const data = composePhoto();
+      photoFile = toFile(data);
+      polaroidImg.src = data;
+      polaroidCaption.textContent = 'Tap Save Photo, or hold the picture';
       polaroidModal.classList.add('open');
     } catch (e) {
-      showSpeech('Photo snapped!');
+      showSpeech('Could not take the photo. Please try again.');
     }
-  });
+  }
+  $('salon-snap-btn').addEventListener('click', snapPhoto);
+  $('salon-photo-btn').addEventListener('click', snapPhoto);
 
   $('polaroid-save').addEventListener('click', async () => {
-    const data = polaroidImg.src;
-    try {
-      const blob = await (await fetch(data)).blob();
-      const file = new File([blob], 'monkey-salon.jpg', { type: 'image/jpeg' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file] });
+    if (!photoFile) return;
+    if (navigator.canShare && navigator.canShare({ files: [photoFile] })) {
+      try {
+        await navigator.share({ files: [photoFile] }); // iPhone: choose "Save Image"
         return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
       }
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
     }
+    const url = URL.createObjectURL(photoFile);
     const a = document.createElement('a');
-    a.href = data;
-    a.download = 'monkey-salon.jpg';
+    a.href = url;
+    a.download = photoFile.name;
     document.body.appendChild(a);
     a.click();
     a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    polaroidCaption.textContent = 'Saved! You can also hold the picture.';
   });
 
   // ==========================================
@@ -1987,7 +2051,8 @@
     const ease = 1 - Math.exp(-9 * dt);
     currentSwivel += (targetSwivel - currentSwivel) * ease;
     currentPitch += (targetPitch - currentPitch) * ease;
-    currentDist += (targetDist / zoom - currentDist) * ease;
+    const fit = targetDist === FULL.dist ? Math.max(1, 0.72 / camera.aspect) : 1;
+    currentDist += ((targetDist * fit) / zoom - currentDist) * ease;
     currentLookY += (targetLookY - currentLookY) * ease;
 
     swivelGroup.rotation.y = currentSwivel;
@@ -2197,6 +2262,7 @@
 
   window.STH.app.onSceneLeave('ch-2', () => {
     isActive = false;
+    setFull(false);
     pointers.clear();
     if (rafId) {
       cancelAnimationFrame(rafId);
