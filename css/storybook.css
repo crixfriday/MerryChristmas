@@ -741,3 +741,173 @@ body .fin-boom-btn:focus-visible, body .loader-enter-btn:focus-visible { outline
   body .hud-left, body .hud-right { gap: 1px; }
   body .hud-icon-btn { width: 30px; }
 }
+
+/* ---------- Pixel parkour: a picture in the book, not an arcade box ----------
+   The game itself stays pixel art; everything around it matches the site. */
+body .parkour-modal {
+  background: linear-gradient(180deg, #101c33 0%, #0a1321 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+}
+body .pixel-cabinet { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+body .parkour-top { margin-bottom: 8px; }
+body .parkour-top .pixel-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--snow);
+}
+body .parkour-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-soft);
+  background: rgba(14, 12, 16, 0.5);
+  color: var(--gold);
+}
+/* pause: two drawn bars instead of the letters "II" */
+body .parkour-pause { font-size: 0; margin-right: 8px; }
+body .parkour-pause::before {
+  content: '';
+  width: 4px;
+  height: 14px;
+  border: solid var(--gold);
+  border-width: 0 4px;
+  box-sizing: content-box;
+}
+body .pixel-hud {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 11px;
+  color: var(--snow-dim);
+}
+body .pixel-hud strong {
+  margin-top: 0;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+body .parkour-arena { border: 2px solid var(--gold-soft); border-radius: 6px; box-shadow: none; }
+
+/* menus drawn straight on the picture */
+body .parkour-overlay,
+body .parkour-overlay.over { background: radial-gradient(ellipse at center, rgba(9, 14, 28, 0.93) 0%, rgba(9, 14, 28, 0.84) 100%); }
+body .parkour-overlay-title,
+body .parkour-overlay.over .parkour-overlay-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(17px, 5.4vw, 23px);
+  line-height: 1.2;
+  color: var(--gold);
+  text-shadow: var(--lift);
+}
+body .parkour-overlay-sub,
+body .parkour-overlay.over .parkour-overlay-sub {
+  gap: 3px;
+  max-width: 260px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--snow);
+}
+body .pk-line { font-family: var(--font-display); font-style: italic; font-size: 11px; color: var(--snow-dim); }
+body .pk-mission { font-size: 11px; color: var(--snow); }
+body .pk-mission span:last-child { color: var(--gold); font-variant-numeric: tabular-nums; }
+body .pk-mission:nth-of-type(n) { border-bottom: 1px dotted rgba(253, 246, 232, 0.22); }
+body .pk-new { color: var(--gold); font-weight: 800; }
+body .pk-rank { font-family: var(--font-display); font-style: italic; font-weight: 700; color: var(--gold); margin-top: 2px; }
+
+/* main action: the satin ribbon */
+body .parkour-start-btn,
+body .parkour-overlay.over .parkour-start-btn,
+body .parkour-pad-btn {
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--gold-soft), var(--gold-soft)) 0 4px / 100% 1px no-repeat,
+    linear-gradient(var(--gold-soft), var(--gold-soft)) 0 calc(100% - 4px) / 100% 1px no-repeat,
+    linear-gradient(180deg, #c8313e 0%, var(--ribbon) 48%, var(--ribbon-deep) 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%, 13px 50%);
+  box-shadow: none;
+  color: var(--snow);
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+body .parkour-start-btn { min-height: 40px; min-width: 160px; padding: 8px 28px; font-size: 14px; }
+body .parkour-start-btn:active { transform: translateY(1px); box-shadow: none; }
+body .parkour-pad-btn { min-height: 56px; font-size: 15px; }
+/* a green ribbon tells slide apart from jump without reading */
+body #parkour-slide-btn {
+  background:
+    linear-gradient(var(--gold-soft), var(--gold-soft)) 0 4px / 100% 1px no-repeat,
+    linear-gradient(var(--gold-soft), var(--gold-soft)) 0 calc(100% - 4px) / 100% 1px no-repeat,
+    linear-gradient(180deg, #2c8360 0%, #1f6b4a 48%, #154c34 100%);
+}
+body .parkour-pad-btn:active { filter: brightness(1.25); }
+body .parkour-start-btn:focus-visible,
+body .parkour-pad-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -7px; }
+
+/* hat choice: words with the gold pen stroke */
+body .parkour-hat-btn {
+  border: 0;
+  background: var(--stroke) 50% 100% / 34px 6px no-repeat;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--gold);
+  padding: 4px 8px 8px;
+  margin-top: 0;
+}
+
+/* short phones: keep the menus inside the picture */
+@media (max-width: 360px) {
+  body .parkour-top .pixel-title { font-size: 16px; }
+  body .parkour-overlay { gap: 3px; padding: 4px; }
+  body .parkour-overlay-sub,
+  body .parkour-overlay.over .parkour-overlay-sub { font-size: 11px; line-height: 1.25; gap: 1px; }
+  body .pk-mission, body .pk-line { font-size: 10px; }
+  body .parkour-start-btn,
+  body .parkour-overlay.over .parkour-start-btn { min-height: 34px; margin-top: 0; padding-top: 5px; padding-bottom: 5px; }
+}
+
+/* phone held sideways: picture in the middle, one button under each thumb */
+@media (orientation: landscape) and (max-height: 540px) {
+  body .pixel-cabinet {
+    --pic: min(calc((100dvh - 108px) * 4 / 3), calc(100vw - 260px));
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: 1fr var(--pic) 1fr;
+    column-gap: 14px;
+    align-items: end;
+  }
+  body .parkour-top, body .pixel-hud, body .parkour-arena { grid-column: 2; }
+  body .parkour-arena { grid-row: 3; }
+  body .parkour-pad { display: contents; }
+  body .parkour-pad-btn { grid-row: 3; margin-bottom: 8px; min-height: 72px; }
+  body #parkour-slide-btn { grid-column: 1; }
+  body #parkour-jump-btn { grid-column: 3; }
+}
+
+/* smallest sideways phones (under 360px tall): tighten the menus */
+@media (orientation: landscape) and (max-height: 360px) {
+  body .parkour-top .pixel-title { font-size: 13px; }
+  body .parkour-overlay { gap: 2px; padding: 3px; }
+  body .parkour-overlay-title, body .parkour-overlay.over .parkour-overlay-title { font-size: 16px; }
+  body .parkour-overlay-sub, body .parkour-overlay.over .parkour-overlay-sub { font-size: 10px; line-height: 1.2; gap: 1px; }
+  body .pk-mission, body .pk-line { font-size: 10px; }
+  body .parkour-start-btn, body .parkour-overlay.over .parkour-start-btn { min-height: 32px; margin-top: 0; padding-top: 4px; padding-bottom: 4px; }
+}
