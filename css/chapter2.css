@@ -312,6 +312,9 @@ body.salon-full .hud { display: none; }
   row-gap: 6px;
 }
 
+/* the frame picker has a heading, so pose mode's top row is taller */
+.salon-dock.pose-mode .salon-pose-panel { grid-template-rows: auto var(--panel-h) 40px; }
+
 .salon-pose-panel { display: none; }
 .salon-dock.pose-mode .salon-edit-panel { display: none; }
 
@@ -583,17 +586,33 @@ body.salon-full .hud { display: none; }
 /* ---------- Pose mode ---------- */
 .pose-top {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 5px;
   min-width: 0;
 }
+
+.frame-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 2px;
+  white-space: nowrap;
+}
+
+.frame-head strong { font-size: 11px; color: var(--warm-gold); }
+.frame-head span { font-size: 10px; color: rgba(255, 248, 235, 0.6); }
 
 .frame-row { gap: 5px; width: 100%; }
 
 .frame-chip {
   flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 36px;
-  padding: 0 12px;
-  border-radius: 999px;
+  padding: 0 7px;
+  border-radius: 12px;
   border: 1px solid rgba(255, 248, 235, 0.18);
   background: rgba(255, 255, 255, 0.05);
   color: var(--soft-cream);
@@ -606,6 +625,49 @@ body.salon-full .hud { display: none; }
 .frame-chip.active {
   border-color: var(--warm-gold);
   background: rgba(244, 201, 122, 0.25);
+}
+
+/* a tiny photo in the frame's real colour */
+.frame-mini {
+  flex-shrink: 0;
+  width: 17px;
+  height: 21px;
+  border-style: solid;
+  border-width: 3px 3px 6px;
+  border-radius: 2px;
+  background: #bfe3f7;
+  box-shadow: 0 0 0 1px rgba(255, 248, 235, 0.55);
+}
+[data-frame-pick="xmas"] .frame-mini { border-color: #8f1f2d; }
+[data-frame-pick="hearts"] .frame-mini { border-color: #e8688f; }
+[data-frame-pick="gold"] .frame-mini { border-color: #b8892f; }
+[data-frame-pick="jungle"] .frame-mini { border-color: #2f7a4d; }
+
+/* live preview of the chosen frame over the salon */
+.frame-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  border: 10px solid var(--frame, #8f1f2d);
+  border-bottom-width: 42px;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px #fff8eb;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.frame-preview.show { opacity: 1; }
+.frame-preview span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  line-height: 42px;
+  text-align: center;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff8eb;
 }
 
 .pose-actions-row {
@@ -745,5 +807,10 @@ body.salon-full .hud { display: none; }
 .salon-tab em .salon-ico { width: 23px; height: 23px; display: block; }
 .sl-tile em { display: block; line-height: 0; }
 .sl-tile em .salon-ico { width: 32px; height: 32px; display: block; }
-.frame-chip .salon-ico, #salon-rate-btn .salon-ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+#salon-rate-btn .salon-ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
 @media (max-height: 700px) { .sl-tile em .salon-ico { width: 25px; height: 25px; } }
+
+@media (max-width: 360px) {
+  .frame-chip { padding: 0 3px; gap: 4px; font-size: 10px; }
+  .frame-mini { width: 14px; height: 18px; border-width: 2px 2px 5px; }
+}

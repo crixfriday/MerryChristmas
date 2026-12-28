@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/theme.css?v=17" />
   <link rel="stylesheet" href="css/intro.css?v=17" />
   <link rel="stylesheet" href="css/chapter1.css?v=32" />
-  <link rel="stylesheet" href="css/chapter2.css?v=35" />
+  <link rel="stylesheet" href="css/chapter2.css?v=36" />
   <link rel="stylesheet" href="css/chapter3.css?v=17" />
   <link rel="stylesheet" href="css/chapter4.css?v=19" />
   <link rel="stylesheet" href="css/chapter5.css?v=21" />
@@ -270,6 +270,7 @@
             <button id="salon-wish-check">SKIP</button>
           </div>
         </div>
+        <div id="salon-frame-preview" class="frame-preview" aria-hidden="true"><span></span></div>
         <div id="salon-flash" class="salon-flash" aria-hidden="true"></div>
       </div>
       <div id="salon-dock" class="salon-dock">
@@ -294,7 +295,8 @@
         </div>
         <div class="salon-pose-panel">
           <div class="pose-top">
-            <div class="frame-row"><button class="frame-chip active" data-frame-pick="xmas"><i data-salon-icon="frame:xmas"></i>Xmas</button><button class="frame-chip" data-frame-pick="hearts"><i data-salon-icon="frame:hearts"></i>Hearts</button><button class="frame-chip" data-frame-pick="gold"><i data-salon-icon="frame:gold"></i>Gold</button><button class="frame-chip" data-frame-pick="jungle"><i data-salon-icon="frame:jungle"></i>Jungle</button></div>
+            <div class="frame-head"><strong>Photo frame</strong><span>goes around your SNAP photo</span></div>
+            <div class="frame-row"><button class="frame-chip active" data-frame-pick="xmas" aria-pressed="true"><i class="frame-mini" aria-hidden="true"></i><span>Xmas</span></button><button class="frame-chip" data-frame-pick="hearts" aria-pressed="false"><i class="frame-mini" aria-hidden="true"></i><span>Hearts</span></button><button class="frame-chip" data-frame-pick="gold" aria-pressed="false"><i class="frame-mini" aria-hidden="true"></i><span>Gold</span></button><button class="frame-chip" data-frame-pick="jungle" aria-pressed="false"><i class="frame-mini" aria-hidden="true"></i><span>Jungle</span></button></div>
           </div>
           <div class="salon-panel">
             <div class="sl-subs"><span class="sl-sub active">Pick a pose</span><span class="sl-swipe">swipe ›</span></div>
@@ -1109,7 +1111,7 @@
   <script defer src="js/chapter1.js?v=17"></script>
   <script defer src="js/parkour.js?v=32"></script>
   <script defer src="js/salon-icons.js?v=1"></script>
-  <script defer src="js/chapter2.js?v=35"></script>
+  <script defer src="js/chapter2.js?v=36"></script>
   <script defer src="js/chapter3.js?v=17"></script>
   <script defer src="js/chapter4.js?v=19"></script>
   <script defer src="js/chapter5.js?v=21"></script>

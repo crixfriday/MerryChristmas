@@ -1938,9 +1938,25 @@
   const frameBtns = document.querySelectorAll('[data-frame-pick]');
   frameBtns.forEach((btn) => btn.addEventListener('click', () => {
     frame = btn.getAttribute('data-frame-pick');
-    frameBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    frameBtns.forEach((b) => {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
+    previewFrame();
     sound('chime');
   }));
+
+  // show the chosen border over the salon for a moment, so it's clear what it changes
+  let previewTimer = null;
+  function previewFrame() {
+    const el = $('salon-frame-preview');
+    const [color, , title] = FRAMES[frame];
+    el.style.setProperty('--frame', color);
+    el.firstElementChild.textContent = title;
+    el.classList.add('show');
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
   $('salon-rate-btn').addEventListener('click', rateLook);
 
   const FRAMES = {
@@ -2004,6 +2020,7 @@
       showSpeech('Could not take the photo. Please try again.');
     }
   }
+  $('salon-snap-btn').addEventListener('click', () => $('salon-frame-preview').classList.remove('show'));
   $('salon-snap-btn').addEventListener('click', snapPhoto);
   $('salon-photo-btn').addEventListener('click', snapPhoto);
 
