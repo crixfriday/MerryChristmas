@@ -659,6 +659,11 @@
   const low = (shot, extra) => hazard('ball', Object.assign({ shot, x: W - 46, y: GROUND_Y - 16, w: 16, h: 16, padX: 2, padY: 2, stomp: true }, extra));
   const high = (shot, extra) => low(shot, Object.assign({ y: GROUND_Y - 36, stomp: false }, extra));
 
+  // Each boss gets a dedicated world. Normal world rotation pauses during the fight.
+  // Snow Yeti: North Pole Blizzard; Nutcracker: Toy Workshop;
+  // King Penguin: New Year Fireworks; Frost Dragon: Moonlight Sleigh.
+  const BOSS_WORLD_INDEX = [9, 4, 8, 10];
+
   const BOSSES = [
     { name: 'SNOW YETI', attack() { if (Math.random() < 0.4) high('snow'); else low('snow'); return 1.25; } },
     {
@@ -1025,6 +1030,11 @@
   }
 
   function drawBackground() {
+    // Boss arenas stay on their assigned world for the entire encounter.
+    if (boss) {
+      drawScenery(ctx, WORLDS[BOSS_WORLD_INDEX[boss.kind]]);
+      return;
+    }
     drawScenery(ctx, WORLDS[fade > 0 ? prevWorld : worldIndex]);
     if (fade > 0) {
       drawScenery(bufferCtx, WORLDS[worldIndex]);
@@ -1037,7 +1047,7 @@
   function box(color, x, y, w, h) { ctx.fillStyle = color; ctx.fillRect(snap(x), snap(y), w, h); }
 
   function drawWeather() {
-    const kind = WORLDS[worldIndex].weather;
+    const kind = (boss ? WORLDS[BOSS_WORLD_INDEX[boss.kind]] : WORLDS[worldIndex]).weather;
     if (kind === 'none') return;
     const count = kind === 'blizzard' ? snow.length : 34;
     for (let i = 0; i < count; i++) {
@@ -1436,8 +1446,11 @@
     scroll += speed * dt;
     if (speedEl) speedEl.textContent = `${(speed / SPEED0).toFixed(1)}x`;
 
-    worldAge += dt;
-    if (worldAge >= WORLD_TIME || worldScore >= WORLD_SCORE) nextWorld();
+    // Do not rotate the regular worlds while a boss arena is active.
+    if (!boss) {
+      worldAge += dt;
+      if (worldAge >= WORLD_TIME || worldScore >= WORLD_SCORE) nextWorld();
+    }
 
     const nextMilestone = Math.floor((mult - 1) / 0.5) + 1;
     if (nextMilestone > speedMilestone) {
@@ -1446,7 +1459,8 @@
       sfx('pxSpeedUp');
     }
 
-    const windy = WORLDS[worldIndex].weather === 'blizzard' ? 4 : 1;
+    const activeWorld = boss ? WORLDS[BOSS_WORLD_INDEX[boss.kind]] : WORLDS[worldIndex];
+    const windy = activeWorld.weather === 'blizzard' ? 4 : 1;
     for (const f of snow) {
       f.x += (f.vx * windy - speed * 0.25) * dt; f.y += f.vy * dt;
       if (f.y > GROUND_Y) { f.y = -2; f.x = Math.random() * W; }
