@@ -9,6 +9,12 @@
   "theme_color": "#123b50",
   "icons": [
     {
+      "src": "assets/app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "assets/monkey-christmas-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
