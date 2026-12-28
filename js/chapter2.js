@@ -1364,7 +1364,7 @@
   function tiles(key, list) {
     return `<div class="sl-strip">${list.map((o) => {
       const on = key === 'extras' ? look.extras.includes(o.id) : look[key] === o.id;
-      return `<button class="sl-tile${on ? ' active' : ''}" data-k="${key}" data-v="${o.id}" aria-pressed="${on}"><em>${o.icon}</em><span>${o.label}</span></button>`;
+      return `<button class="sl-tile${on ? ' active' : ''}" data-k="${key}" data-v="${o.id}" aria-pressed="${on}"><em>${window.STH.salonIcon(`${key}:${o.id}`, o.icon)}</em><span>${o.label}</span></button>`;
     }).join('')}</div>`;
   }
 
@@ -1395,7 +1395,7 @@
   const toolTiles = () => `<div class="sl-strip">${[
     ['random', '🎲', 'Surprise'], ['blow', '💨', 'Dryer'], ['cut', '✂️', 'Trim'], ['wash', '🫧', 'Wash'],
     ['shine', '✨', 'Shine'], ['undo', '↩️', 'Undo'], ['reset', '🔄', 'Start Over'], ['rate', '💯', 'Rate Me']
-  ].map(([id, icon, label]) => `<button class="sl-tile" data-tool="${id}"><em>${icon}</em><span>${label}</span></button>`).join('')}</div>`;
+  ].map(([id, icon, label]) => `<button class="sl-tile" data-tool="${id}"><em>${window.STH.salonIcon(`tool:${id}`, icon)}</em><span>${label}</span></button>`).join('')}</div>`;
 
   // every tab is a few groups; each group is one row you swipe sideways
   const TABS = {
@@ -1707,7 +1707,7 @@
 
   function drawWish() {
     const wish = WISHES[wishIndex];
-    wishTitle.textContent = `${wish.title} · ⭐ ${wishStars}`;
+    wishTitle.textContent = `${wish.title} · ★ ${wishStars}`;
     wishList.innerHTML = wish.need.map((n) => `<span class="${meets(n) ? 'ok' : ''}">${meets(n) ? '✓' : '○'} ${needText(n)}</span>`).join('');
     wishNext.textContent = wishDone ? 'NEXT ▶' : 'SKIP';
   }

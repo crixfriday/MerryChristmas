@@ -740,3 +740,10 @@ body.salon-full .hud { display: none; }
   .salon-scene.full.nomenu .ch2-3d-wrap { grid-column: 1 / -1; }
   .salon-side { top: 8px; right: 46px; flex-direction: row; }
 }
+
+/* Drawn salon icons in place of emoji */
+.salon-tab em .salon-ico { width: 23px; height: 23px; display: block; }
+.sl-tile em { display: block; line-height: 0; }
+.sl-tile em .salon-ico { width: 32px; height: 32px; display: block; }
+.frame-chip .salon-ico, #salon-rate-btn .salon-ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+@media (max-height: 700px) { .sl-tile em .salon-ico { width: 25px; height: 25px; } }
