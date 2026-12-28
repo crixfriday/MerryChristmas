@@ -1,6 +1,6 @@
 /* ==========================================
-   STH 16-BIT PIXEL PARKOUR ENGINE (v7)
-   Worlds, slide, stomp, gaps, platforms, fever, boss, missions, hats
+   STH 16-BIT PIXEL PARKOUR ENGINE (v8)
+   Worlds, slide, stomp, gaps, platforms, fever, bosses, missions, hats
    ========================================== */
 (function () {
   const modal = document.getElementById('parkour-modal');
@@ -341,10 +341,15 @@
   const WORLDS = [
     { name: 'SNOWY VILLAGE', sky: ['#091322', '#0d1d33', '#132a46', '#1b3b5c', '#254e6e'], far: '#1b384e', cap: '#cbe7f5', mid: '#113029', tip: '#79b8dc', ground: ['#eaf4f4', '#c2e3f2', '#89bdd9'], orb: '#fff3c4', stars: true, decor: 'houses', weather: 'snow' },
     { name: 'AURORA FOREST', sky: ['#050b1a', '#08162a', '#0b2236', '#103040', '#164048'], far: '#122c3a', cap: '#7be0a0', mid: '#0b231f', tip: '#9cf0c4', ground: ['#dff7ee', '#a9ddd0', '#5fa59f'], orb: '#d8fff0', stars: true, decor: 'aurora', weather: 'fireflies' },
+    { name: 'CHRISTMAS CITY', sky: ['#0a0f26', '#151a3d', '#252458', '#43306b', '#6d3f70'], far: '#26284f', cap: '#3a3d6e', mid: '#14162f', tip: '#ffd94a', ground: ['#e8ecf6', '#b9c3dc', '#4a5170'], orb: '#fff3c4', stars: true, decor: 'city', weather: 'snow' },
     { name: 'SUNSET PEAKS', sky: ['#2b1a4a', '#5a2c63', '#9c426a', '#e06b5c', '#f7a35f'], far: '#4a2a55', cap: '#ffd3c4', mid: '#2e1b3d', tip: '#ff9d8a', ground: ['#ffe9e0', '#f2bfc0', '#a9798f'], orb: '#ffd94a', stars: false, decor: 'none', weather: 'snow' },
+    { name: 'TOY WORKSHOP', sky: ['#4a2618', '#57301d', '#633922', '#6f4228', '#7b4b2e'], far: '#3b1d12', cap: '#99603f', mid: '#5a321f', tip: '#ffd94a', ground: ['#d9a86c', '#b47f4a', '#7a5030'], orb: null, stars: false, decor: 'workshop', weather: 'confetti' },
     { name: 'CANDY CANE LANE', sky: ['#3a1638', '#5b2150', '#83306a', '#b04683', '#d96a9c'], far: '#7a2f63', cap: '#ffd6ea', mid: '#1f6b50', tip: '#ffffff', ground: ['#fff4f8', '#ffc4d8', '#d94545'], orb: '#ffe0f0', stars: true, decor: 'candy', weather: 'confetti' },
+    { name: 'CRYSTAL CAVE', sky: ['#07141c', '#0a1f2b', '#0e2b3a', '#12384a', '#17465a'], far: '#1c5a70', cap: '#9ff0ff', mid: '#0b222d', tip: '#c9a6ff', ground: ['#d8fbff', '#86d3e0', '#2f6f86'], orb: null, stars: false, decor: 'cave', weather: 'fireflies' },
     { name: 'GINGERBREAD DAY', sky: ['#5fb4ea', '#78c3ef', '#93d1f3', '#b2e0f7', '#d4eefb'], far: '#8fb8d8', cap: '#ffffff', mid: '#2b7a57', tip: '#eaf4f4', ground: ['#ffffff', '#d8ecf6', '#99603f'], orb: '#ffd94a', stars: false, decor: 'gingerbread', weather: 'snow' },
-    { name: 'NORTH POLE BLIZZARD', sky: ['#1a2533', '#28374a', '#3b4c62', '#54667c', '#718397'], far: '#8296ab', cap: '#eef6fb', mid: '#53677d', tip: '#ffffff', ground: ['#f5fbff', '#bcd8ea', '#6f9dbd'], orb: '#c9d8e6', stars: false, decor: 'ice', weather: 'blizzard' }
+    { name: 'NEW YEAR FIREWORKS', sky: ['#03040d', '#080a1c', '#0e1130', '#161a42', '#222657'], far: '#141a3a', cap: '#8fa0d8', mid: '#0a0d20', tip: '#ff9d8a', ground: ['#e6e9ff', '#aab2e0', '#4b5390'], orb: null, stars: true, decor: 'fireworks', weather: 'confetti' },
+    { name: 'NORTH POLE BLIZZARD', sky: ['#1a2533', '#28374a', '#3b4c62', '#54667c', '#718397'], far: '#8296ab', cap: '#eef6fb', mid: '#53677d', tip: '#ffffff', ground: ['#f5fbff', '#bcd8ea', '#6f9dbd'], orb: '#c9d8e6', stars: false, decor: 'ice', weather: 'blizzard' },
+    { name: 'MOONLIGHT SLEIGH', sky: ['#02030a', '#050714', '#090c20', '#0e122c', '#141a3a'], far: '#5c6488', cap: '#8a93b8', mid: '#3c4262', tip: '#c9d0ee', ground: ['#d7dbea', '#a7adc6', '#666d8c'], orb: null, stars: true, decor: 'moon', weather: 'none' }
   ];
 
   // ---------- Saved progress ----------
@@ -365,7 +370,7 @@
     powers: { text: 'Use # power-ups', base: 3, step: 2 },
     score: { text: 'Score # in one run', base: 60, step: 50, run: true },
     worlds: { text: 'Reach world #', base: 3, step: 1, run: true },
-    yeti: { text: 'Outlast the yeti x#', base: 1, step: 1 }
+    yeti: { text: 'Beat # boss fights', base: 1, step: 1 }
   };
 
   function store(key, value) {
@@ -448,7 +453,7 @@
     fx = { star: 0, magnet: 0, double: 0, sleigh: 0, slow: 0 };
     fever = { meter: 0, time: 0 }; shield = false;
     worldIndex = 0; worldCount = 1; worldAge = 0; worldScore = 0; prevWorld = 0; fade = 0; bannerTime = 2;
-    boss = null; nextBossScore = 120;
+    boss = null; nextBossScore = 90;
     Object.assign(player, {
       y: floorY, vy: 0, jumps: 0, coyote: 0.1, jumpBuffer: 0, grounded: true,
       sliding: 0, slideAge: 0, diving: false, drop: 0,
@@ -647,30 +652,89 @@
     progress('powers');
   }
 
-  // ---------- Boss: the snow yeti ----------
+  // ---------- Bosses ----------
+  // Low shots are jumped (or stomped), high shots are slid under. A gold gift every
+  // third attack can be caught in mid-air to hit the boss; three hits beat it early.
+  const BOSS_TIME = 20;
+  const low = (shot, extra) => hazard('ball', Object.assign({ shot, x: W - 46, y: GROUND_Y - 16, w: 16, h: 16, padX: 2, padY: 2, stomp: true }, extra));
+  const high = (shot, extra) => low(shot, Object.assign({ y: GROUND_Y - 36, stomp: false }, extra));
+
+  const BOSSES = [
+    { name: 'SNOW YETI', attack() { if (Math.random() < 0.4) high('snow'); else low('snow'); return 1.25; } },
+    {
+      // walnuts bounce: the bounce is timed so it is either down or up when it reaches you
+      name: 'NUTCRACKER',
+      attack() { const up = Math.random() < 0.45; low('nut', { phase: up ? Math.PI / 2 : 0 }); return 1.4; }
+    },
+    {
+      name: 'KING PENGUIN',
+      attack(b) {
+        low('penguin', { w: 22, h: 14, y: GROUND_Y - 14, rate: 1.45 });
+        if (Math.random() < 0.4) b.queued = { wait: 0.7, fire: () => low('penguin', { w: 22, h: 14, y: GROUND_Y - 14, rate: 1.45 }) };
+        return 1.55;
+      }
+    },
+    {
+      name: 'FROST DRAGON',
+      attack(b) {
+        const fireFirst = Math.random() < 0.5;
+        const fire = () => high('fire', { w: 20, rate: 1.35 });
+        const ice = () => low('ice', { rate: 1.35 });
+        (fireFirst ? fire : ice)();
+        b.queued = { wait: 0.8, fire: fireFirst ? ice : fire };
+        return 1.9;
+      }
+    }
+  ];
+
   function startBoss() {
-    boss = { time: 14, throwTimer: 1.6, x: W + 50 };
-    addPopup(W / 2 - 62, 62, 'SNOW YETI!', '#ff8a8a');
+    // every fight brings the next boss, carried over between runs
+    const kind = (save.boss || 0) % BOSSES.length;
+    save.boss = kind + 1;
+    boss = { kind, time: BOSS_TIME, throwTimer: 1.8, x: W + 50, throws: 0, hits: 0, flash: 0, queued: null, returns: [], beaten: false };
+    addPopup(W / 2 - 62, 62, BOSSES[kind].name + '!', '#ff8a8a');
+    addPopup(W / 2 - 80, 78, 'CATCH GOLD GIFTS!', '#ffd94a');
     sfx('pxBonk');
   }
 
   function updateBoss(dt) {
+    boss.flash = Math.max(0, boss.flash - dt);
     boss.time -= dt;
     boss.x += ((boss.time > 0 ? W - 50 : W + 70) - boss.x) * Math.min(1, dt * 3);
+    for (let i = boss.returns.length - 1; i >= 0; i--) {
+      const g = boss.returns[i];
+      g.x += 340 * dt;
+      g.y += (GROUND_Y - 40 - g.y) * Math.min(1, dt * 8);
+      if (g.x < boss.x) continue;
+      boss.returns.splice(i, 1);
+      boss.hits += 1; boss.flash = 0.35; shakeTime = 0.2;
+      spawnParticles(boss.x + 20, GROUND_Y - 36, 16, ['#ffd94a', '#ffffff', '#d94545'], 110, 120);
+      addPopup(boss.x - 40, GROUND_Y - 80, 'HIT ' + boss.hits + '/3', '#ffd94a');
+      sfx('pxSpeedUp');
+      if (boss.hits >= 3) { boss.beaten = true; boss.time = 0; boss.queued = null; }
+    }
     if (boss.time > 0) {
+      if (boss.queued) {
+        boss.queued.wait -= dt;
+        if (boss.queued.wait <= 0) { boss.queued.fire(); boss.queued = null; }
+      }
       boss.throwTimer -= dt;
-      if (boss.throwTimer <= 0 && boss.time > 1.4) {
-        const high = Math.random() < 0.4;
-        // low balls get jumped (or stomped), high balls get slid under
-        hazard('ball', { x: W - 46, y: high ? GROUND_Y - 36 : GROUND_Y - 16, w: 16, h: 16, padX: 2, padY: 2, stomp: !high, high });
-        boss.throwTimer = 1.25 + Math.random() * 0.45;
+      if (boss.throwTimer <= 0 && boss.time > 1.8) {
+        boss.throws += 1;
+        if (boss.throws % 3 === 0) {
+          hazard('ball', { shot: 'gift', x: W - 46, y: GROUND_Y - 74, w: 18, h: 18, padX: -3, padY: -3, rate: 0.9 });
+          boss.throwTimer = 1.3;
+        } else {
+          boss.throwTimer = BOSSES[boss.kind].attack(boss) + Math.random() * 0.35;
+        }
       }
     } else if (boss.x > W + 55) {
+      const reward = boss.beaten ? 50 : 25;
+      addPopup(W / 2 - 70, 62, (boss.beaten ? 'BOSS BEATEN +' : 'SURVIVED +') + reward, '#7be0a0');
       boss = null;
-      nextBossScore = score + 220;
+      nextBossScore = score + reward + 150;
       hearts = Math.min(3, hearts + 1);
-      addPopup(W / 2 - 66, 62, 'YETI BEATEN +25', '#7be0a0');
-      addScore(25, true);
+      addScore(reward, true);
       progress('yeti');
     }
   }
@@ -801,12 +865,94 @@
   const bufferCtx = buffer.getContext('2d');
   bufferCtx.setTransform(RES, 0, 0, RES, 0, 0);
 
+  // Each scene is a far layer and a near layer that scroll at different speeds.
+  const layer = (speedRatio, spacing, draw) => {
+    const travel = scroll * speedRatio;
+    const first = Math.floor(travel / spacing);
+    for (let i = -1; i <= Math.ceil(W / spacing) + 1; i++) draw(snap(i * spacing - (travel % spacing)), first + i);
+  };
+  const pick = (list, n) => list[((n % list.length) + list.length) % list.length];
+  const disc = (R, c, cx, cy, r) => {
+    for (let dy = -r; dy < r; dy += 2) {
+      const half = Math.round(Math.sqrt(r * r - (dy + 1) * (dy + 1)));
+      R(c, cx - half, cy + dy, half * 2, 2);
+    }
+  };
+
+  const SCENES = {
+    city(R, wd) {
+      layer(0.12, 36, (x, n) => {
+        const h = pick([62, 88, 54, 104, 72], n);
+        R(wd.far, x, GROUND_Y - h, 30, h); R(wd.cap, x, GROUND_Y - h, 30, 3);
+        for (let y = 8; y < h - 8; y += 10) for (let c = 5; c < 26; c += 9) if ((n + y + c) % 3) R('#e9c96a', x + c, GROUND_Y - h + y, 3, 4);
+      });
+      layer(0.34, 70, (x, n) => {
+        const h = pick([34, 46, 28], n);
+        R(wd.mid, x, GROUND_Y - h, 48, h); R('#eaf4f4', x - 2, GROUND_Y - h, 52, 3);
+        for (let c = 6; c < 44; c += 12) R(pick(['#ff6b6b', '#ffd94a', '#7be0a0', '#9cd4f5'], n + c), x + c, GROUND_Y - h + 9, 6, 7);
+      });
+    },
+    workshop(R, wd) {
+      layer(0.14, 110, (x, n) => {
+        R('#1b3b5c', x + 20, 34, 44, 42); R('#eaf4f4', x + 20, 68, 44, 8);
+        R(wd.cap, x + 17, 31, 50, 4); R(wd.cap, x + 17, 76, 50, 4); R(wd.cap, x + 40, 34, 4, 42);
+        R(wd.cap, x, 124, 96, 5);
+        for (let t = 0; t < 4; t++) {
+          const tx = x + 6 + t * 23, c = pick(['#d94545', '#2b7a57', '#6bb9e8', '#ffd94a'], n + t);
+          R(c, tx, 110, 14, 14); R('#fff5df', tx + 5, 110, 3, 14); R(c, tx + 3, 106, 8, 4);
+        }
+      });
+      layer(0.4, 96, (x) => {
+        R(wd.far, x, GROUND_Y - 30, 56, 6); R(wd.far, x + 6, GROUND_Y - 24, 5, 24); R(wd.far, x + 45, GROUND_Y - 24, 5, 24);
+        R('#d94545', x + 10, GROUND_Y - 42, 18, 12); R('#2b7a57', x + 30, GROUND_Y - 38, 12, 8); R('#ffd94a', x + 13, GROUND_Y - 46, 6, 4);
+      });
+    },
+    cave(R, wd) {
+      layer(0.12, 44, (x, n) => {
+        const len = pick([42, 24, 58, 32], n);
+        for (let r = 0; r < len; r += 2) { const half = Math.ceil((len - r) / len * 13); R(wd.far, x + 20 - half, r, half * 2, 2); }
+      });
+      layer(0.3, 62, (x, n) => {
+        const h = pick([46, 30, 60], n), c = pick([wd.cap, wd.tip, '#7be0c8'], n);
+        for (let r = 0; r < h; r += 2) { const half = Math.ceil(Math.min(1, r / 14) * 8); R(c, x + 14 - half, GROUND_Y - h + r, half, 2); R(wd.far, x + 14, GROUND_Y - h + r, half, 2); }
+        R(c, x + 26, GROUND_Y - 18, 6, 18); R(wd.mid, x + 34, GROUND_Y - 10, 16, 10);
+      });
+    },
+    fireworks(R, wd) {
+      const colors = ['#ff6b6b', '#ffd94a', '#7be0a0', '#9cd4f5', '#f28593'];
+      for (let i = 0; i < 3; i++) {
+        const t = elapsed * 0.55 + i * 0.37, age = t % 1, n = Math.floor(t) * 3 + i;
+        const cx = 40 + ((n * 97) % 230), cy = 62 + ((n * 41) % 50), r = 6 + age * 30;
+        const c = pick(colors, n);
+        if (age < 0.8) for (let k = 0; k < 12; k++) {
+          const a = k * Math.PI / 6;
+          R(c, Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r + age * age * 14), age < 0.5 ? 3 : 2, age < 0.5 ? 3 : 2);
+        }
+      }
+      layer(0.2, 52, (x, n) => {
+        const h = pick([30, 48, 36], n);
+        R(wd.far, x, GROUND_Y - h, 40, h);
+        for (let r = 0; r < 14; r += 2) R(wd.mid, x + 20 - r, GROUND_Y - h - 14 + r, r * 2, 2);
+        R('#ffd94a', x + 8, GROUND_Y - h + 10, 6, 6); R('#ffd94a', x + 25, GROUND_Y - h + 10, 6, 6);
+      });
+    },
+    moon(R, wd) {
+      disc(R, '#f4f1d8', 236, 76, 40);
+      disc(R, '#d9d5b8', 222, 66, 8); disc(R, '#d9d5b8', 248, 90, 11); disc(R, '#d9d5b8', 252, 58, 5);
+      disc(R, '#2f6fb0', 46, 70, 15); R('#2b7a57', 39, 63, 10, 7); R('#2b7a57', 49, 74, 8, 6); R('#ffffff', 40, 56, 12, 2);
+      layer(0.25, 130, (x) => {
+        for (let r = 0; r < 26; r += 2) { const half = 20 + r * 2; R(r < 6 ? wd.cap : wd.far, x + 65 - half, GROUND_Y - 26 + r, half * 2, 2); }
+        R(wd.mid, x + 30, GROUND_Y - 12, 22, 5); R(wd.mid, x + 88, GROUND_Y - 8, 14, 4);
+      });
+    }
+  };
+
   function drawScenery(g, wd) {
     const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
     const bandH = Math.ceil(GROUND_Y / wd.sky.length);
     wd.sky.forEach((c, i) => R(c, 0, i * bandH, W, bandH));
 
-    R(wd.orb, 268, 16, 14, 14); R(wd.orb, 266, 18, 18, 10); R(wd.orb, 270, 14, 10, 18);
+    if (wd.orb) { R(wd.orb, 268, 16, 14, 14); R(wd.orb, 266, 18, 18, 10); R(wd.orb, 270, 14, 10, 18); }
 
     if (wd.stars) {
       for (const st of stars) {
@@ -821,6 +967,8 @@
       }
     }
 
+    if (SCENES[wd.decor]) SCENES[wd.decor](R, wd);
+    else {
     const mtnOffset = (scroll * 0.12) % 160;
     for (let i = -1; i < 4; i++) {
       const mx = snap(i * 160 - mtnOffset);
@@ -839,6 +987,7 @@
         R(wd.mid, px + 20 - half, GROUND_Y - h + r, half * 2, 2);
       }
       R(wd.tip, px + 18, GROUND_Y - h, 4, 3);
+    }
     }
 
     const off = (scroll * 0.45) % 140;
@@ -889,6 +1038,7 @@
 
   function drawWeather() {
     const kind = WORLDS[worldIndex].weather;
+    if (kind === 'none') return;
     const count = kind === 'blizzard' ? snow.length : 34;
     for (let i = 0; i < count; i++) {
       const f = snow[i];
@@ -965,15 +1115,83 @@
     }
   }
 
-  function drawYeti() {
-    const x = boss.x, y = GROUND_Y - 58 + Math.sin(elapsed * 6) * 2;
-    const winding = boss.time > 1.4 && boss.throwTimer < 0.4;
-    box('#eef6fb', x, y + 16, 40, 34); box('#eef6fb', x + 6, y, 28, 20);
-    box('#bcd8ea', x + 6, y + 46, 11, 12); box('#bcd8ea', x + 25, y + 46, 11, 12);
-    box('#6f9dbd', x + 10, y + 5, 20, 12); box('#091322', x + 13, y + 8, 4, 3); box('#091322', x + 23, y + 8, 4, 3);
-    box('#d94545', x + 14, y + 14, 12, 3); box('#d94545', x + 4, y + 20, 32, 5);
-    box('#bcd8ea', x - 8, winding ? y + 2 : y + 24, 9, 20); box('#bcd8ea', x + 39, y + 24, 9, 20);
-    if (winding) box('#ffffff', x - 10, y - 8, 13, 13);
+  // All bosses stand in a 40 x 58 space; `wind` is true just before a throw.
+  const BOSS_ART = [
+    function yeti(x, y, wind) {
+      box('#eef6fb', x, y + 16, 40, 34); box('#eef6fb', x + 6, y, 28, 20);
+      box('#bcd8ea', x + 6, y + 46, 11, 12); box('#bcd8ea', x + 25, y + 46, 11, 12);
+      box('#6f9dbd', x + 10, y + 5, 20, 12); box('#091322', x + 13, y + 8, 4, 3); box('#091322', x + 23, y + 8, 4, 3);
+      box('#d94545', x + 14, y + 14, 12, 3); box('#d94545', x + 4, y + 20, 32, 5);
+      box('#bcd8ea', x - 8, wind ? y + 2 : y + 24, 9, 20); box('#bcd8ea', x + 39, y + 24, 9, 20);
+      if (wind) box('#ffffff', x - 10, y - 8, 13, 13);
+    },
+    function nutcracker(x, y, wind) {
+      box('#181b26', x + 8, y - 14, 24, 18); box('#ffd94a', x + 8, y, 24, 4); box('#ffd94a', x + 17, y - 10, 6, 6);
+      box('#f5c9aa', x + 9, y + 4, 22, 18); box('#091322', x + 13, y + 8, 4, 4); box('#091322', x + 23, y + 8, 4, 4);
+      box('#ffffff', x + 7, y + 14, 26, 5); box('#ffffff', x + 12, y + 19, 16, wind ? 10 : 4); box('#992626', x + 14, y + 19, 12, 2);
+      box('#d94545', x + 4, y + 23, 32, 22); box('#ffd94a', x + 4, y + 38, 32, 4);
+      for (const dy of [25, 31]) { box('#ffd94a', x + 14, y + dy, 3, 3); box('#ffd94a', x + 23, y + dy, 3, 3); }
+      box('#d94545', x - 3, wind ? y + 8 : y + 24, 7, 17); box('#d94545', x + 36, y + 24, 7, 17);
+      box('#f5f5f5', x + 9, y + 45, 9, 9); box('#f5f5f5', x + 22, y + 45, 9, 9);
+      box('#181b26', x + 6, y + 52, 13, 6); box('#181b26', x + 21, y + 52, 13, 6);
+    },
+    function penguin(x, y, wind) {
+      box('#1d2538', x + 4, y + 8, 32, 44); box('#1d2538', x + 9, y + 2, 22, 8);
+      box('#ffffff', x + 9, y + 24, 22, 28); box('#ffffff', x + 8, y + 9, 10, 10); box('#ffffff', x + 21, y + 9, 10, 10);
+      box('#091322', x + 11, y + 12, 4, 5); box('#091322', x + 22, y + 12, 4, 5);
+      box('#f2852c', x + 9, y + 20, 17, wind ? 8 : 5); box('#f2852c', x + 6, y + 52, 12, 6); box('#f2852c', x + 23, y + 52, 12, 6);
+      box('#1d2538', x - 4, wind ? y + 10 : y + 26, 9, 18); box('#1d2538', x + 35, y + 26, 9, 18);
+      box('#ffd94a', x + 10, y - 3, 20, 6);
+      for (const dx of [10, 18, 26]) box('#ffd94a', x + dx, y - 9, 4, 6);
+      box('#d94545', x + 18, y - 1, 4, 3);
+    },
+    function dragon(x, y, wind) {
+      const flap = Math.sin(elapsed * 9) > 0 ? -12 : 2;
+      box('#3d6fa8', x + 24, y + 6 + flap, 22, 10); box('#6bb9e8', x + 30, y + 16 + flap, 18, 6);
+      box('#6bb9e8', x + 8, y + 22, 32, 22); box('#dff1fb', x + 12, y + 32, 20, 12);
+      box('#6bb9e8', x + 36, y + 36, 14, 8); box('#dff1fb', x + 48, y + 30, 6, 8);
+      box('#6bb9e8', x + 4, y + 12, 16, 16); box('#6bb9e8', x - 10, y + 8, 24, 16);
+      box('#ffffff', x + 2, y, 4, 9); box('#ffffff', x + 10, y + 1, 4, 8);
+      box('#ffd94a', x - 2, y + 11, 5, 4); box('#091322', x - 1, y + 12, 2, 3);
+      box('#091322', x - 10, y + 20, 14, wind ? 6 : 2);
+      if (wind) box(Math.floor(elapsed * 14) % 2 ? '#ffd94a' : '#f2852c', x - 16, y + 18, 8, 9);
+      box('#3d6fa8', x + 12, y + 44, 7, 8); box('#3d6fa8', x + 28, y + 44, 7, 8);
+    }
+  ];
+
+  function drawBoss() {
+    const hover = BOSSES[boss.kind].name === 'FROST DRAGON' ? Math.sin(elapsed * 3) * 7 - 10 : Math.sin(elapsed * 6) * 2;
+    const y = GROUND_Y - 58 + hover;
+    const wind = boss.time > 1.8 && boss.throwTimer < 0.4;
+    if (boss.flash > 0 && Math.floor(boss.flash * 20) % 2) ctx.globalAlpha = 0.35;
+    BOSS_ART[boss.kind](boss.x, y, wind);
+    ctx.globalAlpha = 1;
+    for (const g of boss.returns) drawGift(g.x, g.y);
+  }
+
+  function drawGift(x, y) {
+    box(Math.floor(elapsed * 8) % 2 ? 'rgba(255,255,255,0.45)' : 'rgba(255,217,74,0.45)', x - 3, y - 3, 24, 24);
+    box('#ffd94a', x, y + 4, 18, 14); box('#e0a619', x - 1, y + 3, 20, 4);
+    box('#d94545', x + 7, y + 3, 4, 15); box('#d94545', x + 3, y - 1, 5, 4); box('#d94545', x + 10, y - 1, 5, 4);
+  }
+
+  function drawShot(ob) {
+    const x = ob.x, y = ob.y;
+    if (ob.shot === 'gift') drawGift(x, y);
+    else if (ob.shot === 'nut') {
+      box('#593622', x + 3, y, 10, 16); box('#593622', x, y + 3, 16, 10);
+      box('#99603f', x + 3, y + 3, 10, 10); box('#593622', x + 7, y + 3, 2, 10); box('#d9c5a7', x + 4, y + 4, 2, 3);
+    } else if (ob.shot === 'penguin') {
+      box('#1d2538', x + 3, y + 1, 19, 10); box('#1d2538', x, y + 4, 8, 7); box('#ffffff', x + 4, y + 9, 16, 4);
+      box('#f2852c', x - 4, y + 6, 5, 3); box('#ffffff', x + 3, y + 4, 3, 3); box('#f2852c', x + 20, y + 10, 5, 4);
+    } else if (ob.shot === 'fire') {
+      const f = Math.floor(elapsed * 14) % 2;
+      box('#d94545', x + 8, y + 2 + f * 2, 16, 10); box('#f2852c', x + 2, y + 1, 14, 14); box('#ffd94a', x + 1, y + 4, 9, 8); box('#ffffff', x + 2, y + 6, 4, 4);
+    } else if (ob.shot === 'ice') {
+      box('#dff1fb', x + 5, y + 2, 7, 14); box('#6bb9e8', x, y + 7, 7, 9); box('#b8e1f5', x + 10, y + 5, 6, 11); box('#ffffff', x + 7, y, 3, 8);
+    } else {
+      box('#ffffff', x + 3, y, 10, 16); box('#ffffff', x, y + 3, 16, 10); box('#bcd8ea', x + 4, y + 10, 8, 3);
+    }
   }
 
   function drawObstacle(ob) {
@@ -998,8 +1216,7 @@
       box('#d94545', ob.x, ob.y, 24, 4); box('#ffffff', ob.x + 3, ob.y + 4, 18, 2);
       box('#9aa3b5', ob.x + 6, ob.y + 6, 12, 2); box('#ffd94a', ob.x + 2, ob.y + 8, 20, 2);
     } else if (ob.kind === 'ball') {
-      box('#ffffff', ob.x + 3, ob.y, 10, 16); box('#ffffff', ob.x, ob.y + 3, 16, 10); box('#b8e1f5', ob.x + 4, ob.y + 9, 8, 4);
-      box('rgba(255,255,255,0.45)', ob.x + 18, ob.y + 5, 9, 2); box('rgba(255,255,255,0.3)', ob.x + 20, ob.y + 10, 12, 2);
+      drawShot(ob);
     }
   }
 
@@ -1055,7 +1272,7 @@
       for (let i = 6; i < pf.w - 4; i += 18) box('#b8e1f5', pf.x + i, pf.y + 9, 3, 6);
     }
     for (const ob of obstacles) if (ob.kind !== 'gap') drawObstacle(ob);
-    if (boss) drawYeti();
+    if (boss) drawBoss();
 
     for (const bn of bananas) {
       box('rgba(255, 217, 74, 0.22)', bn.x + 2, bn.y + 2, 14, 14);
@@ -1086,7 +1303,13 @@
     const fill = fever.time > 0 ? fever.time / 7 : fever.meter / 100;
     box(fever.time > 0 && Math.floor(elapsed * 8) % 2 ? '#ffffff' : '#f2852c', 182, 12, snap(72 * fill), 6);
     text('FEVER', 196, 29, '#fff8eb', 7);
-    if (boss && boss.time > 0) text('SURVIVE ' + Math.ceil(boss.time), W / 2 - 40, 44, '#ff8a8a', 8);
+    if (boss && boss.time > 0) {
+      text('SURVIVE ' + Math.ceil(boss.time), W / 2 - 40, 44, '#ff8a8a', 8);
+      for (let i = 0; i < 3; i++) {
+        box('#091322', W / 2 - 24 + i * 16, 50, 12, 7);
+        box(i < 3 - boss.hits ? '#d94545' : '#4c5775', W / 2 - 22 + i * 16, 52, 8, 3);
+      }
+    }
     if (bannerTime > 0) {
       const name = WORLDS[worldIndex].name;
       ctx.globalAlpha = Math.min(1, bannerTime * 2);
@@ -1290,11 +1513,21 @@
     const py1 = player.y + (player.sliding > 0 ? 24 : 8), py2 = player.y + player.h - 4;
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const ob = obstacles[i];
-      ob.x -= speed * (ob.kind === 'ball' ? 1.25 : 1) * dt;
+      ob.x -= speed * (ob.kind === 'ball' ? ob.rate || 1.25 : 1) * dt;
+      if (ob.shot === 'nut') ob.y = GROUND_Y - 16 - Math.abs(Math.sin((ob.x - player.x) / 46 + ob.phase)) * 34;
       if (ob.kind === 'fly') ob.y = GROUND_Y - 66 + Math.sin(elapsed * 5) * 2;
 
       const ox1 = ob.x + ob.padX, oy1 = ob.y + ob.padY, ox2 = ob.x + ob.w - ob.padX;
       const oy2 = ob.y + ob.h - (ob.kind === 'fly' ? ob.padY : 0);
+
+      if (ob.shot === 'gift') {
+        if (px1 < ox2 && px2 > ox1 && py1 < oy2 && py2 > oy1) {
+          obstacles.splice(i, 1);
+          if (boss && boss.time > 0) boss.returns.push({ x: ob.x, y: ob.y });
+          sfx('pxBanana');
+        } else if (ob.x < -30) obstacles.splice(i, 1);
+        continue;
+      }
 
       if (ob.kind === 'spring') {
         if (px1 < ox2 && px2 > ox1 && player.y + player.h >= ob.y && player.vy >= 0 && fx.sleigh <= 0) {
@@ -1308,7 +1541,7 @@
         const hit = overlapX && py1 < oy2 && py2 > oy1;
         if (overlapX && !hit) ob.clear = Math.min(ob.clear, py2 <= oy1 ? oy1 - py2 : py1 - oy2);
         if (hit) {
-          const stomping = ob.stomp && player.vy > 40 && py2 - oy1 < 14 && fx.sleigh <= 0;
+          const stomping = ob.stomp && !(ob.shot === 'nut' && ob.y < GROUND_Y - 30) && player.vy > 40 && py2 - oy1 < 14 && fx.sleigh <= 0;
           if (stomping) {
             obstacles.splice(i, 1);
             player.vy = -250; player.jumps = 1; player.diving = false; player.spinAngle = 0;
