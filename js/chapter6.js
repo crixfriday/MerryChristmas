@@ -466,7 +466,7 @@
       if (ft.life <= 0) { floatTags.splice(i, 1); continue; }
       ctx.save();
       ctx.globalAlpha = Math.min(1, ft.life / 0.4);
-      ctx.font = '800 18px "Fredoka", sans-serif';
+      ctx.font = '800 18px "STH Sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 4;
       ctx.strokeStyle = '#1a1008';
@@ -577,7 +577,7 @@
 
     // Magazine masthead
     octx.fillStyle = 'rgba(255, 248, 232, 0.94)';
-    octx.font = '800 64px "Fraunces", Georgia, serif';
+    octx.font = '800 64px "STH Serif", Georgia, serif';
     octx.textAlign = 'center';
     octx.shadowColor = 'rgba(0,0,0,0.6)';
     octx.shadowBlur = 18;
@@ -603,18 +603,18 @@
     octx.lineWidth = 2;
     octx.strokeRect(pad + frameW - 230, pad + frameH - 64, 210, 44);
     octx.fillStyle = '#f4c97a';
-    octx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+    octx.font = '800 20px "STH Sans", sans-serif';
     octx.textAlign = 'center';
     octx.fillText(`DEC 25 • ${storeInfo.label}`, pad + frameW - 125, pad + frameH - 35);
     octx.restore();
 
     octx.fillStyle = '#241911';
-    octx.font = '700 38px "Fredoka", sans-serif';
+    octx.font = '700 38px "STH Sans", sans-serif';
     octx.textAlign = 'center';
     octx.fillText(lastShot.caption, cw / 2, pad + frameH + 66);
 
     octx.fillStyle = '#62564c';
-    octx.font = '600 23px "Plus Jakarta Sans", sans-serif';
+    octx.font = '600 23px "STH Sans", sans-serif';
     octx.fillText(lastShot.sub, cw / 2, pad + frameH + 106);
 
     try {

@@ -682,12 +682,12 @@
     octx.restore();
 
     octx.fillStyle = isMid ? '#f4c97a' : '#241810';
-    octx.font = '800 38px "Fraunces", Georgia, serif';
+    octx.font = '800 38px "STH Serif", Georgia, serif';
     octx.textAlign = 'center';
     octx.fillText(lastShot.caption, cw / 2, pad + frameH + 66);
 
     octx.fillStyle = isMid ? '#c7d9ea' : '#635447';
-    octx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+    octx.font = '600 22px "STH Sans", sans-serif';
     octx.fillText(lastShot.sub, cw / 2, pad + frameH + 106);
 
     try {

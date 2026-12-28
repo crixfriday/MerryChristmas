@@ -431,7 +431,7 @@
       const alpha = Math.min(1, z.life / 0.7) * Math.min(1, (z.maxLife - z.life) * 3);
       ctx.save();
       ctx.globalAlpha = alpha * 0.9;
-      ctx.font = `700 ${Math.round(z.size)}px "Fredoka", sans-serif`;
+      ctx.font = `700 ${Math.round(z.size)}px "STH Sans", sans-serif`;
       ctx.fillStyle = '#091120';
       ctx.fillText('Z', z.x + 1.5, z.y + 1.5);
       ctx.fillStyle = isBurrito() ? '#6bb9e8' : '#f4c97a';
@@ -552,7 +552,7 @@
       ctx.translate(sm.x, sm.y);
       ctx.rotate(-0.14);
       ctx.scale(sm.scale, sm.scale);
-      ctx.font = '800 20px "Fredoka", sans-serif';
+      ctx.font = '800 20px "STH Sans", sans-serif';
       ctx.lineWidth = 5;
       ctx.strokeStyle = '#1b1106';
       ctx.strokeText('SMASH!', -34, 6);

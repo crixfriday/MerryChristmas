@@ -322,7 +322,7 @@
     octx.setLineDash([6, 4]);
     octx.strokeRect(-70, -18, 140, 36);
     octx.fillStyle = '#ffffff';
-    octx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+    octx.font = '800 20px "STH Sans", sans-serif';
     octx.textAlign = 'center';
     octx.textBaseline = 'middle';
     octx.fillText('SWISS ALPS', 0, 1);
@@ -331,12 +331,12 @@
 
     // Postcard bottom caption
     octx.fillStyle = '#173d31';
-    octx.font = '700 38px "Fredoka", sans-serif';
+    octx.font = '700 38px "STH Sans", sans-serif';
     octx.textAlign = 'center';
     octx.fillText(lastShot.caption, cw / 2, pad + frameH + 66);
 
     octx.fillStyle = '#556266';
-    octx.font = '600 24px "Plus Jakarta Sans", sans-serif';
+    octx.font = '600 24px "STH Sans", sans-serif';
     octx.fillText(lastShot.sub, cw / 2, pad + frameH + 106);
 
     try {
@@ -629,7 +629,7 @@
       const alpha = Math.min(1, z.life / 0.65) * Math.min(1, (z.maxLife - z.life) * 3);
       ctx.save();
       ctx.globalAlpha = alpha * 0.92;
-      ctx.font = `700 ${Math.round(z.size)}px "Fredoka", sans-serif`;
+      ctx.font = `700 ${Math.round(z.size)}px "STH Sans", sans-serif`;
       ctx.fillStyle = '#081a1c';
       ctx.fillText('Z', z.x + 1.5, z.y + 1.5);
       ctx.fillStyle = currentTime === 'night' ? '#72efdd' : '#f4c97a';
