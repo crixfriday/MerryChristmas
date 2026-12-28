@@ -407,7 +407,7 @@
   let elapsed, scroll, score, speed, spawnTimer, bananaTimer, powerTimer, rainTimer, hitstop, shakeTime;
   let speedMilestone, hearts, invuln, combo, bananaCount, cheered, fx, fever, shield;
   let worldIndex, worldCount, worldAge, worldScore, prevWorld, fade, bannerTime;
-  let boss, nextBossScore, runMissions;
+  let boss, bossWorldIndex, nextBossScore, runMissions;
   let jumpHeld = false, slideHeld = false, lastTouchTime = 0;
   let obstacles, bananas, particles, popups, trails, speedLines, powers, platforms;
 
@@ -453,7 +453,7 @@
     fx = { star: 0, magnet: 0, double: 0, sleigh: 0, slow: 0 };
     fever = { meter: 0, time: 0 }; shield = false;
     worldIndex = 0; worldCount = 1; worldAge = 0; worldScore = 0; prevWorld = 0; fade = 0; bannerTime = 2;
-    boss = null; nextBossScore = 90;
+    boss = null; bossWorldIndex = null; nextBossScore = 90;
     Object.assign(player, {
       y: floorY, vy: 0, jumps: 0, coyote: 0.1, jumpBuffer: 0, grounded: true,
       sliding: 0, slideAge: 0, diving: false, drop: 0,
@@ -696,6 +696,10 @@
     // every fight brings the next boss, carried over between runs
     const kind = (save.boss || 0) % BOSSES.length;
     save.boss = kind + 1;
+    // Lock one arena before the intro starts. Clear any in-progress world fade
+    // and accumulated world timer/score so the regular world cycle cannot flash.
+    bossWorldIndex = BOSS_WORLD_INDEX[kind];
+    fade = 0; prevWorld = worldIndex; worldAge = 0; worldScore = 0; bannerTime = 0;
     boss = { kind, time: BOSS_TIME, throwTimer: 1.8, x: W + 50, throws: 0, hits: 0, flash: 0, queued: null, returns: [], beaten: false };
     addPopup(W / 2 - 62, 62, BOSSES[kind].name + '!', '#ff8a8a');
     addPopup(W / 2 - 80, 78, 'CATCH GOLD GIFTS!', '#ffd94a');
@@ -737,6 +741,9 @@
       const reward = boss.beaten ? 50 : 25;
       addPopup(W / 2 - 70, 62, (boss.beaten ? 'BOSS BEATEN +' : 'SURVIVED +') + reward, '#7be0a0');
       boss = null;
+      bossWorldIndex = null;
+      // Resume ordinary world progression from a clean timer/score baseline.
+      worldAge = 0; worldScore = 0; fade = 0; prevWorld = worldIndex;
       nextBossScore = score + reward + 150;
       hearts = Math.min(3, hearts + 1);
       addScore(reward, true);
@@ -1031,8 +1038,8 @@
 
   function drawBackground() {
     // Boss arenas stay on their assigned world for the entire encounter.
-    if (boss) {
-      drawScenery(ctx, WORLDS[BOSS_WORLD_INDEX[boss.kind]]);
+    if (bossWorldIndex !== null) {
+      drawScenery(ctx, WORLDS[bossWorldIndex]);
       return;
     }
     drawScenery(ctx, WORLDS[fade > 0 ? prevWorld : worldIndex]);
@@ -1047,7 +1054,7 @@
   function box(color, x, y, w, h) { ctx.fillStyle = color; ctx.fillRect(snap(x), snap(y), w, h); }
 
   function drawWeather() {
-    const kind = (boss ? WORLDS[BOSS_WORLD_INDEX[boss.kind]] : WORLDS[worldIndex]).weather;
+    const kind = (bossWorldIndex !== null ? WORLDS[bossWorldIndex] : WORLDS[worldIndex]).weather;
     if (kind === 'none') return;
     const count = kind === 'blizzard' ? snow.length : 34;
     for (let i = 0; i < count; i++) {
@@ -1447,7 +1454,7 @@
     if (speedEl) speedEl.textContent = `${(speed / SPEED0).toFixed(1)}x`;
 
     // Do not rotate the regular worlds while a boss arena is active.
-    if (!boss) {
+    if (bossWorldIndex === null) {
       worldAge += dt;
       if (worldAge >= WORLD_TIME || worldScore >= WORLD_SCORE) nextWorld();
     }
@@ -1459,7 +1466,7 @@
       sfx('pxSpeedUp');
     }
 
-    const activeWorld = boss ? WORLDS[BOSS_WORLD_INDEX[boss.kind]] : WORLDS[worldIndex];
+    const activeWorld = bossWorldIndex !== null ? WORLDS[bossWorldIndex] : WORLDS[worldIndex];
     const windy = activeWorld.weather === 'blizzard' ? 4 : 1;
     for (const f of snow) {
       f.x += (f.vx * windy - speed * 0.25) * dt; f.y += f.vy * dt;
