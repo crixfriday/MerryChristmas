@@ -696,10 +696,10 @@
     // every fight brings the next boss, carried over between runs
     const kind = (save.boss || 0) % BOSSES.length;
     save.boss = kind + 1;
-    // Lock one arena before the intro starts. Clear any in-progress world fade
-    // and accumulated world timer/score so the regular world cycle cannot flash.
+    // Fade from the current world into this boss's dedicated arena.
+    prevWorld = worldIndex; fade = 1;
     bossWorldIndex = BOSS_WORLD_INDEX[kind];
-    fade = 0; prevWorld = worldIndex; worldAge = 0; worldScore = 0; bannerTime = 0;
+    bannerTime = 0;
     boss = { kind, time: BOSS_TIME, throwTimer: 1.8, x: W + 50, throws: 0, hits: 0, flash: 0, queued: null, returns: [], beaten: false };
     addPopup(W / 2 - 62, 62, BOSSES[kind].name + '!', '#ff8a8a');
     addPopup(W / 2 - 80, 78, 'CATCH GOLD GIFTS!', '#ffd94a');
@@ -740,14 +740,15 @@
     } else if (boss.x > W + 55) {
       const reward = boss.beaten ? 50 : 25;
       addPopup(W / 2 - 70, 62, (boss.beaten ? 'BOSS BEATEN +' : 'SURVIVED +') + reward, '#7be0a0');
+      const arena = bossWorldIndex;
+      nextBossScore = score + reward + 150;
       boss = null;
       bossWorldIndex = null;
-      // Resume ordinary world progression from a clean timer/score baseline.
-      worldAge = 0; worldScore = 0; fade = 0; prevWorld = worldIndex;
-      nextBossScore = score + reward + 150;
       hearts = Math.min(3, hearts + 1);
       addScore(reward, true);
       progress('yeti');
+      nextWorld();
+      prevWorld = arena; // fade from the boss arena back to the next normal world
     }
   }
 
@@ -1037,14 +1038,10 @@
   }
 
   function drawBackground() {
-    // Boss arenas stay on their assigned world for the entire encounter.
-    if (bossWorldIndex !== null) {
-      drawScenery(ctx, WORLDS[bossWorldIndex]);
-      return;
-    }
-    drawScenery(ctx, WORLDS[fade > 0 ? prevWorld : worldIndex]);
+    const shown = bossWorldIndex !== null ? bossWorldIndex : worldIndex;
+    drawScenery(ctx, WORLDS[fade > 0 ? prevWorld : shown]);
     if (fade > 0) {
-      drawScenery(bufferCtx, WORLDS[worldIndex]);
+      drawScenery(bufferCtx, WORLDS[shown]);
       ctx.globalAlpha = 1 - fade;
       ctx.drawImage(buffer, 0, 0, W, H);
       ctx.globalAlpha = 1;
@@ -1340,7 +1337,10 @@
   // ---------- Simulation ----------
   function nextWorld() {
     prevWorld = worldIndex;
-    worldIndex = (worldIndex + 1) % WORLDS.length;
+    // Boss arenas are reserved for boss encounters, not normal world rotation.
+    do {
+      worldIndex = (worldIndex + 1) % WORLDS.length;
+    } while (BOSS_WORLD_INDEX.includes(worldIndex));
     worldCount += 1; worldAge = 0; worldScore = 0; fade = 1; bannerTime = 2.2;
     progress('worlds', worldCount, true);
     sfx('windChime');
