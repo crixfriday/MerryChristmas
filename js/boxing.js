@@ -34,7 +34,13 @@
     dodge:    Q({ lean: -40, bob: 22, front: [6, -74], back: [-20, -86], tilt: -.28 }),
     hurt:     Q({ lean: -26, front: [18, -66], back: [-30, -82], tilt: -.3, mood: 'hurt' }),
     win:      Q({ front: [52, -186], back: [-52, -180], mood: 'happy' }),
-    cool:     Q({ lean: -4, front: [40, -66], back: [-26, -62], tilt: -.07 }),
+    cool:     Q({ lean: -4, front: [56, -80], back: [36, -94], tilt: -.07 }),
+    disco:    Q({ lean: -14, front: [62, -178], back: [-30, -56], feet: [-34, 30], mood: 'happy', tilt: -.2 }),
+    disco2:   Q({ lean: 14, front: [34, -56], back: [-52, -176], feet: [-30, 34], mood: 'happy', tilt: .2 }),
+    swayL:    Q({ lean: -28, bob: 12, front: [42, -70], back: [-58, -74], feet: [-40, 36], mood: 'happy', tilt: -.3 }),
+    swayR:    Q({ lean: 28, bob: 12, front: [70, -74], back: [-30, -70], feet: [-40, 36], mood: 'happy', tilt: .3 }),
+    jump:     Q({ lift: 34, bob: -14, front: [56, -184], back: [-52, -180], feet: [-34, 30], mood: 'happy' }),
+    laugh:    Q({ lean: -26, bob: 4, front: [30, -62], back: [-8, -70], mood: 'happy', tilt: -.5 }),
     dizzy:    Q({ lean: 6, bob: 8, front: [32, -46], back: [-22, -44], mood: 'hurt' }),
     charge:   Q({ lean: 42, bob: 16, front: [20, -54], back: [-30, -60], tilt: .3 }),
     throwW:   Q({ lean: -16, back: [-40, -150], tilt: -.1 })
@@ -126,6 +132,7 @@
   function shout(msg, ms) {
     const el = $('shout');
     el.textContent = msg; el.classList.add('on');
+    el.classList.toggle('high', gloat >= 0);
     clearTimeout(shout.t); shout.t = setTimeout(() => el.classList.remove('on'), ms || 900);
   }
   const CALLS = {
@@ -224,10 +231,13 @@
 
   /* all damage goes through here, so the CEO's floor cannot be skipped */
   function hurt(to, dmg) {
+    // the closer the CEO gets to empty, the less each hit takes: the bar keeps
+    // moving but never reaches the bottom, and it never refills
+    if (to === foe && foe.id === 'ceo') dmg *= clamp((foe.hp / foe.max - .05) / .45, 0, 1);
     to.hp -= dmg;
     if (to === foe && foe.id === 'ceo') {
       if (!ceoMode && foe.hp < foe.max * .35) enterCeoMode();
-      foe.hp = Math.max(foe.max * .08, foe.hp);
+      foe.hp = Math.max(foe.max * .05, foe.hp);
     }
     if (to.hp <= 0) fall(to);
     hud();
@@ -329,7 +339,7 @@
   }
 
   function enterCeoMode() {
-    ceoMode = true; foe.hp = foe.max; foe.state = 'idle'; foe.next = 1; foe.blocking = false; specialT = 2.2;
+    ceoMode = true; foe.state = 'idle'; foe.next = 1; foe.blocking = false; specialT = 2.2;
     shout('CEO MODE! Lunch break is over.', 1800); SFX.super(); shake = 14; flash = .3; slow = .6;
     burst(foe.x, FLOOR - 110, '#b98cff', 46, 1.6); burst(foe.x, FLOOR - 110, '#ffd45a', 20, 1.3);
     call('ceo', true); cheer(.09);
@@ -343,7 +353,7 @@
       me.fell = true; mode = 'count'; $('pad').classList.add('counting'); me.x = Math.max(me.x, W * .46); foe.x = Math.max(foe.x, me.x + 170); down = { t: 0, n: 0, taps: 0, need: 9 + round * 2 };
       SFX.fall(); shout('KNOCKDOWN!', 900); cheer(.08); shots = [];
     } else {
-      mode = 'ko'; endT = 0; SFX.ko(); SFX.bell(); shout('K.O.!', 1600); cheer(.1); shots = [];
+      mode = 'ko'; endT = 0; gloat = f === me && foe.id === 'ceo' ? 0 : -1; SFX.ko(); SFX.bell(); shout('K.O.!', 1600); cheer(.1); shots = [];
     }
   }
   function tapUp() {
@@ -411,6 +421,27 @@
     SFX.ball();
   }
 
+  /* when she goes down to the CEO, he makes sure she knows about it */
+  const MOVES = ['disco', 'disco2', 'disco', 'disco2', 'swayL', 'swayR', 'swayL', 'swayR', 'jump', 'cool', 'jump', 'cool', 'laugh', 'laugh'];
+  const TAUNTS = [[1.3, 'TOO EASY, MONKEY!'], [3.2, 'LOOK AT THESE MOVES!'], [5.2, 'HA HA HA HA!']];
+  let gloat = -1;
+  function dance(dt) {
+    const before = gloat; gloat += dt;
+    TAUNTS.forEach(([at, words]) => { if (before < at && gloat >= at) shout(words, 1500); });
+    $('pad').hidden = true;
+    if (gloat < 1) return;
+    const beat = Math.floor((gloat - 1) / .3);
+    if (beat !== Math.floor((before - 1) / .3)) {
+      // a little tune to dance to, with a laugh at the end
+      if (gloat < 5.2) tone([523, 659, 784, 659, 587, 740, 880, 740][beat & 7], 500, .16, 'square', .05);
+      else tone(420 - (beat % 2) * 90, 260, .14, 'sawtooth', .06);
+      noise(.05, 4000, 2000, .05, 'highpass');
+      if (MOVES[beat % MOVES.length] === 'jump') burst(foe.x, FLOOR - 200, beat % 2 ? '#ffd45a' : '#a56bff', 16);
+    }
+    foe.dir = gloat > 3.4 && gloat < 4.6 && beat % 2 ? 1 : -1;            // spins
+    foe.x = clamp(foe.x + Math.sin(gloat * 4) * 110 * dt, me.x + 150, W - 90);
+  }
+
   /* ---------- update ---------- */
   function step(f, other, dt) {
     f.t += dt; f.flash = Math.max(0, f.flash - dt);
@@ -457,6 +488,8 @@
       if (f.t > (f === foe ? 2 : 1.1)) { f.state = 'idle'; f.st = Math.max(f.st, 40); f.hitsTaken = 0; }
     } else if (f.state === 'down') {
       target = Object.assign({}, POSE.hurt, { mood: 'ko' });
+    } else if (f === foe && mode === 'ko' && gloat >= 1) {
+      target = POSE[MOVES[Math.floor((gloat - 1) / .3) % MOVES.length]]; speed = 26;
     } else if (mode === 'ko' || mode === 'between' || mode === 'count' || (mode === 'menu' && other.state === 'down')) {
       target = f.id === 'ceo' ? POSE.cool : POSE.win;
     } else if (f === foe && f.id === 'ceo' && mode !== 'fight') target = POSE.cool;
@@ -504,7 +537,7 @@
     } else if (mode === 'count') {
       down.t += real;
       const n = Math.min(10, Math.floor(down.t / .75));
-      if (n > down.n) { down.n = n; SFX.count(); if (n >= 10) { mode = 'ko'; endT = 1; down = null; SFX.ko(); SFX.bell(); shout('K.O.!', 1500); } }
+      if (n > down.n) { down.n = n; SFX.count(); if (n >= 10) { mode = 'ko'; endT = 0; gloat = foe.id === 'ceo' ? 0 : -1; down = null; SFX.ko(); SFX.bell(); shout('K.O.!', 1500); } }
     }
     shots = shots.filter(s => {
       s.x += s.v * dt; s.spin += dt * 9;
@@ -520,7 +553,11 @@
     me.x = clamp(me.x, 120, W - 270);
     foe.x = clamp(foe.x, me.x + 132, W - 160);
     step(me, foe, dt); step(foe, me, dt);
-    if (mode === 'ko') { endT += real; if (endT > 2.6) finish(false); }
+    if (mode === 'ko') {
+      endT += real;
+      if (gloat >= 0) dance(real);
+      if (endT > (gloat >= 0 ? 7.6 : 2.6)) { gloat = -1; foe.dir = -1; finish(false); }
+    }
   }
 
   function hud() {
@@ -598,7 +635,7 @@
     if (Math.random() < .06) { const x = rand(0, W), y = rand(100, 190); R('#ffffff', x - 1, y - 5, 3, 11); R('#ffffff', x - 5, y - 1, 11, 3); }
     ctx.drawImage(ringLayer, 0, 0);
     // referee keeps an eye on things
-    if (mode !== 'count' && mode !== 'ko') return;
+    if (mode !== 'count' && (mode !== 'ko' || gloat >= 0)) return;
     const rx = Math.round(clamp((me.x + foe.x) / 2, 60, W - 60)), ry = 314;
     const count = mode === 'count';
     ctx.save(); ctx.translate(rx, ry + 5); ctx.scale(1.5, 1.5); ctx.translate(-rx, -ry - 5);

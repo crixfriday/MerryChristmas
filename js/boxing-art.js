@@ -107,25 +107,23 @@
       if (!mouth(P, mood, 44, 40)) { P.stamp(43, 40, ['k........k', '.kk....kk.', '...kkkk...'], { k: '#8a2f38' }); P.stamp(46, 43, ['llll'], { l: '#e8707a' }); }
       P.stamp(31, 36, ['pppp', 'pppp'], { p: '#ee8b7d' });
     },
-    // the Jungle CEO: layered black hair, sunglasses, sharp jaw, smirk
+    // the Jungle CEO: side-swept black hair, aviators, clean jaw, one-sided smile
     ceo(P, mood) {
-      const hair = '#1a1828', mid = '#31335a', shine = '#5f6cb0', skin = '#efbe98', shadow = '#cf8f6e';
-      P.poly([[13, 24], [15, 12], [26, 4], [42, 3], [50, 9], [40, 14], [27, 26], [25, 42], [18, 45], [19, 38], [13, 40]], hair);
-      P.poly([[23, 17], [46, 14], [50, 24], [50, 30], [52.5, 36], [50, 37], [50, 41], [47, 46], [41, 50], [34, 48], [26, 42], [21, 32]], skin);
-      P.line(27, 42, 35, 47, shadow); P.line(35, 47, 41, 48, shadow);
-      P.oval(23, 32, 4, 6, skin, { shade: 1 }); P.line(22, 30, 24, 33, shadow);
-      P.poly([[14, 26], [15, 13], [23, 5], [35, 1], [47, 3], [54, 10], [57, 19], [54, 18], [52, 24], [49, 16], [46, 23], [42, 15], [36, 21], [36, 16], [30, 23], [27, 21], [26, 33], [22, 24], [19, 34], [17, 29]], hair);
-      P.line(21, 11, 31, 5, mid); P.line(23, 12, 34, 6, shine); P.line(37, 5, 48, 8, shine); P.line(41, 8, 50, 14, mid); P.line(34, 9, 30, 19, mid); P.line(19, 14, 17, 24, mid); P.line(44, 9, 46, 19, mid);
-      // sunglasses with a gold bar; a hit knocks them crooked
-      const d = mood === 'hurt' ? 4 : mood === 'ko' ? 6 : 0;
-      if (d) eyes(P, mood, 36, 47, 25, '#3a2a5c');
-      else { P.line(32, 21, 40, 20, hair); P.line(45, 20, 51, 21, hair); }
-      P.poly([[31, 25 + d], [43, 24 + d], [42, 30 + d], [39, 33 + d], [34, 33 + d], [31, 29 + d]], '#171426', { shade: 0 });
-      P.poly([[45, 24 + d], [54, 25 + d], [53, 30 + d], [50, 32 + d], [46, 31 + d]], '#171426', { shade: 0 });
-      P.line(31, 24 + d, 43, 23 + d, '#f0bd3a'); P.line(43, 24 + d, 45, 24 + d, '#f0bd3a'); P.line(45, 23 + d, 54, 24 + d, '#f0bd3a'); P.line(31, 25 + d, 25, 30, '#14111f');
-      P.line(33, 31 + d, 38, 26 + d, '#7b86d6'); P.line(34, 32 + d, 35, 31 + d, '#7b86d6'); P.dot(39, 26 + d, '#ffffff'); P.dot(38, 27 + d, '#ffffff'); P.line(47, 29 + d, 50, 26 + d, '#7b86d6'); P.dot(51, 26 + d, '#ffffff');
-      P.line(50, 37, 52, 36, shadow);
-      if (!mouth(P, mood, 41, 41)) { P.stamp(40, 41, ['........k', 'k.....kk.', '.kkkkk...'], { k: '#7a2f2e' }); P.stamp(43, 43, ['wwww'], { w: '#ffffff' }); }
+      const hair = '#1b1929', mid = '#353761', shine = '#6d7ac0', skin = '#f3c29c', shadow = '#d29270';
+      P.poly([[14, 22], [20, 8], [34, 4], [47, 8], [40, 16], [26, 26], [24, 43], [19, 41], [14, 33]], hair);          // back of the hair
+      P.poly([[22, 18], [46, 14], [50, 24], [50, 34], [48, 41], [44, 47], [40, 50], [34, 49], [27, 44], [23, 36]], skin);
+      P.line(27, 43, 34, 48, shadow); P.line(46, 36, 47, 38, shadow); P.line(44, 39, 46, 39, shadow);                  // jaw and nose
+      P.oval(23, 32, 3, 5, skin, { shade: 1 }); P.line(22, 31, 24, 33, shadow); P.dot(23, 37, '#ffd45a'); P.dot(23, 38, '#f0a81c');
+      P.poly([[15, 30], [13, 18], [18, 9], [27, 3], [39, 1], [49, 5], [55, 13], [55, 22], [52, 27], [50, 19], [46, 15], [44, 21], [38, 24], [40, 17], [33, 22], [27, 24], [29, 19], [26, 23], [27, 34], [25, 39], [22, 27], [19, 28], [19, 37]], hair);
+      P.line(20, 14, 28, 7, mid); P.line(23, 13, 33, 6, shine); P.line(34, 6, 44, 5, shine); P.line(45, 6, 52, 12, mid); P.line(47, 10, 36, 19, mid); P.line(48, 12, 41, 19, shine); P.line(17, 19, 17, 27, mid); P.line(41, 10, 30, 19, mid);
+      const d = mood === 'hurt' ? 5 : mood === 'ko' ? 7 : 0;
+      if (d) eyes(P, mood, 35, 46, 27, '#3a2a5c');
+      P.line(31, 23, 34, 22, hair); P.line(34, 22, 40, 22, hair); P.line(44, 22, 49, 22, hair);                        // brows
+      P.poly([[29, 25 + d], [41, 25 + d], [41, 29 + d], [38, 33 + d], [33, 33 + d], [30, 30 + d]], '#15121f', { shade: 0 });
+      P.poly([[43, 25 + d], [52, 25 + d], [51, 30 + d], [49, 32 + d], [45, 32 + d], [43, 29 + d]], '#15121f', { shade: 0 });
+      P.line(29, 24 + d, 41, 24 + d, '#ffd45a'); P.line(41, 25 + d, 43, 25 + d, '#ffd45a'); P.line(43, 24 + d, 52, 24 + d, '#ffd45a'); P.line(29, 25 + d, 25, 30, '#c99a2e');
+      P.line(31, 30 + d, 35, 26 + d, '#5b64b4'); P.line(33, 31 + d, 37, 27 + d, '#8f9ae8'); P.dot(38, 27 + d, '#ffffff'); P.line(45, 29 + d, 48, 26 + d, '#8f9ae8'); P.dot(49, 26 + d, '#ffffff');
+      if (!mouth(P, mood, 37, 40)) { P.line(38, 43, 42, 44, '#8c3b3a'); P.line(42, 44, 46, 42, '#8c3b3a'); P.dot(47, 41, '#8c3b3a'); P.line(41, 43, 44, 43, '#ffffff'); P.line(41, 46, 43, 46, shadow); }
     },
     snow(P, mood) {
       P.oval(30, 31, 20, 19, '#eef4ff', { shade: 4 });

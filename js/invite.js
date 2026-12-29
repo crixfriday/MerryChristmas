@@ -26,7 +26,7 @@
     const nav = document.querySelector('[data-target]');
     if (!nav || document.getElementById('invite-again')) return;
     const a = document.createElement('a');
-    a.id = 'invite-again'; a.href = 'boxing.html?v=11'; a.textContent = 'Secret invitation';
+    a.id = 'invite-again'; a.href = 'boxing.html?v=12'; a.textContent = 'Secret invitation';
     nav.parentElement.appendChild(a);
   }
 
@@ -39,7 +39,7 @@
     box.innerHTML = '<div class="letter"><div class="seal">?</div>' +
       '<h2 id="invite-title">Something is happening&hellip;</h2>' +
       '<p>All 8 bananas are gone, and someone in the jungle has noticed. A sealed invitation has arrived for STH. It does not say who sent it.</p>' +
-      '<a href="boxing.html?v=11">Accept the invitation</a>' +
+      '<a href="boxing.html?v=12">Accept the invitation</a>' +
       '<button type="button">Not yet</button></div>';
     box.querySelector('button').addEventListener('click', () => box.remove());
     document.body.appendChild(box);

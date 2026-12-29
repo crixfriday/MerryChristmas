@@ -35,6 +35,7 @@ button, a { font-family: inherit; cursor: pointer; }
 
 #shout { position: absolute; left: 0; right: 0; top: 29%; text-align: center; font-size: clamp(14px, 4vw, 30px); text-shadow: 3px 3px 0 #b5122b, -2px -2px 0 #000; pointer-events: none; opacity: 0; transform: scale(.6); transition: opacity .15s, transform .15s; padding: 0 12px; line-height: 1.5; }
 #shout.on { opacity: 1; transform: scale(1); }
+#shout.high { top: 19%; }
 
 #pad { position: absolute; inset: auto 0 0 0; height: 0; }
 #stick-zone { position: absolute; left: 0; bottom: 0; width: 42vw; height: calc(var(--vh, 1vh) * 62); touch-action: none; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>Christmas Fight Night</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/boxing.css?v=11" />
+<link rel="stylesheet" href="css/boxing.css?v=12" />
 </head>
 <body>
 <main id="game">
@@ -59,7 +59,7 @@
     </div>
   </section>
 
-  <span id="build">v11</span>
+  <span id="build">v12</span>
 
   <div id="rotate">
     <div class="phone"></div>
@@ -72,12 +72,12 @@
   // if anything breaks, say so on screen so a screenshot shows what happened
   addEventListener('error', e => {
     const b = document.getElementById('build');
-    b.textContent = 'v11 problem: ' + (e.message || 'a file did not load: ' + ((e.target && (e.target.src || e.target.href)) || '')).slice(0, 140);
+    b.textContent = 'v12 problem: ' + (e.message || 'a file did not load: ' + ((e.target && (e.target.src || e.target.href)) || '')).slice(0, 140);
     b.style.cssText = 'color:#ff8d8d;z-index:20;background:#000;padding:3px';
   }, true);
 </script>
 <script src="js/nozoom.js?v=1"></script>
-<script src="js/boxing-art.js?v=11"></script>
-<script src="js/boxing.js?v=11"></script>
+<script src="js/boxing-art.js?v=12"></script>
+<script src="js/boxing.js?v=12"></script>
 </body>
 </html>
