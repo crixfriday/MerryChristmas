@@ -551,28 +551,42 @@
       crowd.push({ c: v.c, x, y: 92 + row * 30 + rnd() * 6, phase: rnd() * 7, row });
     }
   }
-  function drawArena(t) {
-    const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-    ctx.drawImage(backdrop, 0, 0);
-    const hype = mode === 'ko' || mode === 'between' ? 7 : 2.2;
-    let row = 0;
-    crowd.forEach(p => {
-      if (p.row !== row) { row = p.row; R('rgba(20,13,36,.28)', 0, 92 + (row - 1) * 30, W, 60); }
-      ctx.drawImage(p.c, p.x, Math.round(p.y - Math.max(0, Math.sin(t * (hype > 3 ? 9 : 2.4) + p.phase)) * hype));
-    });
-    R('rgba(13,10,26,.45)', 0, 92, W, 130);
-    if (Math.random() < .06) { const x = rand(0, W), y = rand(100, 190); R('#ffffff', x - 1, y - 5, 3, 11); R('#ffffff', x - 5, y - 1, 11, 3); }
+  /* the ring never changes, so it is painted once; the crowd is repainted
+     eight times a second rather than sixty */
+  let ringLayer = null, crowdLayer = null, crowdTick = -1;
+  function paintRing() {
+    const v = mkCanvas(W, H), g = v.g; ringLayer = v.c;
+    const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
     R('#1d2a63', 0, 214, W, 30); R('#ffd45a', 0, 214, W, 3); R('#ffd45a', 0, 241, W, 3);
-    ctx.font = '13px "Press Start 2P", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#f3e6b4';
-    for (let x = W * .2; x < W; x += W * .6) ctx.fillText('MERRY FIGHTMAS', x, 236);
-    ctx.fillText('STH x CRIX', W * .5, 236);
+    g.font = '13px "Press Start 2P", monospace'; g.textAlign = 'center'; g.fillStyle = '#f3e6b4';
+    for (let x = W * .2; x < W; x += W * .6) g.fillText('MERRY FIGHTMAS', x, 236);
+    g.fillText('STH x CRIX', W * .5, 236);
     // ropes and posts
     ['#e8434f', '#f4efe6', '#e8434f'].forEach((c, i) => { R('rgba(0,0,0,.4)', 14, 253 + i * 11, W - 28, 3); R(c, 14, 250 + i * 11, W - 28, 3); });
     [10, W - 28].forEach(x => { R('#1b1024', x - 2, 208, 22, 90); R('#8b8fb8', x, 210, 18, 86); R('#c6c9e8', x + 2, 210, 4, 86); [222, 244, 266].forEach((y, i) => R(i === 1 ? '#2e8b47' : '#c8323c', x, y, 18, 12)); });
     // canvas floor
     R('#c99c66', 0, 284, W, H - 284); R('#e2bd84', 30, 298, W - 60, 90); R('#1b1024', 0, 282, W, 3);
     for (let i = 0; i < 220; i++) R(i % 2 ? '#d3ad75' : '#eecb94', (i * 97.3) % W, 300 + (i * 53.7) % 86, 2, 2);
-    ctx.fillStyle = 'rgba(190,70,70,.28)'; ctx.font = '30px "Press Start 2P", monospace'; ctx.fillText('STH x CEO', W / 2, 376);
+    g.fillStyle = 'rgba(190,70,70,.28)'; g.font = '30px "Press Start 2P", monospace'; g.fillText('STH x CEO', W / 2, 376);
+  }
+  function paintCrowd(t) {
+    const g = crowdLayer.g;
+    g.drawImage(backdrop, 0, 0);
+    const hype = mode === 'ko' || mode === 'between' ? 7 : 2.2;
+    let row = 0;
+    crowd.forEach(p => {
+      if (p.row !== row) { row = p.row; g.fillStyle = 'rgba(20,13,36,.28)'; g.fillRect(0, 92 + (row - 1) * 30, W, 60); }
+      g.drawImage(p.c, p.x, Math.round(p.y - Math.max(0, Math.sin(t * (hype > 3 ? 9 : 2.4) + p.phase)) * hype));
+    });
+    g.fillStyle = 'rgba(13,10,26,.45)'; g.fillRect(0, 92, W, 130);
+  }
+  function drawArena(t) {
+    const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+    const tick = Math.floor(t * 8);
+    if (tick !== crowdTick) { crowdTick = tick; paintCrowd(tick / 8); }
+    ctx.drawImage(crowdLayer.c, 0, 0);
+    if (Math.random() < .06) { const x = rand(0, W), y = rand(100, 190); R('#ffffff', x - 1, y - 5, 3, 11); R('#ffffff', x - 5, y - 1, 11, 3); }
+    ctx.drawImage(ringLayer, 0, 0);
     // referee keeps an eye on things
     if (mode !== 'count' && mode !== 'ko') return;
     const rx = Math.round(clamp((me.x + foe.x) / 2, 60, W - 60)), ry = 314;
@@ -589,8 +603,9 @@
   function resize() {
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
     W = Math.round(clamp(H * aspect, 640, 920));
-    canvas.width = W; canvas.height = H; ctx.imageSmoothingEnabled = false;
-    paintBackdrop();
+    // Safari counts vh with its toolbars hidden, so measure what can really be seen
+    document.documentElement.style.setProperty('--vh', window.innerHeight / 100 + 'px');
+    if (canvas.width !== W || !backdrop) { canvas.width = W; canvas.height = H; ctx.imageSmoothingEnabled = false; paintBackdrop(); crowdLayer = mkCanvas(W, H); crowdTick = -1; paintRing(); }
   }
 
   /* everything in the ring sits on the same two-unit pixel grid */
@@ -598,9 +613,14 @@
   const block = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(snap(x), snap(y), snap(w), snap(h)); };
   function drawOne(f) {
     // poses move in steps, like hand-drawn frames
-    const tick = Math.floor(now * 14) / 14;
-    window.BoxArt.draw(f.id, f.pose, tick, f.hp / f.max < .45, f.s.img, f.flash > 0);
-    f.s.g.putImageData(f.s.img, 0, 0);
+    const tick = Math.floor(now * 14), p = f.pose, hurtBadly = f.hp / f.max < .45, lit = f.flash > 0;
+    const px = v => Math.round(v / 2);
+    const key = [f.id, px(p.lean), px(p.bob), px(p.lift), px(p.front[0]), px(p.front[1]), px(p.back[0]), px(p.back[1]), px(p.feet[0]), px(p.feet[1]), px(p.tilt * 8), p.mood, tick >> 1, hurtBadly, lit].join();
+    if (key !== f.s.key) {
+      f.s.key = key;
+      window.BoxArt.draw(f.id, p, tick / 14, hurtBadly, f.s.img, lit);
+      f.s.g.putImageData(f.s.img, 0, 0);
+    }
     const x = snap(f.x), y = FLOOR + 10, img = f.s.c;
     block(x - 46, y - 8, 92, 8, 'rgba(60,30,30,.3)'); block(x - 34, y - 12, 68, 16, 'rgba(60,30,30,.18)');
     if (f === foe && ceoMode) {              // boss aura
@@ -726,11 +746,13 @@
   });
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
   addEventListener('resize', resize);
+  addEventListener('orientationchange', () => setTimeout(resize, 350));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
 
   for (let i = 0; i < 46; i++) flakes.push({ x: Math.random(), y: Math.random() * H, v: rand(.25, .7) });
   resize();
   reset(me, lane()[0], 100); reset(foe, lane()[1], BOSSES[0].hp);
-  if (document.fonts) document.fonts.ready.then(paintBackdrop);
+  if (document.fonts) document.fonts.ready.then(() => { paintBackdrop(); paintRing(); crowdTick = -1; });
   requestAnimationFrame(frame);
 
   // used by automated tests
