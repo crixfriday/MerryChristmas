@@ -84,52 +84,48 @@
   }
 
   const HEAD = {
-    // her: monkey with shoulder-length black hair, round black glasses
+    // her, three-quarter view so she looks at whoever is in front of her
     sth(P, mood) {
-      const hair = '#2a1b24', sheen = '#5a3d4c', fur = '#9a5c36', face = '#edb88e';
-      P.poly([[12, 14], [24, 4], [40, 5], [50, 14], [53, 28], [55, 44], [52, 54], [44, 52], [43, 40], [18, 40], [17, 52], [8, 55], [5, 46], [8, 28]], hair);   // hair behind
-      P.oval(9, 29, 7, 8, fur); P.oval(9, 29, 4, 5, face, flat); P.line(9, 26, 11, 29, '#c9805e');                   // ears
-      P.oval(51, 29, 4, 7, fur); P.oval(51, 29, 2, 4, face, flat);
-      P.oval(31, 28, 18, 19, fur);
-      P.oval(26, 27, 9, 10, face, flat); P.oval(39, 27, 9, 10, face, flat);                                         // face mask
-      P.oval(33, 39, 13, 9, face, { shade: 2, line: false });                                                       // muzzle
-      P.poly([[31, 6], [19, 8], [12, 17], [9, 30], [9, 44], [16, 48], [15, 30], [19, 21], [27, 17], [31, 12]], hair, { shade: 0, line: false });      // parted fringe
-      P.poly([[31, 6], [43, 8], [50, 17], [52, 30], [51, 46], [45, 46], [47, 30], [43, 22], [36, 17], [31, 12]], hair, { shade: 0, line: false });
-      P.line(16, 30, 19, 21, '#140c12'); P.line(19, 21, 27, 17, '#140c12'); P.line(27, 17, 31, 12, '#140c12'); P.line(31, 12, 36, 17, '#140c12'); P.line(36, 17, 43, 22, '#140c12'); P.line(43, 22, 46, 30, '#140c12');
-      P.line(31, 7, 31, 11, '#8a5a48');
-      P.line(18, 13, 26, 9, sheen); P.line(17, 15, 21, 12, sheen); P.line(38, 9, 45, 14, sheen); P.line(12, 24, 12, 36, sheen); P.line(49, 24, 49, 36, sheen);
-      P.line(22, 19, 27, 18, '#3a2028'); P.line(37, 18, 42, 19, '#3a2028');                                         // brows
-      eyes(P, mood, 25, 40, 27, '#6b3418');
-      [25, 40].forEach(x => {                                                                                       // round glasses
-        for (let a = 0; a < 64; a++) { const t = a / 64 * Math.PI * 2; P.dot(x + Math.cos(t) * 6.4, 27 + Math.sin(t) * 6, INK); }
-        P.dot(x - 4, 24, '#ffffff'); P.dot(x - 3, 23, '#ffffff');
-      });
-      P.line(31, 26, 34, 26, INK); P.line(18, 26, 13, 28, INK);
-      P.stamp(32, 34, ['n..n'], { n: '#8a4a34' });
-      if (!mouth(P, mood, 31, 40)) { P.stamp(28, 39, ['k.........k', '.kk.....kk.', '...kkkkk...'], { k: '#7a2f30' }); P.stamp(31, 42, ['lllll'], { l: '#d97f70' }); }
-      P.stamp(20, 35, ['ppp', 'ppp'], { p: '#e8877a' }); P.stamp(44, 35, ['pp', 'pp'], { p: '#e8877a' });
+      const hair = '#2b1c2a', mid = '#4a3046', shine = '#7d5570', fur = '#96592f', face = '#f2bf93';
+      P.poly([[9, 30], [10, 17], [19, 7], [33, 3], [46, 7], [52, 15], [52, 22], [40, 18], [30, 30], [27, 44], [30, 53], [20, 57], [8, 54], [5, 45], [9, 38]], hair);   // hair down the back
+      P.oval(34, 28, 17, 19, fur);
+      P.oval(37, 27, 9, 11, face, flat); P.oval(48, 27, 6, 9, face, flat);
+      P.oval(45, 39, 11, 8, face, { shade: 2 }); P.oval(39, 36, 8, 7, face, flat);                        // muzzle, pushed forward
+      P.poly([[13, 27], [13, 15], [21, 6], [34, 3], [46, 7], [52, 16], [52, 21], [46, 15], [40, 13], [33, 16], [29, 22], [28, 33], [25, 44], [27, 52], [19, 49], [15, 38]], hair);
+      P.oval(19, 31, 7, 8, fur); P.oval(19, 31, 4, 5, face, { shade: 1, line: false }); P.line(18, 29, 21, 31, '#c47a55'); P.line(21, 31, 20, 34, '#c47a55');   // ear
+      P.line(27, 17, 25, 30, hair); P.line(28, 17, 26, 30, hair); P.line(25, 31, 23, 47, mid);
+      P.line(20, 11, 28, 7, mid); P.line(22, 12, 33, 7, shine); P.line(35, 7, 41, 8, shine); P.line(12, 19, 11, 27, mid); P.line(10, 42, 12, 51, mid); P.line(17, 40, 20, 50, mid);
+      P.poly([[18, 9], [11, 4], [10, 13]], '#e8343f', { shade: 1 }); P.poly([[19, 9], [25, 3], [27, 11]], '#e8343f', { shade: 1 }); P.oval(19, 9, 2, 2, '#ffd45a', { shade: 1 });   // Christmas bow
+      P.line(33, 19, 40, 18, '#3a2028'); P.line(46, 18, 50, 19, '#3a2028');
+      if (mood === 'normal') {                                  // big eyes looking ahead
+        P.stamp(34, 23, ['.kkkk.', 'kkkkkk', 'wwnkgk', 'wnkkkk', 'wnkkkk', 'wwnnkw', '.wwww.'], { k: INK, w: '#ffffff', n: '#8a4a22', g: '#ffffff' });
+        P.stamp(46, 23, ['.kkk.', 'kkkkk', 'wnkgk', 'wkkkk', 'wnkkk', 'wnnkw', '.www.'], { k: INK, w: '#ffffff', n: '#8a4a22', g: '#ffffff' });
+      } else eyes(P, mood, 37, 48, 27, '#6b3418');
+      for (let a = 0; a < 80; a++) { const t = a / 80 * Math.PI * 2; P.dot(37 + Math.cos(t) * 6.4, 27 + Math.sin(t) * 6.2, INK); P.dot(48.5 + Math.cos(t) * 4.4, 27 + Math.sin(t) * 6, INK); }
+      P.line(43, 25, 44, 25, INK); P.line(31, 26, 25, 29, INK); P.dot(33, 23, '#ffffff'); P.dot(34, 22, '#ffffff');
+      P.stamp(52, 35, ['n.n', '...'], { n: '#8a4a34' });
+      if (!mouth(P, mood, 44, 40)) { P.stamp(43, 40, ['k........k', '.kk....kk.', '...kkkk...'], { k: '#8a2f38' }); P.stamp(46, 43, ['llll'], { l: '#e8707a' }); }
+      P.stamp(31, 36, ['pppp', 'pppp'], { p: '#ee8b7d' });
     },
-    // the Jungle CEO: soft black hair falling over the forehead, glasses, smirk
+    // the Jungle CEO: layered black hair, sunglasses, sharp jaw, smirk
     ceo(P, mood) {
-      const hair = '#1b1a2c', sheen = '#3d4578', skin = '#eab793';
-      P.poly([[13, 20], [20, 8], [34, 4], [47, 9], [52, 20], [50, 34], [44, 38], [40, 20], [20, 24], [17, 40], [11, 33]], hair);   // back of the hair
-      P.oval(14, 29, 4, 6, skin); P.line(13, 27, 15, 31, '#c4876a');
-      P.poly([[18, 16], [44, 15], [48, 26], [47, 37], [42, 45], [34, 50], [27, 49], [20, 43], [16, 34]], skin);     // sharp jaw
-      // fringe: long soft locks that hang down, swept to one side
-      P.poly([[14, 22], [17, 11], [25, 5], [36, 3], [47, 8], [52, 17], [51, 29], [48, 24], [46, 27], [43, 19], [41, 23], [36, 17], [33, 23], [29, 18], [24, 25], [23, 20], [19, 27], [18, 33], [15, 30]], hair);
-      P.poly([[15, 22], [21, 20], [20, 33], [17, 40], [15, 33]], hair, { shade: 0 });
-      P.line(22, 11, 33, 7, sheen); P.line(25, 14, 33, 10, sheen); P.line(38, 8, 47, 14, sheen); P.line(40, 11, 44, 18, sheen); P.line(20, 16, 19, 24, sheen);
-      P.line(22, 24, 29, 23, '#231a2e'); P.line(22, 23, 28, 22, '#231a2e'); P.line(35, 23, 43, 22, '#231a2e'); P.line(36, 22, 43, 21, '#231a2e');
-      eyes(P, mood, 26, 40, 29, '#3a2a5c');
-      if (mood !== 'ko' && mood !== 'happy' && mood !== 'hurt') { P.line(24, 27, 28, 27, INK); P.line(38, 27, 42, 27, INK); }   // relaxed lids
-      [26, 40].forEach(x => {                                                                                       // thin frames
-        P.line(x - 4, 25, x + 4, 25, '#14111f'); P.line(x - 4, 34, x + 4, 34, '#14111f'); P.line(x - 5, 26, x - 5, 33, '#14111f'); P.line(x + 5, 26, x + 5, 33, '#14111f');
-        P.dot(x - 3, 27, '#ffffff'); P.dot(x - 4, 28, '#ffffff'); P.line(x + 2, 33, x + 4, 31, '#bcd2ff');
-      });
-      P.line(31, 28, 35, 28, '#14111f'); P.line(20, 28, 16, 28, '#14111f');
-      P.stamp(33, 34, ['.s', '.s', 'ss'], { s: '#c4876a' });
-      if (!mouth(P, mood, 33, 42)) { P.stamp(29, 41, ['.........k', 'k......kk.', '.kkkkkk...'], { k: '#6e2b2e' }); P.stamp(32, 43, ['wwww'], { w: '#ffffff' }); }
-      P.line(29, 47, 35, 47, '#d39c7b');
+      const hair = '#1a1828', mid = '#31335a', shine = '#5f6cb0', skin = '#efbe98', shadow = '#cf8f6e';
+      P.poly([[13, 24], [15, 12], [26, 4], [42, 3], [50, 9], [40, 14], [27, 26], [25, 42], [18, 45], [19, 38], [13, 40]], hair);
+      P.poly([[23, 17], [46, 14], [50, 24], [50, 30], [52.5, 36], [50, 37], [50, 41], [47, 46], [41, 50], [34, 48], [26, 42], [21, 32]], skin);
+      P.line(27, 42, 35, 47, shadow); P.line(35, 47, 41, 48, shadow);
+      P.oval(23, 32, 4, 6, skin, { shade: 1 }); P.line(22, 30, 24, 33, shadow);
+      P.poly([[14, 26], [15, 13], [23, 5], [35, 1], [47, 3], [54, 10], [57, 19], [54, 18], [52, 24], [49, 16], [46, 23], [42, 15], [36, 21], [36, 16], [30, 23], [27, 21], [26, 33], [22, 24], [19, 34], [17, 29]], hair);
+      P.line(21, 11, 31, 5, mid); P.line(23, 12, 34, 6, shine); P.line(37, 5, 48, 8, shine); P.line(41, 8, 50, 14, mid); P.line(34, 9, 30, 19, mid); P.line(19, 14, 17, 24, mid); P.line(44, 9, 46, 19, mid);
+      // sunglasses with a gold bar; a hit knocks them crooked
+      const d = mood === 'hurt' ? 4 : mood === 'ko' ? 6 : 0;
+      if (d) eyes(P, mood, 36, 47, 25, '#3a2a5c');
+      else { P.line(32, 21, 40, 20, hair); P.line(45, 20, 51, 21, hair); }
+      P.poly([[31, 25 + d], [43, 24 + d], [42, 30 + d], [39, 33 + d], [34, 33 + d], [31, 29 + d]], '#171426', { shade: 0 });
+      P.poly([[45, 24 + d], [54, 25 + d], [53, 30 + d], [50, 32 + d], [46, 31 + d]], '#171426', { shade: 0 });
+      P.line(31, 24 + d, 43, 23 + d, '#f0bd3a'); P.line(43, 24 + d, 45, 24 + d, '#f0bd3a'); P.line(45, 23 + d, 54, 24 + d, '#f0bd3a'); P.line(31, 25 + d, 25, 30, '#14111f');
+      P.line(33, 31 + d, 38, 26 + d, '#7b86d6'); P.line(34, 32 + d, 35, 31 + d, '#7b86d6'); P.dot(39, 26 + d, '#ffffff'); P.dot(38, 27 + d, '#ffffff'); P.line(47, 29 + d, 50, 26 + d, '#7b86d6'); P.dot(51, 26 + d, '#ffffff');
+      P.line(50, 37, 52, 36, shadow);
+      if (!mouth(P, mood, 41, 41)) { P.stamp(40, 41, ['........k', 'k.....kk.', '.kkkkk...'], { k: '#7a2f2e' }); P.stamp(43, 43, ['wwww'], { w: '#ffffff' }); }
     },
     snow(P, mood) {
       P.oval(30, 31, 20, 19, '#eef4ff', { shade: 4 });
@@ -165,7 +161,7 @@
     sth:  { sleeve: '#8ec6f0', top: '#a3d2f5', pants: '#3a4a7c', belt: '#c99a5b', glove: '#e8343f', cuff: '#f7f1e4', tall: 0 },
     snow: { sleeve: '#e6efff', top: '#eef5ff', pants: '#3f8f5a', belt: '#2b5f3d', glove: '#2f74d8', cuff: '#f7f1e4', tall: 2 },
     deer: { sleeve: '#a86f48', top: '#a86f48', pants: '#c81f3a', belt: '#f7f1e4', glove: '#2f9a55', cuff: '#f7f1e4', tall: 3 },
-    ceo:  { sleeve: '#2c2842', top: '#f4f2ec', pants: '#59618f', belt: '#f0bd3a', glove: '#8a47f0', cuff: '#f0bd3a', tall: 7 }
+    ceo:  { sleeve: '#2c2842', top: '#f4f2ec', pants: '#4d5482', belt: '#f0bd3a', glove: '#8a47f0', cuff: '#f0bd3a', tall: 11 }
   };
   const shade = h => '#' + rgb(h).map(v => (v * .74 | 0).toString(16).padStart(2, '0')).join('');
   const P = Painter(SW, SH);
@@ -179,12 +175,11 @@
     P.rect(Math.round(x + 2), Math.round(y - 5), 3, 2, '#ffffff');
   }
   function arm(id, L, sx, sy, hx, hy, near) {
-    const d = Math.hypot(hx - sx, hy - sy), bend = Math.max(0, 31 - d) * .4 + 3;
+    const d = Math.hypot(hx - sx, hy - sy), bend = Math.max(0, 31 - d) * .3 + 5;
     const ex = (sx + hx) / 2 - bend * .5, ey = (sy + hy) / 2 + bend, c = near ? L.sleeve : shade(L.sleeve);
     P.limb(sx, sy, ex, ey, 6, 4.8, c); P.limb(ex, ey, hx, hy, 4.8, 4, c);
-    const mx = ex + (hx - ex) * .55, my = ey + (hy - ey) * .55;
-    if (id === 'sth') { P.line(sx - 1, sy + 3, ex, ey + 2, '#5f98c8'); P.oval(mx, my, 3.5, 3.5, '#f3e7cf', { shade: 1 }); }
-    if (id === 'ceo') { P.line(sx, sy - 3, ex, ey - 2, '#a577ff'); P.oval(mx, my, 3, 3.5, '#f0bd3a', { shade: 1 }); }
+    if (id === 'sth') P.line(sx - 1, sy + 3, ex, ey + 2, '#5f98c8');
+    if (id === 'ceo') P.line(sx, sy - 3, ex, ey - 2, '#a577ff');
     glove(L, hx, hy, Math.atan2(hy - ey, hx - ex) * .6);
   }
 
@@ -230,7 +225,8 @@
       P.line(cx - 4, cy - 9, cx - 6, cy + 1, '#a577ff'); P.line(cx + 8, cy - 9, cx + 12, cy, '#a577ff');
       P.line(cx - 2, cy - 8, cx + 2, cy - 4, '#e6e9f8'); P.line(cx + 2, cy - 4, cx + 7, cy - 8, '#e6e9f8'); P.rect(Math.round(cx + 1), Math.round(cy - 4), 3, 3, '#f0bd3a');
       P.rect(Math.round(hx - 9), Math.round(hy - 3), 19, 4, '#14111f'); P.rect(Math.round(hx), Math.round(hy - 3), 5, 4, L.belt);
-      P.oval(cx - 11, cy - 7, 5, 3, '#f0bd3a', { shade: 1 });
+      P.poly([[cx - 11, cy - 8], [cx - 9, cy - 17], [cx - 2, cy - 9]], '#2c2842', { shade: 1 }); P.poly([[cx + 6, cy - 9], [cx + 13, cy - 16], [cx + 13, cy - 7]], '#2c2842', { shade: 1 });
+      P.line(cx - 9, cy - 16, cx - 3, cy - 9, '#a577ff'); P.line(cx + 12, cy - 15, cx + 7, cy - 9, '#a577ff');
     } else if (id === 'snow') {
       P.oval((cx + hx) / 2, (cy + hy) / 2 - 1, 16, 17, L.top, { shade: 4 });
       [-3, 4, 11].forEach(d => { P.oval(cx + 6, cy + d, 2, 2, '#2a2436'); P.dot(cx + 5, cy + d - 1, '#ffffff'); });
@@ -272,7 +268,7 @@
     const chinX = Math.round(CX + lean * 1.3 + 3), chinY = Math.round(BASE - 60 - tall + bob + o.tilt * 4);
     const glx = a => CX + a[0] / 2, gly = a => BASE + a[1] / 2 - tall * .7 + bob * .5;
     behind(id, cx, cy, hipX, hipY, t, Math.max(0, lean) + lift);
-    arm(id, L, cx - 4, cy - 3, glx(o.back), gly(o.back), false);
+    arm(id, L, cx - 7, cy - 1, glx(o.back), gly(o.back), false);
     leg(id, L, hipX - 5, hipY, CX + o.feet[0] / 2, BASE - lift, false);
     leg(id, L, hipX + 5, hipY, CX + o.feet[1] / 2, BASE - lift * .3, true);
     torso(id, L, cx, cy, hipX, hipY);
@@ -280,15 +276,21 @@
     if (id === 'deer') { P.limb(cx - 8, chinY + 2, cx + 10, chinY + 2, 2.5, 2.5, '#2e8b47'); P.oval(cx + 3, chinY + 6, 3, 3, '#f0bd3a', { shade: 1 }); }
     blit(head(id, o.mood), chinX - CHIN[0], chinY - CHIN[1] + 3);
     if (hurtBadly && id !== 'ceo') { P.rect(chinX + 9, chinY - 14, 8, 4, '#f2d6ae'); P.rect(chinX + 12, chinY - 14, 2, 4, '#c99a70'); }
-    arm(id, L, cx + 3, cy + 3, glx(o.front), gly(o.front), true);
+    arm(id, L, cx + 4, cy + 1, glx(o.front), gly(o.front), true);
     if (flash) for (let i = 0; i < P.px.length; i++) { const v = P.px[i]; if (v) P.px[i] = ((v >>> 1) & 0x7f7f7f) + 0xff808080 >>> 0; }
     new Uint32Array(out.data.buffer).set(P.px);
   }
 
   /* a centred, square portrait of a head on a sunburst */
-  const BURST = { sth: ['#4a86b8', '#2f5f8f'], ceo: ['#7c46c4', '#44227c'], snow: ['#3f8f6a', '#2a6b50'], deer: ['#c2495a', '#9c2f44'] };
+  const BURST = { mystery: ['#3a2f5e', '#251d40'], sth: ['#4a86b8', '#2f5f8f'], ceo: ['#7c46c4', '#44227c'], snow: ['#3f8f6a', '#2a6b50'], deer: ['#c2495a', '#9c2f44'] };
+  function mystery() {
+    const q = Painter(HW, HH);
+    q.oval(30, 30, 19, 21, '#171230', { shade: 0 }); q.poly([[8, 57], [16, 46], [44, 46], [52, 57]], '#171230', { shade: 0 });
+    q.stamp(25, 20, ['.yyyyyyyy.', 'yyyyyyyyyy', 'yyy....yyy', 'yyy....yyy', '......yyy.', '.....yyy..', '....yyy...', '....yyy...', '..........', '....yyy...', '....yyy...'], { y: '#ffd45a' });
+    return q.px;
+  }
   function portrait(id) {
-    const src = head(id, 'normal');
+    const src = id === 'mystery' ? mystery() : head(id, 'normal');
     let x0 = HW, y0 = HH, x1 = 0, y1 = 0;
     for (let y = 0; y < HH; y++) for (let x = 0; x < HW; x++) if (src[y * HW + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const N = 68, c = document.createElement('canvas'); c.width = c.height = N;

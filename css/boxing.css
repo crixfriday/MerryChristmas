@@ -4,6 +4,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #build { position: absolute; left: 6px; bottom: 4px; font-size: 7px; color: #8d84b8; pointer-events: none; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: #0d0a1a; color: #fff6e6; font-family: 'Press Start 2P', monospace; }
 #game { position: fixed; inset: 0; }
+#game { touch-action: none; }
 #ring { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 [hidden] { display: none !important; }
 button, a { font-family: inherit; cursor: pointer; }
@@ -36,6 +37,10 @@ button, a { font-family: inherit; cursor: pointer; }
 #shout.on { opacity: 1; transform: scale(1); }
 
 #pad { position: absolute; inset: auto 0 0 0; height: 0; }
+#stick-zone { position: absolute; left: 0; bottom: 0; width: 42vw; height: calc(var(--vh, 1vh) * 62); touch-action: none; }
+#stick { position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: 164px; height: 76px; border-radius: 40px; background: #3b469980; border: 4px solid #0008; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 16px; pointer-events: none; }
+#knob { position: absolute; left: 46px; top: 2px; width: 64px; height: 64px; border-radius: 50%; background: #8d9bf0; border: 4px solid #0007; }
+#stick.on #knob { background: #c3ccff; }
 #pad button { position: absolute; bottom: 0; border-radius: 50%; border: 4px solid #0008; color: #fff; font-size: 9px; text-shadow: 2px 2px 0 #000; width: 66px; height: 66px; touch-action: none; }
 #pad button.down { filter: brightness(1.6); transform: scale(.92); }
 #pad .move button { width: 76px; height: 76px; font-size: 24px; background: #3b4699b0; }
@@ -51,8 +56,7 @@ button, a { font-family: inherit; cursor: pointer; }
 #pad #pad .acts [data-k="special"].ready { background: #e8a317; animation: glow .5s infinite alternate; }
 @keyframes glow { to { box-shadow: 0 0 18px 6px #ffd45a; } }
 
-#pad button { transition: opacity .2s; }
-#pad.counting button { opacity: .22; }
+#pad.counting button, #pad.counting #stick { opacity: .22; }
 
 #screen { position: absolute; inset: 0; display: grid; place-items: center; background: #0d0a1ae6; padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); overflow: auto; }
 .panel { text-align: center; width: 100%; max-width: 640px; display: grid; gap: clamp(7px, calc(var(--vh, 1vh) * 2.4), 14px); justify-items: center; margin: auto; }

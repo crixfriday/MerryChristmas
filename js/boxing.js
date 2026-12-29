@@ -14,7 +14,7 @@
   const { SW, SH, CX, BASE } = window.BoxArt;
 
   /* ---------- poses (distances from the middle of the feet) ---------- */
-  const base = () => ({ lean: 0, bob: 0, lift: 0, front: [58, -66], back: [30, -92], feet: [-26, 22], tilt: 0, mood: 'normal' });
+  const base = () => ({ lean: 0, bob: 0, lift: 0, front: [54, -88], back: [32, -100], feet: [-26, 22], tilt: 0, mood: 'normal' });
   const mix = (a, b, t) => {
     const o = {};
     for (const k in a) o[k] = typeof a[k] === 'string' ? b[k] : Array.isArray(a[k]) ? a[k].map((v, i) => v + (b[k][i] - v) * t) : a[k] + (b[k] - a[k]) * t;
@@ -42,14 +42,14 @@
 
   /* ---------- the bosses ---------- */
   const BOSSES = [
-    { id: 'snow', name: 'SLEEPY SNOWMAN', hp: 290, dmg: 10, wait: [.8, 1.4],  warn: .72, block: .14,  speed: 56,  chain: .15, chainMax: 2, special: 'ball',   every: [6, 9],   hook: .3,  title: 'ROUND 1', text: 'He has been standing outside all December and would like a nap. He still throws snowballs.' },
-    { id: 'deer', name: 'GRUMPY REINDEER', hp: 380, dmg: 9,  wait: [.7, 1.3],  warn: .6,  block: .22,  speed: 78,  chain: .45, chainMax: 2, special: 'charge', every: [6, 8],   hook: .45, title: 'ROUND 2', text: 'Santa gave the lead sleigh spot to someone else. He is not taking it well.' },
-    { id: 'ceo',  name: 'JUNGLE CEO',      hp: 420, dmg: 11, wait: [.5, 1.0],  warn: .52, block: .3,  speed: 100, chain: .65, chainMax: 3, special: 'salary', every: [5, 7.5], hook: .5,  title: 'FINAL ROUND', text: 'Owner of the jungle. Undefeated. Very handsome. Do not say he was not fair.' }
+    { id: 'snow', name: 'SLEEPY SNOWMAN', hp: 470, dmg: 11, wait: [.8, 1.4],  warn: .72, block: .14,  speed: 56,  chain: .15, chainMax: 2, special: 'ball',   every: [6, 9],   hook: .3,  title: 'ROUND 1', text: 'He has been standing outside all December and would like a nap. He still throws snowballs.' },
+    { id: 'deer', name: 'GRUMPY REINDEER', hp: 620, dmg: 10, wait: [.7, 1.3],  warn: .6,  block: .22,  speed: 78,  chain: .45, chainMax: 2, special: 'charge', every: [6, 8],   hook: .45, title: 'ROUND 2', text: 'Santa gave the lead sleigh spot to someone else. He is not taking it well.' },
+    { id: 'ceo',  name: 'JUNGLE CEO',      hp: 600, dmg: 12, wait: [.5, 1.0],  warn: .52, block: .3,  speed: 100, chain: .65, chainMax: 3, special: 'salary', every: [5, 7.5], hook: .5,  title: 'FINAL ROUND', text: 'Surprise. He sent the invitation. Owner of the jungle, undefeated and very handsome.' }
   ];
   const ATTACK = {
-    jab:    { wind: .08, hit: .09, rest: .14, dmg: 7,  cost: 7,  reach: 170, a: 'jabWind',   b: 'jabHit' },
-    hook:   { wind: .2,  hit: .11, rest: .25, dmg: 15, cost: 16, reach: 176, a: 'hookWind',  b: 'hookHit' },
-    upper:  { wind: .26, hit: .11, rest: .34, dmg: 19, cost: 24, reach: 160, a: 'upWind',    b: 'upHit' },
+    jab:    { wind: .04, hit: .08, rest: .09, dmg: 7,  cost: 7,  reach: 170, a: 'jabWind',   b: 'jabHit' },
+    hook:   { wind: .12, hit: .1,  rest: .17, dmg: 15, cost: 16, reach: 176, a: 'hookWind',  b: 'hookHit' },
+    upper:  { wind: .16, hit: .1,  rest: .23, dmg: 19, cost: 24, reach: 160, a: 'upWind',    b: 'upHit' },
     super:  { wind: .42, hit: .18, rest: .36, dmg: 44, cost: 0,  reach: 214, a: 'superWind', b: 'superHit' },
     charge: { wind: 0,   hit: .5,  rest: .6,  dmg: 0,  cost: 0,  reach: 144, a: 'charge',    b: 'charge' },
     ball:   { wind: 0,   hit: .12, rest: .5,  dmg: 0,  cost: 0,  reach: 0,   a: 'throwW',    b: 'jabHit' }
@@ -165,9 +165,9 @@
 
   /* portraits are painted from the same pixel heads */
   const PORTRAITS = {};
-  ['sth', 'ceo', 'snow', 'deer'].forEach(id => { PORTRAITS[id] = window.BoxArt.portrait(id); });
+  ['sth', 'ceo', 'snow', 'deer', 'mystery'].forEach(id => { PORTRAITS[id] = window.BoxArt.portrait(id); });
   const portraitFor = id => PORTRAITS[id];
-  $('p-face').src = PORTRAITS.sth; $('s-face').src = PORTRAITS.sth; $('s-face2').src = PORTRAITS.ceo;
+  $('p-face').src = PORTRAITS.sth; $('s-face').src = PORTRAITS.sth; $('s-face2').src = PORTRAITS.mystery;
 
   /* cards: who = one portrait or two (a face off) */
   function card(o) {
@@ -198,16 +198,19 @@
 
   function press(k) {
     if (mode === 'count') { tapUp(); return; }
-    if (mode !== 'fight' || me.state === 'hurt' || me.state === 'down' || me.state === 'dizzy') return;
+    if (mode !== 'fight' || me.state === 'down') return;
+    const later = () => { me.buffer = k; me.bufferT = .35; };
+    if (me.state === 'hurt' || me.state === 'dizzy') { if (k !== 'left' && k !== 'right' && k !== 'block') later(); return; }
     const busy = me.state === 'attack' || me.state === 'dodge';
     if (k === 'jab' || k === 'hook' || k === 'upper') {
       // a punch pressed near the end of another is remembered, so combos flow
-      if (busy) { if (me.state === 'attack' && me.t > ATTACK[me.atk].wind) me.queued = k; return; }
+      if (busy) { later(); return; }
       if (me.st < ATTACK[k].cost * .6) { shout('BREATHE!', 500); return; }
       attack(me, k);
-    } else if (k === 'dodge' && me.state !== 'dodge' && me.st >= 10 && !(me.state === 'attack' && !me.landed)) {
-      me.state = 'dodge'; me.t = 0; me.st -= 10; me.queued = null; me.perfected = false; SFX.dodge();
-    } else if (k === 'special' && !busy && me.sp >= 100) {
+    } else if (k === 'dodge' && me.state !== 'dodge' && me.st >= 10) {
+      me.state = 'dodge'; me.t = 0; me.st -= 10; me.buffer = null; me.perfected = false; SFX.dodge();
+    } else if (k === 'special' && me.sp >= 100) {
+      if (busy) { later(); return; }
       me.sp = 0; attack(me, 'super'); SFX.super(); shout('MONKEY SUPER PUNCH!', 900); slow = .35; flash = .25;
     }
   }
@@ -255,7 +258,7 @@
     chain = 0;
     me.flash = .12; me.state = 'hurt'; me.t = 0; me.queued = null; me.blocking = false; me.x -= heavy ? 20 : 9;
     heavy ? SFX.hook() : SFX.jab();
-    stop = heavy ? .1 : .06; shake = heavy ? 12 : 6;
+    stop = heavy ? .07 : .035; shake = heavy ? 12 : 6;
     burst(x, y, '#ffffff', heavy ? 16 : 9); star(x, y, heavy ? 42 : 28, '#ff7a6b');
     word(me.x, FLOOR - 220, String(Math.ceil(dmg)), '#ff7a6b', heavy ? 16 : 12);
     if (heavy) call(ceoMode ? 'ceo' : 'taken');
@@ -308,7 +311,7 @@
     if (!ceoMode) to.x += from.atk === 'jab' ? 5 : 14;
     if (!ceoMode && to.state !== 'dizzy') { to.poise += power ? 9 : 4; if (to.poise >= 100) dizzyFoe('DIZZY!'); }
     power ? SFX.hook() : SFX.jab();
-    stop = from.atk === 'super' ? .22 : power ? .1 : .05; shake = from.atk === 'super' ? 18 : power ? 9 : 4;
+    stop = from.atk === 'super' ? .18 : power ? .06 : .025; shake = from.atk === 'super' ? 18 : power ? 9 : 4;
     burst(x, y, power ? '#ffd23b' : '#ffffff', power ? 18 : 9);
     burst(x + 14, y - 30, '#9fd6ff', power ? 5 : 2, .6);
     star(x, y, from.atk === 'super' ? 70 : power ? 44 : 28, power ? '#ffd23b' : '#ffffff');
@@ -360,7 +363,7 @@
     if (won) {
       losses = 0; round++;
       SFX.win(); mode = 'between';
-      card({ title: 'YOU WIN!', text: b.name + ' is down.' + line + (round === 2 ? ' Only one is left. He is waiting for you.' : ''), button: 'NEXT ROUND', faces: [PORTRAITS.sth] });
+      card({ title: 'YOU WIN!', text: b.name + ' is down.' + line + (round === 2 ? ' Only one is left, and nobody has ever seen them lose.' : ''), button: 'NEXT ROUND', faces: [PORTRAITS.sth] });
     } else if (b.id === 'ceo') {
       losses++; mode = 'menu';
       const lines = [
@@ -411,7 +414,7 @@
   /* ---------- update ---------- */
   function step(f, other, dt) {
     f.t += dt; f.flash = Math.max(0, f.flash - dt);
-    let target = base(), speed = 16;
+    let target = base(), speed = 22;
     target.bob = Math.sin(now * (f === me ? 5.6 : 4.6)) * 3;
     target.front[1] += Math.sin(now * 5.6 + 1) * 3; target.back[1] += Math.sin(now * 5.6 + 2) * 3;
     if (f.state === 'attack') {
@@ -423,14 +426,14 @@
         if (Math.random() < .5) burst(f.x + 40, FLOOR - 4, '#e9dcae', 1, .4);
         if (!f.landed && f.x - other.x < a.reach) { f.landed = true; strike(2, true, other.x + 40, FLOOR - 100); }
         if (f.t > hit || f.x - other.x < 134) { f.landed = true; f.state = 'rest'; f.t = 0; }
-      } else if (f.t < wind) { target = POSE[a.a]; speed = 24; }
+      } else if (f.t < wind) { target = POSE[a.a]; speed = 40; }
       else if (f.t < wind + hit) {
-        target = POSE[a.b]; speed = 38;
+        target = POSE[a.b]; speed = 55;
         if (!f.landed && f.t > wind + hit * .4) { f.landed = true; if (f.atk === 'ball') throwShot(); else land(f, other); }
       } else if (f.t > wind + hit + a.rest * s) {
         if (f.state === 'attack') {
           f.state = 'idle';
-          if (f === me) { const q = f.queued; f.queued = null; if (q) press(q); }
+          if (f === me) { /* the buffer picks up the next punch */ }
           else if (f.chainLeft > 0 && other.state !== 'down') { f.chainLeft--; warnFoe(f.atk === 'jab' ? 'hook' : 'jab', ceoMode ? .26 : .34); }
         }
       } else speed = 12;
@@ -484,11 +487,18 @@
       if (b.id === 'ceo' && !ceoMode && fightTime > 30) enterCeoMode();
       if (b.id !== 'ceo') { timeLeft -= dt; if (timeLeft <= 0) { timeLeft = 0; SFX.bell(); hud(); finish(true); return; } }
       me.st = Math.min(100, me.st + dt * (me.blocking ? 8 : 30));
+      if (held.block && me.state === 'attack' && me.atk !== 'super') me.state = 'idle';     // block cuts a punch short
       me.blocking = !!held.block && me.state === 'idle' && me.st > 0;
+      if (me.buffer) {
+        me.bufferT -= real;
+        if (me.bufferT <= 0) me.buffer = null;
+        else if (me.state === 'idle') { const k = me.buffer; me.buffer = null; press(k); }
+      }
+      // she can keep walking while she punches
       let dx = 0;
-      if (me.state === 'idle' && !me.blocking) dx = (held.right ? 1 : 0) - (held.left ? 1 : 0);
-      me.walking = dx !== 0;
-      me.x += dx * 180 * dt;
+      if ((me.state === 'idle' && !me.blocking) || (me.state === 'attack' && me.atk !== 'super')) dx = (held.right ? 1 : 0) - (held.left ? 1 : 0);
+      me.walking = dx !== 0 && me.state === 'idle';
+      me.x += dx * (me.state === 'attack' ? 230 : 340) * dt;
       think(dt);
       hud();
     } else if (mode === 'count') {
@@ -507,7 +517,7 @@
       }
       return s.x > -30;
     });
-    me.x = clamp(me.x, 170, W - 290);
+    me.x = clamp(me.x, 120, W - 270);
     foe.x = clamp(foe.x, me.x + 132, W - 160);
     step(me, foe, dt); step(foe, me, dt);
     if (mode === 'ko') { endT += real; if (endT > 2.6) finish(false); }
@@ -560,14 +570,14 @@
     R('#1d2a63', 0, 214, W, 30); R('#ffd45a', 0, 214, W, 3); R('#ffd45a', 0, 241, W, 3);
     g.font = '13px "Press Start 2P", monospace'; g.textAlign = 'center'; g.fillStyle = '#f3e6b4';
     for (let x = W * .2; x < W; x += W * .6) g.fillText('MERRY FIGHTMAS', x, 236);
-    g.fillText('STH x CRIX', W * .5, 236);
+    g.fillText('WHO IS LAST?', W * .5, 236);
     // ropes and posts
     ['#e8434f', '#f4efe6', '#e8434f'].forEach((c, i) => { R('rgba(0,0,0,.4)', 14, 253 + i * 11, W - 28, 3); R(c, 14, 250 + i * 11, W - 28, 3); });
     [10, W - 28].forEach(x => { R('#1b1024', x - 2, 208, 22, 90); R('#8b8fb8', x, 210, 18, 86); R('#c6c9e8', x + 2, 210, 4, 86); [222, 244, 266].forEach((y, i) => R(i === 1 ? '#2e8b47' : '#c8323c', x, y, 18, 12)); });
     // canvas floor
     R('#c99c66', 0, 284, W, H - 284); R('#e2bd84', 30, 298, W - 60, 90); R('#1b1024', 0, 282, W, 3);
     for (let i = 0; i < 220; i++) R(i % 2 ? '#d3ad75' : '#eecb94', (i * 97.3) % W, 300 + (i * 53.7) % 86, 2, 2);
-    g.fillStyle = 'rgba(190,70,70,.28)'; g.font = '30px "Press Start 2P", monospace'; g.fillText('STH x CEO', W / 2, 376);
+    g.fillStyle = 'rgba(190,70,70,.28)'; g.font = '30px "Press Start 2P", monospace'; g.fillText('STH x ???', W / 2, 376);
   }
   function paintCrowd(t) {
     const g = crowdLayer.g;
@@ -613,12 +623,12 @@
   const block = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(snap(x), snap(y), snap(w), snap(h)); };
   function drawOne(f) {
     // poses move in steps, like hand-drawn frames
-    const tick = Math.floor(now * 14), p = f.pose, hurtBadly = f.hp / f.max < .45, lit = f.flash > 0;
+    const tick = Math.floor(now * 24), p = f.pose, hurtBadly = f.hp / f.max < .45, lit = f.flash > 0;
     const px = v => Math.round(v / 2);
-    const key = [f.id, px(p.lean), px(p.bob), px(p.lift), px(p.front[0]), px(p.front[1]), px(p.back[0]), px(p.back[1]), px(p.feet[0]), px(p.feet[1]), px(p.tilt * 8), p.mood, tick >> 1, hurtBadly, lit].join();
+    const key = [f.id, px(p.lean), px(p.bob), px(p.lift), px(p.front[0]), px(p.front[1]), px(p.back[0]), px(p.back[1]), px(p.feet[0]), px(p.feet[1]), px(p.tilt * 8), p.mood, tick >> 2, hurtBadly, lit].join();
     if (key !== f.s.key) {
       f.s.key = key;
-      window.BoxArt.draw(f.id, p, tick / 14, hurtBadly, f.s.img, lit);
+      window.BoxArt.draw(f.id, p, tick / 24, hurtBadly, f.s.img, lit);
       f.s.g.putImageData(f.s.img, 0, 0);
     }
     const x = snap(f.x), y = FLOOR + 10, img = f.s.c;
@@ -720,7 +730,8 @@
   }
 
   /* ---------- input ---------- */
-  document.querySelectorAll('#pad button').forEach(btn => {
+  const acts = document.querySelectorAll('#pad .acts button');
+  acts.forEach(btn => {
     const k = btn.dataset.k;
     btn.addEventListener('pointerdown', e => {
       e.preventDefault(); e.stopPropagation();
@@ -730,6 +741,34 @@
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type =>
       btn.addEventListener(type, () => { held[k] = false; btn.classList.remove('down'); }));
   });
+
+  // the joystick: put a thumb anywhere in the lower left and slide
+  const zone = $('stick-zone'), stick = $('stick'), knob = $('knob');
+  let thumb = null, originX = 0;
+  function steer(dx) {
+    const reach = 40, x = clamp(dx, -reach, reach);
+    knob.style.transform = 'translateX(' + x + 'px)';
+    held.left = x < -9; held.right = x > 9;
+  }
+  zone.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (mode === 'count') tapUp();
+    thumb = e.pointerId;
+    try { zone.setPointerCapture(thumb); } catch (_) { /* older Safari */ }
+    const r = stick.getBoundingClientRect(), mid = r.left + r.width / 2;
+    // touching left or right of the stick moves that way at once
+    originX = Math.abs(e.clientX - mid) < 90 ? mid : e.clientX;
+    stick.classList.add('on'); steer(e.clientX - originX);
+  });
+  zone.addEventListener('pointermove', e => {
+    if (e.pointerId !== thumb) return;
+    // the centre follows a far thumb, so turning back is instant
+    if (e.clientX - originX > 46) originX = e.clientX - 46;
+    if (originX - e.clientX > 46) originX = e.clientX + 46;
+    steer(e.clientX - originX);
+  });
+  const release = e => { if (e.pointerId === thumb) { thumb = null; steer(0); stick.classList.remove('on'); } };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => zone.addEventListener(type, release));
+  $('pad').addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   canvas.addEventListener('pointerdown', () => tapUp());
   const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', a: 'left', d: 'right', j: 'jab', k: 'hook', u: 'upper', l: 'block', s: 'block', ' ': 'dodge', i: 'special' };
   addEventListener('keydown', e => { const k = KEYS[e.key]; if (k) { e.preventDefault(); if (!held[k]) press(k); held[k] = true; } });
