@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>Christmas Fight Night</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/boxing.css?v=1" />
+<link rel="stylesheet" href="css/boxing.css?v=6" />
 </head>
 <body>
 <main id="game">
@@ -13,19 +13,20 @@
 
   <div id="hud" hidden>
     <div class="side">
-      <img id="p-face" src="assets/box-sth.png" alt="" />
+      <img id="p-face" src="assets/box/p-sth.png?v=6" alt="" />
       <div class="bars"><b>STH</b><div class="bar hp"><i id="p-hp"></i></div><div class="bar st"><i id="p-st"></i></div><div class="bar sp"><i id="p-sp"></i></div></div>
     </div>
-    <div id="round-tag">ROUND 1</div>
+    <div class="mid"><div id="round-tag">ROUND 1</div><div id="timer">90</div></div>
     <div class="side right">
-      <canvas id="f-face" width="72" height="72"></canvas>
-      <div class="bars"><b id="f-name">BOSS</b><div class="bar hp"><i id="f-hp"></i></div></div>
+      <img id="f-face" alt="" />
+      <div class="bars"><b id="f-name">BOSS</b><div class="bar hp"><i id="f-hp"></i></div><div class="bar st"><i id="f-poise"></i></div></div>
     </div>
   </div>
   <button id="sound" aria-label="Sound">SOUND ON</button>
   <a id="home" href="index.html">EXIT</a>
 
   <div id="shout" aria-live="polite"></div>
+  <div id="ticker" aria-live="polite"></div>
 
   <div id="pad" hidden>
     <div class="move">
@@ -36,6 +37,7 @@
       <button data-k="dodge" class="c-green">DODGE</button>
       <button data-k="hook" class="c-red">HOOK</button>
       <button data-k="special" class="c-gold">SUPER</button>
+      <button data-k="upper" class="c-orange">UPPER</button>
       <button data-k="block" class="c-grey">BLOCK</button>
       <button data-k="jab" class="c-blue">JAB</button>
     </div>
@@ -43,10 +45,14 @@
 
   <section id="screen">
     <div class="panel">
-      <img id="s-face" alt="" hidden />
+      <div id="s-faces">
+        <img id="s-face" src="assets/box/p-sth.png?v=6" alt="" />
+        <b id="s-vs">VS</b>
+        <img id="s-face2" src="assets/box/p-ceo.png?v=6" alt="" />
+      </div>
       <h1 id="s-title">CHRISTMAS FIGHT NIGHT</h1>
       <p id="s-text">Three rounds. Three bosses. One very proud Jungle CEO waiting at the end.</p>
-      <p id="s-help">JAB, JAB, then HOOK makes a combo.<br>Watch for the &ldquo;!&rdquo; and press BLOCK or DODGE.</p>
+      <p id="s-help">JAB, JAB, HOOK is a combo. UPPER breaks a guard.<br>See &ldquo;!&rdquo;? BLOCK, or DODGE late for a counter.</p>
       <div class="row">
         <button id="s-go" class="big">ENTER THE RING</button>
         <a id="s-back" class="big alt" href="index.html" hidden>BACK TO CHRISTMAS</a>
@@ -62,6 +68,6 @@
   </div>
 </main>
 <script src="js/nozoom.js?v=1"></script>
-<script src="js/boxing.js?v=1"></script>
+<script src="js/boxing.js?v=6"></script>
 </body>
 </html>
