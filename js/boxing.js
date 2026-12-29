@@ -49,7 +49,7 @@
   /* ---------- the bosses ---------- */
   const BOSSES = [
     { id: 'snow', name: 'SLEEPY SNOWMAN', hp: 470, dmg: 11, wait: [.8, 1.4],  warn: .72, block: .14,  speed: 56,  chain: .15, chainMax: 2, special: 'ball',   every: [6, 9],   hook: .3,  title: 'ROUND 1', text: 'He has been standing outside all December and would like a nap. He still throws snowballs.' },
-    { id: 'deer', name: 'GRUMPY REINDEER', hp: 620, dmg: 10, wait: [.7, 1.3],  warn: .6,  block: .22,  speed: 78,  chain: .45, chainMax: 2, special: 'charge', every: [6, 8],   hook: .45, title: 'ROUND 2', text: 'Santa gave the lead sleigh spot to someone else. He is not taking it well.' },
+    { id: 'deer', name: 'GRUMPY REINDEER', hp: 560, dmg: 9,  wait: [.8, 1.45], warn: .66, block: .18,  speed: 76,  chain: .36, chainMax: 2, special: 'charge', every: [6, 8],   hook: .45, title: 'ROUND 2', text: 'Santa gave the lead sleigh spot to someone else. He is not taking it well.' },
     { id: 'ceo',  name: 'JUNGLE CEO',      hp: 600, dmg: 12, wait: [.5, 1.0],  warn: .52, block: .3,  speed: 100, chain: .65, chainMax: 3, special: 'salary', every: [5, 7.5], hook: .5,  title: 'FINAL ROUND', text: 'Surprise. He sent the invitation. Owner of the jungle, undefeated and very handsome.' }
   ];
   const ATTACK = {
