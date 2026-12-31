@@ -531,6 +531,99 @@ window.STHPixelCEO = (function () {
       } else {
         set(23, gy, 'w'); set(19, gy - 2, 'Y');
       }
+    } else if (mood === 'dance') {
+      // Grooving victory/banter dance! Happy ^ ^ eyes, big grin, swaying arms & floating musical notes!
+      const sway = f % 2 === 0 ? 0 : 1;
+      set(7, 9 + sway, 'l'); set(8, 8 + sway, 'e'); set(9, 9 + sway, 'e'); set(10, 9 + sway, 'l');
+      set(14, 9 + sway, 'l'); set(15, 8 + sway, 'e'); set(16, 9 + sway, 'e'); set(17, 9 + sway, 'l');
+      set(9, 13 + sway, 'k'); set(10, 13 + sway, 'w'); set(11, 13 + sway, 'w'); set(12, 13 + sway, 'w'); set(13, 13 + sway, 'k');
+      // Alternating raised disco arms!
+      if (f % 2 === 0) {
+        set(1, 11, 'k'); set(1, 12, 's'); set(2, 13, 'j'); set(2, 14, 'j');
+        set(21, 15, 'j'); set(22, 14, 's'); set(22, 13, 'k');
+        set(2, 4, 'Y'); set(2, 5, 'y'); set(3, 5, 'y');
+        set(20, 2, 'P'); set(21, 2, 'P'); set(20, 3, 'p');
+      } else {
+        set(2, 15, 'j'); set(1, 14, 's'); set(1, 13, 'k');
+        set(22, 11, 'k'); set(22, 12, 's'); set(21, 13, 'j'); set(21, 14, 'j');
+        set(2, 2, 'P'); set(3, 2, 'P'); set(2, 3, 'p');
+        set(20, 4, 'Y'); set(20, 5, 'y'); set(21, 5, 'y');
+      }
+    } else if (mood === 'sip') {
+      // Chill coffee/cocoa sip while judging your moves!
+      set(8, 9, 'g'); set(9, 9, 'e'); set(10, 9, 'e');
+      set(14, 9, 'g'); set(15, 9, 'e'); set(16, 9, 'e');
+      // Little ceramic mug held up near mouth
+      const my = (f === 2 || f === 3 || f === 6) ? 12 : 14;
+      set(14, my, 'w'); set(15, my, 'w'); set(16, my, 'w'); set(17, my, 'w');
+      set(14, my + 1, 'w'); set(15, my + 1, 'm'); set(16, my + 1, 'm'); set(17, my + 1, 'w');
+      set(14, my + 2, 'w'); set(15, my + 2, 'w'); set(16, my + 2, 'w'); set(18, my + 1, 'n');
+      set(14, my + 3, 'k'); set(15, my + 3, 'k'); set(16, my + 3, 'k'); set(17, my + 3, 'k');
+      // Cozy rising steam curl!
+      const sx = f % 2 === 0 ? 15 : 16;
+      set(sx, my - 2, 'w'); set(sx + (f % 2 === 0 ? 1 : -1), my - 4, 'L');
+      if (f % 4 < 2) set(16, my - 3, 'w');
+    } else if (mood === 'scheme') {
+      // Villainous rubbing-hands smirk + purple glow aura + lightning glint!
+      set(7, 8, 'k'); set(8, 9, 'k'); set(9, 9, 'k');
+      set(14, 9, 'k'); set(15, 9, 'k'); set(16, 8, 'k');
+      set(8, 10, 'P'); set(9, 10, 'p'); set(15, 10, 'P'); set(16, 10, 'p');
+      // Evil mischievous grin
+      set(9, 13, 'k'); set(10, 14, 'w'); set(11, 14, 'w'); set(12, 14, 'w'); set(13, 13, 'k');
+      // Rubbing hands together in front of chest
+      const hx = f % 2 === 0 ? 11 : 12;
+      set(hx - 1, 16, 's'); set(hx, 16, 's'); set(hx + 1, 16, 's');
+      set(hx - 1, 17, 'S'); set(hx, 17, 's'); set(hx + 1, 17, 'S');
+      // Floating purple sabotage sparks
+      if (f % 2 === 0) {
+        set(2, 5, 'P'); set(3, 6, 'p'); set(21, 5, 'P'); set(22, 4, 'w');
+      } else {
+        set(1, 6, 'w'); set(2, 7, 'P'); set(20, 4, 'p'); set(21, 6, 'P');
+      }
+    } else if (mood === 'clap') {
+      // Slow impressed clap!
+      const open = f % 2 === 0;
+      set(7, 9, 'L'); set(8, 9, 'e'); set(9, 9, 'l');
+      set(14, 9, 'L'); set(15, 9, 'e'); set(16, 9, 'l');
+      set(9, 13, 'k'); set(10, 13, 'w'); set(11, 13, 'w'); set(12, 13, 'k');
+      if (open) {
+        set(8, 16, 's'); set(9, 16, 's'); set(14, 16, 's'); set(15, 16, 's');
+      } else {
+        set(11, 15, 's'); set(12, 15, 's'); set(11, 16, 'S'); set(12, 16, 'S');
+        set(10, 14, 'Y'); set(13, 14, 'Y'); set(11, 13, 'w');
+      }
+      if (f % 2 === 1) { set(20, 4, 'y'); set(3, 4, 'y'); }
+    } else if (mood === 'panic') {
+      // Sweating panicked CEO when you pull a huge combo or beat his boss stage!
+      const sh = f % 2 === 0 ? 0 : 1;
+      set(7, 9, 'w'); set(8, 9, 'e'); set(9, 9, 'w'); set(10, 9, 'w');
+      set(14, 9, 'w'); set(15, 9, 'e'); set(16, 9, 'w'); set(17, 9, 'w');
+      set(7, 10, 'w'); set(8, 10, 'w'); set(9, 10, 'w');
+      set(14, 10, 'w'); set(15, 10, 'w'); set(16, 10, 'w');
+      // Screaming zigzag mouth
+      set(9, 13, 'k'); set(10, 14, 'm'); set(11, 13, 'w'); set(12, 14, 'm'); set(13, 13, 'k');
+      // Double sweat drops flying!
+      set(20, 6 + sh, 'a'); set(21, 5 + sh, 'w'); set(2, 7 + (1 - sh), 'a'); set(1, 6 + (1 - sh), 'w');
+      // Hands holding spiky hair in disbelief!
+      set(3, 8 + sh, 's'); set(4, 7 + sh, 's'); set(19, 7 + (1 - sh), 's'); set(20, 8 + (1 - sh), 's');
+      set(20, 2, 'r'); set(20, 3, 'r'); set(20, 5, 'r');
+    } else if (mood === 'cool') {
+      // Extra slick tinted lavender sunglasses gleam + thumbs up!
+      const gl = (f % 6);
+      for (let x = 7; x <= 10; x++) {
+        set(x, 9, x - 7 === gl ? 'w' : 'g');
+        set(x, 10, x - 7 === gl - 1 ? 'L' : 'g');
+      }
+      for (let x = 14; x <= 17; x++) {
+        set(x, 9, x - 14 === gl ? 'w' : 'g');
+        set(x, 10, x - 14 === gl - 1 ? 'L' : 'g');
+      }
+      // Subtle confident grin
+      set(10, 13, 'w'); set(11, 13, 'w'); set(12, 13, 'w'); set(13, 12, 'k');
+      // Thumbs-up hand
+      const ty = f % 2 === 0 ? 15 : 14;
+      set(21, ty - 1, 's'); set(21, ty, 's'); set(22, ty, 's'); set(22, ty + 1, 'S'); set(20, ty + 1, 'j');
+      if (f % 3 === 0) { set(20, 3, 'Y'); set(21, 4, 'w'); set(2, 4, 'P'); }
     }
 
     return grid;

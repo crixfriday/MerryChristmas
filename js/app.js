@@ -4,10 +4,25 @@ window.STH.app = (function () {
   const SCENE_ORDER = ['ch-0', 'ch-1', 'ch-2', 'ch-3', 'ch-4', 'ch-5', 'ch-6', 'ch-7', 'ch-8'];
   const BG_QUEUE_ORDER = ['ch-1', 'ch-2', 'ch-3', 'ch-4', 'ch-5', 'ch-6', 'ch-7', 'ch-8'];
   const collectedBananas = new Set();
+  const BANANA_SAVE_KEY = 'sth_story_bananas_v1';
+  const BANANA_BTN_IDS = {
+    intro: 'intro-banana',
+    ch1: 'ch1-banana',
+    ch2: 'ch2-banana',
+    ch3: 'ch3-banana',
+    ch4: 'ch4-banana',
+    ch5: 'ch5-banana',
+    ch6: 'ch6-banana',
+    ch7: 'ch7-banana'
+  };
   const TOTAL_BANANAS = 8;
 
-  let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let reducedMotion = false;
+  try {
+    reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  } catch (_) {}
   let experienceStarted = false;
+  let preloaderStarted = false;
   let currentSceneId = 'ch-0';
   let transitioning = false;
   let didWarmup3D = false;
@@ -50,10 +65,12 @@ window.STH.app = (function () {
   const wipeLoaderText = document.getElementById('wipe-loader-text');
   const drawerButtons = document.querySelectorAll('#drawer-list button');
 
-  loaderScreen.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+  if (loaderScreen) {
+    loaderScreen.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+  }
 
   function setBtnIcon(btn, iconName) {
-    if (btn && window.STH.icons) {
+    if (btn && window.STH.icons && typeof window.STH.icons.get === 'function') {
       btn.innerHTML = `<i data-icon="${iconName}">${window.STH.icons.get(iconName)}</i>`;
     }
   }
@@ -200,13 +217,13 @@ window.STH.app = (function () {
   // ==========================================
   function setLoaderProgress(pct, statusText) {
     const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-    loaderFill.style.width = `${clamped}%`;
-    loaderPercent.textContent = `${clamped}%`;
+    if (loaderFill) loaderFill.style.width = `${clamped}%`;
+    if (loaderPercent) loaderPercent.textContent = `${clamped}%`;
     if (loaderRing) {
       const circumference = 289;
       loaderRing.style.strokeDashoffset = circumference - (clamped / 100) * circumference;
     }
-    if (statusText) loaderStatus.textContent = statusText;
+    if (statusText && loaderStatus) loaderStatus.textContent = statusText;
   }
 
   const loaderMessages = [
@@ -219,14 +236,16 @@ window.STH.app = (function () {
   let loaderStartedAt = 0;
 
   async function runPreloader() {
+    if (preloaderStarted) return;
+    preloaderStarted = true;
     // Rotate funny messages while the gift loads
     if (!loaderTicker) {
       let next = 0;
       loaderStartedAt = Date.now();
-      loaderStatus.textContent = loaderMessages[0];
+      if (loaderStatus) loaderStatus.textContent = loaderMessages[0];
       loaderTicker = setInterval(() => {
         next = (next + 1) % loaderMessages.length;
-        loaderStatus.textContent = loaderMessages[next];
+        if (loaderStatus) loaderStatus.textContent = loaderMessages[next];
       }, 1600);
     }
 
@@ -260,31 +279,37 @@ window.STH.app = (function () {
     clearInterval(loaderTicker);
     setLoaderProgress(100, 'Your gift is ready! 🎄');
     if (loaderGlobe) loaderGlobe.classList.add('complete');
-    loaderEnterBtn.classList.add('ready');
-    loaderSoundNote.classList.add('ready');
+    if (loaderEnterBtn) loaderEnterBtn.classList.add('ready');
+    if (loaderSoundNote) loaderSoundNote.classList.add('ready');
   }
 
-  loaderEnterBtn.addEventListener('click', () => {
-    if (experienceStarted) return;
-    experienceStarted = true;
+  if (loaderEnterBtn) {
+    loaderEnterBtn.addEventListener('click', () => {
+      if (experienceStarted) return;
+      experienceStarted = true;
 
-    window.STH.audio.unlock();
-    updateAudioIcon();
-    window.STH.audio.play('chime');
+      if (window.STH.audio) {
+        if (typeof window.STH.audio.unlock === 'function') window.STH.audio.unlock();
+        updateAudioIcon();
+        if (typeof window.STH.audio.play === 'function') window.STH.audio.play('chime');
+      }
 
-    document.body.classList.remove('is-loading');
-    appStage.classList.remove('stage-hidden');
-    activateSceneImmediate('ch-0');
+      if (document.body) document.body.classList.remove('is-loading');
+      if (appStage) appStage.classList.remove('stage-hidden');
+      activateSceneImmediate('ch-0');
 
-    loaderEnterBtn.disabled = true;
-    loaderScreen.classList.add('done');
-    setTimeout(() => { loaderScreen.style.display = 'none'; }, 620);
+      loaderEnterBtn.disabled = true;
+      if (loaderScreen) {
+        loaderScreen.classList.add('done');
+        setTimeout(() => { loaderScreen.style.display = 'none'; }, 620);
+      }
 
-    startListeners.forEach((fn) => fn());
+      startListeners.forEach((fn) => fn());
 
-    // Start quiet background loading for Chapters 1 -> 7 right away
-    startBackgroundQueue();
-  });
+      // Start quiet background loading for Chapters 1 -> 7 right away
+      startBackgroundQueue();
+    });
+  }
 
   function onExperienceStart(fn) {
     if (experienceStarted) fn();
@@ -389,7 +414,7 @@ window.STH.app = (function () {
     setTimeout(() => {
       activateSceneImmediate(sectionId);
       setTimeout(() => {
-        snowWipe.classList.remove('active');
+        if (snowWipe) snowWipe.classList.remove('active');
         transitioning = false;
       }, 150);
     }, 340);
@@ -398,7 +423,9 @@ window.STH.app = (function () {
   function goBack() {
     const idx = SCENE_ORDER.indexOf(currentSceneId);
     if (idx > 0) {
-      window.STH.audio.play('chime');
+      if (window.STH.audio && typeof window.STH.audio.play === 'function') {
+        window.STH.audio.play('chime');
+      }
       goToScene(SCENE_ORDER[idx - 1], true);
     }
   }
@@ -446,11 +473,12 @@ window.STH.app = (function () {
   }
 
   const canvas = document.getElementById('snow-canvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
   let flakes = [];
   let animId = null;
 
   function resizeSnow() {
+    if (!canvas || !ctx) return;
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
     const count = Math.min(70, Math.floor(window.innerWidth / 6));
@@ -465,6 +493,10 @@ window.STH.app = (function () {
   }
 
   function drawSnow() {
+    if (!canvas || !ctx) {
+      animId = null;
+      return;
+    }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (reducedMotion || document.hidden) {
       animId = null;
@@ -487,11 +519,12 @@ window.STH.app = (function () {
   }
 
   function startSnow() {
-    if (!animId && !reducedMotion) animId = requestAnimationFrame(drawSnow);
+    if (canvas && ctx && !animId && !reducedMotion) animId = requestAnimationFrame(drawSnow);
   }
 
   function updateAudioIcon() {
-    setBtnIcon(audioBtn, window.STH.audio.isEnabled() ? 'soundOn' : 'soundOff');
+    const enabled = !!(window.STH.audio && typeof window.STH.audio.isEnabled === 'function' && window.STH.audio.isEnabled());
+    setBtnIcon(audioBtn, enabled ? 'soundOn' : 'soundOff');
   }
 
   function updateMotionIcon() {
@@ -499,25 +532,31 @@ window.STH.app = (function () {
   }
 
   function setDrawer(open) {
-    drawer.classList.toggle('open', open);
-    backdrop.classList.toggle('open', open);
+    if (drawer) drawer.classList.toggle('open', open);
+    if (backdrop) backdrop.classList.toggle('open', open);
   }
 
-  audioBtn.addEventListener('click', () => {
-    window.STH.audio.toggle();
-    updateAudioIcon();
-  });
+  if (audioBtn) {
+    audioBtn.addEventListener('click', () => {
+      if (window.STH.audio && typeof window.STH.audio.toggle === 'function') {
+        window.STH.audio.toggle();
+      }
+      updateAudioIcon();
+    });
+  }
 
-  motionBtn.addEventListener('click', () => {
-    reducedMotion = !reducedMotion;
-    document.body.classList.toggle('reduced-motion', reducedMotion);
-    updateMotionIcon();
-    if (reducedMotion) ctx.clearRect(0, 0, canvas.width, canvas.height);
-    else startSnow();
-  });
+  if (motionBtn) {
+    motionBtn.addEventListener('click', () => {
+      reducedMotion = !reducedMotion;
+      if (document.body) document.body.classList.toggle('reduced-motion', reducedMotion);
+      updateMotionIcon();
+      if (reducedMotion && canvas && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      else startSnow();
+    });
+  }
 
-  menuBtn.addEventListener('click', () => setDrawer(true));
-  backdrop.addEventListener('click', () => setDrawer(false));
+  if (menuBtn) menuBtn.addEventListener('click', () => setDrawer(true));
+  if (backdrop) backdrop.addEventListener('click', () => setDrawer(false));
 
   drawerButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -527,14 +566,69 @@ window.STH.app = (function () {
     });
   });
 
+  function persistBananas() {
+    try {
+      localStorage.setItem(BANANA_SAVE_KEY, JSON.stringify(Array.from(collectedBananas)));
+    } catch (_) {}
+  }
+
+  function applyBananaUI() {
+    if (bananaCount) bananaCount.textContent = `${collectedBananas.size}/${TOTAL_BANANAS}`;
+    Object.keys(BANANA_BTN_IDS).forEach((id) => {
+      if (collectedBananas.has(id)) {
+        const el = document.getElementById(BANANA_BTN_IDS[id]);
+        if (el) el.classList.add('collected');
+      }
+    });
+  }
+
+  function restoreBananas(ids) {
+    if (!Array.isArray(ids)) return;
+    let changed = false;
+    ids.forEach((id) => {
+      if (Object.prototype.hasOwnProperty.call(BANANA_BTN_IDS, id) && !collectedBananas.has(id)) {
+        collectedBananas.add(id);
+        changed = true;
+      }
+    });
+    if (changed) {
+      persistBananas();
+      applyBananaUI();
+    }
+  }
+
+  function getBananas() {
+    return Array.from(collectedBananas);
+  }
+
+  function loadSavedBananas() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(BANANA_SAVE_KEY) || '[]');
+      if (Array.isArray(raw)) {
+        raw.forEach((id) => {
+          if (Object.prototype.hasOwnProperty.call(BANANA_BTN_IDS, id)) collectedBananas.add(id);
+        });
+      }
+    } catch (_) {}
+    applyBananaUI();
+  }
+
   function collectBanana(id, btnEl) {
     if (collectedBananas.has(id)) return;
     collectedBananas.add(id);
+    persistBananas();
     if (btnEl) btnEl.classList.add('collected');
-    bananaCount.textContent = `${collectedBananas.size}/${TOTAL_BANANAS}`;
-    bananaPill.classList.add('pop');
-    setTimeout(() => bananaPill.classList.remove('pop'), 350);
-    window.STH.audio.play('banana');
+    if (bananaCount) bananaCount.textContent = `${collectedBananas.size}/${TOTAL_BANANAS}`;
+    if (bananaPill) {
+      bananaPill.classList.add('pop');
+      setTimeout(() => bananaPill.classList.remove('pop'), 350);
+    }
+    if (window.STH.audio && typeof window.STH.audio.play === 'function') {
+      window.STH.audio.play('banana');
+    }
+    if (window.STHSiteCloud && typeof window.STHSiteCloud.markDirty === 'function') {
+      window.STHSiteCloud.markDirty();
+    }
   }
 
   function shakeScreen(targetEl) {
@@ -545,21 +639,38 @@ window.STH.app = (function () {
     setTimeout(() => targetEl.classList.remove('shaking'), 380);
   }
 
-  if (reducedMotion) document.body.classList.add('reduced-motion');
-  updateAudioIcon();
-  updateMotionIcon();
-  resizeSnow();
-  startSnow();
+  try {
+    if (reducedMotion && document.body) document.body.classList.add('reduced-motion');
+    loadSavedBananas();
+    updateAudioIcon();
+    updateMotionIcon();
+    resizeSnow();
+    startSnow();
+  } catch (_) {}
+
   window.addEventListener('resize', resizeSnow);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) startSnow();
   });
+
+  // Drain any lifecycle registrations queued before app.js finished loading (e.g. after a retry)
+  if (window.STH._appQueue) {
+    const q = window.STH._appQueue;
+    if (Array.isArray(q.start)) q.start.forEach((fn) => onExperienceStart(fn));
+    if (Array.isArray(q.enter)) q.enter.forEach(([id, fn]) => onSceneEnter(id, fn));
+    if (Array.isArray(q.leave)) q.leave.forEach(([id, fn]) => onSceneLeave(id, fn));
+    q.start = [];
+    q.enter = [];
+    q.leave = [];
+  }
 
   window.addEventListener('DOMContentLoaded', () => runPreloader());
   if (document.readyState !== 'loading') setTimeout(runPreloader, 50);
 
   return {
     collectBanana,
+    getBananas,
+    restoreBananas,
     shakeScreen,
     goToScene,
     goBack,

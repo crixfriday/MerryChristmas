@@ -135,5 +135,73 @@ service cloud.firestore {
       // Users can delete only their own save document if resetting cloud data.
       allow delete: if isOwner(userId) && isValidId(userId);
     }
+
+    // ---------- Whole-Site Progress Validation ----------
+    function isValidBananas(listVal) {
+      return listVal is list
+        && listVal.size() <= 8
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 16));
+    }
+
+    function isValidSiteSave(data) {
+      return data.keys().hasAll([
+          'ownerId', 'schemaVersion', 'bananas', 'inviteUnlocked',
+          'parkourBest', 'parkourSaveJson', 'salonSlotsJson', 'salonLegacyJson',
+          'ch7WishesJson', 'ch7LetterJson', 'mcSound', 'mcMusic',
+          'mcSaveJson', 'updatedAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'schemaVersion', 'bananas', 'inviteUnlocked',
+          'parkourBest', 'parkourSaveJson', 'salonSlotsJson', 'salonLegacyJson',
+          'ch7WishesJson', 'ch7LetterJson', 'mcSound', 'mcMusic',
+          'mcSaveJson', 'updatedAtMs', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedInt(data.schemaVersion, 1, 100)
+        && isValidBananas(data.bananas)
+        && data.inviteUnlocked is bool
+        && isBoundedInt(data.parkourBest, 0, 100000000)
+        && data.parkourSaveJson is string && data.parkourSaveJson.size() <= 32000
+        && data.salonSlotsJson is string && data.salonSlotsJson.size() <= 64000
+        && data.salonLegacyJson is string && data.salonLegacyJson.size() <= 16000
+        && data.ch7WishesJson is string && data.ch7WishesJson.size() <= 16000
+        && data.ch7LetterJson is string && data.ch7LetterJson.size() <= 8000
+        && data.mcSound is string && data.mcSound.size() <= 1 && data.mcSound.matches('^$|^[01]$')
+        && data.mcMusic is string && data.mcMusic.size() <= 1 && data.mcMusic.matches('^$|^[01]$')
+        && data.mcSaveJson is string && data.mcSaveJson.size() <= 128000
+        && isBoundedInt(data.updatedAtMs, 0, 4102444800000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------- Per-User Whole-Site Saves ----------
+    match /siteSaves/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidSiteSave(incoming())
+        && incoming().ownerId == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidSiteSave(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().schemaVersion >= existing().schemaVersion
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'schemaVersion', 'bananas', 'inviteUnlocked',
+          'parkourBest', 'parkourSaveJson', 'salonSlotsJson', 'salonLegacyJson',
+          'ch7WishesJson', 'ch7LetterJson', 'mcSound', 'mcMusic',
+          'mcSaveJson', 'updatedAtMs', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
   }
 }

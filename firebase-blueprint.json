@@ -100,12 +100,120 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "SiteSave": {
+      "title": "Whole-Site Save",
+      "description": "Unified persistent progress across the entire Christmas Adventure website (bananas, invitation unlock, Pixel Parkour, 3D Hair Studio looks, Memory Room wishes and letter, audio prefs, and Monkey Crush mirror).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the save owner (immutable after creation).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Monotonic whole-site save format version."
+        },
+        "bananas": {
+          "type": "array",
+          "description": "List of collected hidden banana IDs (bounded to 8 items)."
+        },
+        "inviteUnlocked": {
+          "type": "boolean",
+          "description": "Whether the boxing invitation was unlocked."
+        },
+        "parkourBest": {
+          "type": "integer",
+          "description": "Best score in Pixel Parkour."
+        },
+        "parkourSaveJson": {
+          "type": "string",
+          "description": "Serialized Pixel Parkour v2 save object.",
+          "maxLength": 32000
+        },
+        "salonSlotsJson": {
+          "type": "string",
+          "description": "Serialized 3D Hair Studio saved look slots.",
+          "maxLength": 64000
+        },
+        "salonLegacyJson": {
+          "type": "string",
+          "description": "Serialized legacy single 3D Hair Studio look.",
+          "maxLength": 16000
+        },
+        "ch7WishesJson": {
+          "type": "string",
+          "description": "Serialized array of Chapter 7 wish strings.",
+          "maxLength": 16000
+        },
+        "ch7LetterJson": {
+          "type": "string",
+          "description": "Serialized Chapter 7 personal Christmas letter.",
+          "maxLength": 8000
+        },
+        "mcSound": {
+          "type": "string",
+          "description": "Monkey Crush sound preference ('', '0', or '1').",
+          "maxLength": 1,
+          "pattern": "^$|^[01]$"
+        },
+        "mcMusic": {
+          "type": "string",
+          "description": "Monkey Crush music preference ('', '0', or '1').",
+          "maxLength": 1,
+          "pattern": "^$|^[01]$"
+        },
+        "mcSaveJson": {
+          "type": "string",
+          "description": "Serialized Monkey Crush save JSON mirror (kept alongside /saves/{uid}).",
+          "maxLength": 128000
+        },
+        "updatedAtMs": {
+          "type": "integer",
+          "description": "Client epoch millisecond stamp for merge ordering."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on initial creation (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp refreshed on every update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "schemaVersion",
+        "bananas",
+        "inviteUnlocked",
+        "parkourBest",
+        "parkourSaveJson",
+        "salonSlotsJson",
+        "salonLegacyJson",
+        "ch7WishesJson",
+        "ch7LetterJson",
+        "mcSound",
+        "mcMusic",
+        "mcSaveJson",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/saves/{userId}": {
       "schema": { "$ref": "#/entities/GameSave" },
       "description": "Per-user Monkey Crush persistent save document keyed strictly by Auth UID."
+    },
+    "/siteSaves/{userId}": {
+      "schema": { "$ref": "#/entities/SiteSave" },
+      "description": "Per-user whole-site persistent save document keyed strictly by Auth UID."
     }
   }
 }

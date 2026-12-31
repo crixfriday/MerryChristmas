@@ -39,12 +39,15 @@ let auth = null;
 let db = null;
 let googleProvider = null;
 let authReady = false;
+let initPromise = null;
+let initError = '';
 let currentUser = null;
 let hasCloudDoc = false;
 let status = 'local'; // 'local' | 'syncing' | 'saved' | 'offline' | 'error' | 'dev'
 let lastSyncedAt = null;
 let lastError = '';
 let debounceTimer = null;
+let writeChain = Promise.resolve();
 let listeners = [];
 let pendingSaveGetter = null;
 let onCloudLoadedCallback = null;
@@ -134,6 +137,8 @@ function friendlyAuthError(err) {
 function getStatus() {
   return {
     authReady,
+    initialized: !!auth,
+    initError,
     status: devModeLocked ? 'dev' : status,
     lastSyncedAt,
     lastError,
@@ -165,40 +170,56 @@ async function pullFromCloud() {
   }
 }
 
-async function writeToCloud(saveObj) {
-  if (!authReady || !currentUser || !db || devModeLocked) return false;
-  if (!window.STHMatchSave) return false;
-  const uid = currentUser.uid;
-  const path = `saves/${uid}`;
-  const totalLevels = window.STHMatchLevels?.TOTAL_LEVELS || 100;
-  const payload = window.STHMatchSave.toFirestorePayload(saveObj, uid, totalLevels);
-  setStatus('syncing');
-  try {
-    const ref = doc(db, 'saves', uid);
-    if (!hasCloudDoc) {
-      const check = await getDoc(ref);
-      hasCloudDoc = check.exists();
+function writeToCloud(saveObj) {
+  const run = async () => {
+    if (!authReady || !currentUser || !db || devModeLocked) return false;
+    if (!window.STHMatchSave) return false;
+    const uid = currentUser.uid;
+    const path = `saves/${uid}`;
+    const totalLevels = window.STHMatchLevels?.TOTAL_LEVELS || 100;
+    const payload = window.STHMatchSave.toFirestorePayload(saveObj, uid, totalLevels);
+    setStatus('syncing');
+    try {
+      const ref = doc(db, 'saves', uid);
+      if (!hasCloudDoc) {
+        const check = await getDoc(ref);
+        hasCloudDoc = check.exists();
+      }
+      if (hasCloudDoc) {
+        const updateFields = { ...payload, updatedAt: serverTimestamp() };
+        delete updateFields.ownerId;
+        await updateDoc(ref, updateFields);
+      } else {
+        await setDoc(ref, {
+          ...payload,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        hasCloudDoc = true;
+      }
+      lastSyncedAt = Date.now();
+      setStatus('saved');
+      return true;
+    } catch (error) {
+      const op = hasCloudDoc ? OperationType.UPDATE : OperationType.CREATE;
+      setStatus('error', 'Could not sync save to cloud.');
+      if (op === OperationType.UPDATE && error && String(error.message || '').includes('permissions')) {
+        console.error('Cloud update payload summary:', {
+          keys: Object.keys(payload),
+          schemaVersion: payload.schemaVersion,
+          unlockedLevel: payload.unlockedLevel,
+          maxLevelSeen: payload.maxLevelSeen,
+          coins: payload.coins,
+          lastSpinDate: payload.lastSpinDate,
+          postcardsLen: Array.isArray(payload.unlockedPostcards) ? payload.unlockedPostcards.length : -1
+        });
+      }
+      handleFirestoreError(error, op, path);
     }
-    if (hasCloudDoc) {
-      const updateFields = { ...payload, updatedAt: serverTimestamp() };
-      delete updateFields.ownerId;
-      await updateDoc(ref, updateFields);
-    } else {
-      await setDoc(ref, {
-        ...payload,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      hasCloudDoc = true;
-    }
-    lastSyncedAt = Date.now();
-    setStatus('saved');
-    return true;
-  } catch (error) {
-    const op = hasCloudDoc ? OperationType.UPDATE : OperationType.CREATE;
-    setStatus('error', 'Could not sync save to cloud.');
-    handleFirestoreError(error, op, path);
-  }
+  };
+  const next = writeChain.then(run, run);
+  writeChain = next.catch(() => {});
+  return next;
 }
 
 function scheduleSave(saveObj) {
@@ -230,9 +251,18 @@ async function flushNow(saveObj) {
   return writeToCloud(target).catch(() => false);
 }
 
+async function ensureReady() {
+  if (auth && db) return true;
+  await init();
+  if (!auth) {
+    throw new Error(initError || 'Could not connect to Firebase. Refresh the page and try again.');
+  }
+  return true;
+}
+
 async function signIn() {
-  if (!auth || !googleProvider) throw new Error('Cloud save is still initializing.');
   if (devModeLocked) throw new Error('Exit dev mode before syncing your real save.');
+  await ensureReady();
   setStatus('syncing');
   try {
     const res = await signInWithPopup(auth, googleProvider);
@@ -244,18 +274,19 @@ async function signIn() {
       setStatus('local');
       return null;
     }
-    setStatus('error', 'Google sign-in failed. Try again.');
-    throw error;
+    const msg = friendlyAuthError(error);
+    setStatus('error', msg);
+    throw new Error(msg);
   }
 }
 
 async function signInWithUsername(rawUser, password) {
-  if (!auth) throw new Error('Cloud save is still initializing.');
   if (devModeLocked) throw new Error('Exit dev mode before syncing your real save.');
   const { email } = usernameToEmail(rawUser);
   if (!password || String(password).length < 6) {
     throw new Error('Password must be at least 6 characters.');
   }
+  await ensureReady();
   setStatus('syncing');
   try {
     const res = await signInWithEmailAndPassword(auth, email, String(password));
@@ -263,18 +294,18 @@ async function signInWithUsername(rawUser, password) {
     return res.user;
   } catch (error) {
     const msg = friendlyAuthError(error);
-    setStatus('error', msg);
+    setStatus('local');
     throw new Error(msg);
   }
 }
 
 async function createAccountWithUsername(rawUser, password) {
-  if (!auth) throw new Error('Cloud save is still initializing.');
   if (devModeLocked) throw new Error('Exit dev mode before syncing your real save.');
   const { email } = usernameToEmail(rawUser);
   if (!password || String(password).length < 6) {
     throw new Error('Password must be at least 6 characters.');
   }
+  await ensureReady();
   setStatus('syncing');
   try {
     const res = await createUserWithEmailAndPassword(auth, email, String(password));
@@ -282,7 +313,7 @@ async function createAccountWithUsername(rawUser, password) {
     return res.user;
   } catch (error) {
     const msg = friendlyAuthError(error);
-    setStatus('error', msg);
+    setStatus('local');
     throw new Error(msg);
   }
 }
@@ -316,51 +347,81 @@ async function deleteCloudSave() {
   }
 }
 
-async function init() {
-  try {
-    const resp = await fetch('/firebase-applet-config.json', { cache: 'no-store' });
-    if (!resp.ok) throw new Error('Missing Firebase config.');
-    const cfg = await resp.json();
-    app = getApps().length ? getApp() : initializeApp(cfg);
-    // CRITICAL: Explicitly pass cfg.firestoreDatabaseId
-    db = getFirestore(app, cfg.firestoreDatabaseId);
-    auth = getAuth(app);
-    googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-    if (typeof window !== 'undefined') {
-      testConnection();
+async function fetchFirebaseConfig() {
+  const candidates = ['/firebase-applet-config.json', 'firebase-applet-config.json'];
+  let lastErr = null;
+  for (const url of candidates) {
+    try {
+      const resp = await fetch(url, { cache: 'no-store' });
+      if (!resp.ok) {
+        lastErr = new Error(`Could not load Firebase config (${resp.status}) from ${url}.`);
+        continue;
+      }
+      const cfg = await resp.json();
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        lastErr = new Error('Firebase config is incomplete.');
+        continue;
+      }
+      return cfg;
+    } catch (err) {
+      lastErr = err;
     }
-
-    onAuthStateChanged(auth, async (user) => {
-      authReady = true;
-      currentUser = user || null;
-      if (!user || devModeLocked) {
-        hasCloudDoc = false;
-        setStatus(devModeLocked ? 'dev' : 'local');
-        return;
-      }
-      setStatus('syncing');
-      try {
-        const cloudData = await pullFromCloud();
-        let merged = pendingSaveGetter ? pendingSaveGetter() : null;
-        if (cloudData && onCloudLoadedCallback) {
-          merged = onCloudLoadedCallback(cloudData) || merged;
-        }
-        if (merged) {
-          await writeToCloud(merged);
-        } else {
-          setStatus('saved');
-        }
-      } catch (_) {
-        // Status already updated in pull/write error handler
-      }
-    });
-  } catch (err) {
-    authReady = true;
-    console.warn('Cloud save unavailable; using local storage.', err);
-    setStatus('offline', 'Cloud save unavailable — playing locally.');
   }
+  throw lastErr || new Error('Could not reach Firebase config.');
+}
+
+function init() {
+  if (auth && db) return Promise.resolve();
+  if (initPromise) return initPromise;
+  initError = '';
+  initPromise = (async () => {
+    try {
+      const cfg = await fetchFirebaseConfig();
+      app = getApps().length ? getApp() : initializeApp(cfg);
+      // CRITICAL: Explicitly pass cfg.firestoreDatabaseId
+      db = getFirestore(app, cfg.firestoreDatabaseId);
+      auth = getAuth(app);
+      googleProvider = new GoogleAuthProvider();
+      googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+      if (typeof window !== 'undefined') {
+        testConnection();
+      }
+
+      onAuthStateChanged(auth, async (user) => {
+        authReady = true;
+        currentUser = user || null;
+        if (!user || devModeLocked) {
+          hasCloudDoc = false;
+          setStatus(devModeLocked ? 'dev' : 'local');
+          return;
+        }
+        setStatus('syncing');
+        try {
+          const cloudData = await pullFromCloud();
+          let merged = pendingSaveGetter ? pendingSaveGetter() : null;
+          if (cloudData && onCloudLoadedCallback) {
+            merged = onCloudLoadedCallback(cloudData) || merged;
+          }
+          if (merged) {
+            await writeToCloud(merged);
+          } else {
+            setStatus('saved');
+          }
+        } catch (_) {
+          // Status already updated in pull/write error handler
+        }
+      });
+      notify();
+    } catch (err) {
+      authReady = true;
+      initPromise = null; // allow retry on next user action
+      initError = err?.message || 'Cloud save unavailable — check connection and refresh.';
+      console.warn('Cloud save unavailable; using local storage.', err);
+      setStatus('offline', 'Cloud save unavailable — playing locally.');
+    }
+  })();
+  return initPromise;
 }
 
 window.STHCloudSave = {

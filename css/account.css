@@ -1,0 +1,476 @@
+/* ==========================================================
+   STH CHRISTMAS ADVENTURE — Top-Right Account Pill & Modal
+   Matches frosted emerald + warm gold storybook aesthetic.
+   ========================================================== */
+
+.hud-account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 136px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 201, 122, 0.42);
+  background: rgba(11, 29, 24, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--soft-cream);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.hud-account-btn:hover {
+  border-color: rgba(244, 201, 122, 0.78);
+  background: rgba(17, 42, 35, 0.92);
+}
+
+.hud-account-btn:active {
+  transform: scale(0.94);
+}
+
+.hud-account-btn.is-signed-in {
+  border-color: rgba(52, 211, 153, 0.48);
+}
+
+.hud-account-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--warm-gold);
+}
+
+.hud-account-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+}
+
+.hud-account-dot.syncing {
+  background: var(--warm-gold);
+  box-shadow: 0 0 8px rgba(244, 201, 122, 0.85);
+}
+
+.hud-account-dot.error {
+  background: #f87171;
+  box-shadow: 0 0 8px rgba(248, 113, 113, 0.75);
+}
+
+.hud-account-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Account Modal Overlay */
+.acct-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(3, 10, 8, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.acct-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.acct-card {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border-radius: 22px;
+  padding: 22px 20px 18px;
+  background: linear-gradient(165deg, rgba(16, 42, 34, 0.96) 0%, rgba(8, 22, 18, 0.98) 100%);
+  border: 1px solid rgba(244, 201, 122, 0.36);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 248, 235, 0.14);
+  color: var(--snow-white);
+  transform: translateY(10px) scale(0.97);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.acct-modal.open .acct-card {
+  transform: translateY(0) scale(1);
+}
+
+.acct-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(234, 244, 244, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--snow-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.acct-close-btn:active {
+  transform: scale(0.92);
+}
+
+.acct-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--warm-gold);
+  margin-bottom: 6px;
+}
+
+.acct-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--soft-cream);
+  padding-right: 34px;
+  margin-bottom: 6px;
+}
+
+.acct-subtitle {
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: rgba(234, 244, 244, 0.78);
+  margin-bottom: 14px;
+}
+
+.acct-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(234, 244, 244, 0.1);
+  margin-bottom: 14px;
+}
+
+.acct-tab {
+  border: none;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  background: transparent;
+  color: rgba(234, 244, 244, 0.68);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.acct-tab.active {
+  background: rgba(244, 201, 122, 0.2);
+  color: var(--warm-gold);
+}
+
+.acct-form {
+  display: grid;
+  gap: 10px;
+}
+
+.acct-field {
+  display: grid;
+  gap: 5px;
+}
+
+.acct-field label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(234, 244, 244, 0.78);
+}
+
+.acct-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(234, 244, 244, 0.2);
+  background: rgba(4, 13, 10, 0.65);
+  color: var(--soft-cream);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.18s ease;
+}
+
+.acct-field input:focus {
+  border-color: var(--warm-gold);
+}
+
+.acct-msg {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 8px 10px;
+  border-radius: 9px;
+  display: none;
+}
+
+.acct-msg.show {
+  display: block;
+}
+
+.acct-msg.error {
+  background: rgba(200, 75, 75, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+.acct-msg.ok {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #bbf7d0;
+}
+
+.acct-btn-primary {
+  width: 100%;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f7d58f 0%, #dda144 100%);
+  color: #0b1c17;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 8px 20px rgba(244, 201, 122, 0.22);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.acct-btn-primary:active {
+  transform: scale(0.97);
+}
+
+.acct-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.acct-btn-ghost {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(234, 244, 244, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--snow-white);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.acct-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.acct-btn-ghost:active {
+  transform: scale(0.97);
+}
+
+.acct-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+  font-size: 11px;
+  color: rgba(234, 244, 244, 0.52);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.acct-divider::before,
+.acct-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(234, 244, 244, 0.14);
+}
+
+/* Signed-in status & summary grid */
+.acct-sync-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(234, 244, 244, 0.82);
+  margin-bottom: 12px;
+}
+
+.acct-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.acct-stat {
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(234, 244, 244, 0.1);
+}
+
+.acct-stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(234, 244, 244, 0.58);
+  margin-bottom: 3px;
+}
+
+.acct-stat-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--soft-cream);
+}
+
+.acct-stat-sub {
+  font-size: 10.5px;
+  color: var(--warm-gold);
+  margin-top: 1px;
+}
+
+.acct-reload-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(244, 201, 122, 0.14);
+  border: 1px solid rgba(244, 201, 122, 0.42);
+  font-size: 11.5px;
+  color: var(--soft-cream);
+  margin-bottom: 12px;
+}
+
+.acct-reload-btn {
+  padding: 5px 11px;
+  border: none;
+  border-radius: 999px;
+  background: var(--warm-gold);
+  color: #0b1c17;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.acct-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.acct-backup-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(234, 244, 244, 0.12);
+}
+
+.acct-link-btn {
+  background: none;
+  border: none;
+  color: rgba(234, 244, 244, 0.72);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 2px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.acct-link-btn:hover {
+  color: var(--warm-gold);
+}
+
+.acct-hidden {
+  display: none !important;
+}
+
+/* Mobile HUD fit so top bar never overflows at 360-390px */
+@media (max-width: 460px) {
+  .hud {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .hud-left,
+  .hud-right {
+    gap: 5px;
+  }
+  .hud-pill {
+    padding: 7px 9px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  #chapter-label {
+    max-width: 92px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hud-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .hud-account-btn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 11px;
+    max-width: 98px;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 375px) {
+  .hud-account-btn {
+    max-width: 82px;
+    padding: 0 8px;
+  }
+  #chapter-label {
+    max-width: 78px;
+  }
+}

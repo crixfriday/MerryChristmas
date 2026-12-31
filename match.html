@@ -7,11 +7,35 @@
   <meta name="theme-color" content="#0f2c1f" />
   <meta name="description" content="A personalized 100-level match-3 puzzle adventure across 10 worlds starring STH's bananas, music notes, snowflakes, and the Jungle CEO boss tower." />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/app-icon.png" />
-  <link rel="stylesheet" href="css/match.css?v=22" />
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var skip = params.get('autostart') === '1';
+      if (!skip && params.get('load') !== '1') {
+        try { skip = sessionStorage.getItem('mc_loaded_v1') === '1'; } catch (_) {}
+      }
+      if (!skip) {
+        document.documentElement.classList.add('mc-preload-active');
+      }
+    })();
+  </script>
+  <style>
+    html, body { background: #071311; }
+    .mc-loading-screen {
+      position: fixed; inset: 0; z-index: 200;
+      display: none; align-items: center; justify-content: center;
+      padding: 28px;
+      background: radial-gradient(ellipse at 50% 38%, rgba(28, 72, 56, 0.56) 0%, rgba(7, 19, 17, 0.96) 68%), #071311;
+      color: #f6efe2;
+    }
+    html.mc-preload-active .mc-loading-screen { display: flex; }
+    html.mc-preload-active body > :not(#mc-loading-screen) { visibility: hidden; }
+  </style>
+  <link rel="stylesheet" href="css/match.css?v=27" />
 </head>
 <body data-state="title" data-mode="title">
   <!-- Real asset preloader screen (runs on ?load=1 or first entry) -->
-  <div id="mc-loading-screen" class="mc-loading-screen" hidden aria-live="polite" aria-label="Loading Monkey Crush">
+  <div id="mc-loading-screen" class="mc-loading-screen" aria-live="polite" aria-label="Loading Monkey Crush">
     <div class="mc-load-inner">
       <p class="mc-load-eyebrow">A match-3 gift for STH</p>
       <h1 class="mc-load-title">
@@ -63,10 +87,6 @@
       </div>
       <div class="mc-top-utils">
         <button id="mc-dev-exit-btn" class="mc-dev-chip" hidden title="Exit hidden testing mode">DEV · Exit</button>
-        <button id="mc-cloud-btn" class="mc-icon-btn mc-cloud-btn" aria-label="Cloud Save &amp; Backup" title="Save &amp; Backup">
-          <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 18h10.8a3.8 3.8 0 00.5-7.6A5.5 5.5 0 007.4 8.7 3.6 3.6 0 006.8 18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          <span id="mc-cloud-dot" class="mc-cloud-dot" aria-hidden="true"></span>
-        </button>
         <button id="mc-title-music-btn" class="mc-icon-btn" aria-label="Toggle music" title="Music"></button>
         <button id="mc-title-mute-btn" class="mc-icon-btn" aria-label="Mute sound" title="Mute (M)"></button>
       </div>
@@ -113,17 +133,13 @@
             <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.5a2.4 2.4 0 014.7.8c0 1.6-2.3 2.1-2.3 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
             <span>Guide</span>
           </button>
-          <button id="mc-save-nav-btn" class="mc-nav-link">
-            <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 18h10.8a3.8 3.8 0 00.5-7.6A5.5 5.5 0 007.4 8.7 3.6 3.6 0 006.8 18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-            <span>Save</span>
-          </button>
           <a class="mc-nav-link" href="index.html">
             <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span>Story</span>
           </a>
         </nav>
 
-        <button id="mc-track-btn" class="mc-track-link" type="button" title="Songs advance automatically · Click to skip">
+        <button id="mc-track-btn" class="mc-track-link" type="button" title="Open Music Box (21 songs)">
           <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.2" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.2" fill="currentColor"/></svg>
           <span id="mc-track-label">Dance of the Sugar Plum Fairy · Tchaikovsky</span>
         </button>
@@ -140,26 +156,28 @@
   <!-- ================= WINDING SAGA MAP ================= -->
   <section id="mc-map-screen" class="mc-map-screen" hidden aria-label="Saga Level Map">
     <div class="mc-map-stickybar">
-      <button id="mc-map-back" class="mc-bar-link mc-map-back">
-        <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Menu</span>
-      </button>
-      <div class="mc-map-titlebox">
-        <h2>Saga Map</h2>
-        <div id="mc-world-jumps" class="mc-world-jumps" aria-label="Jump to world"></div>
-      </div>
-      <div class="mc-map-right">
-        <button id="mc-map-tree-btn" class="mc-icon-btn" title="Keepsake Tree" aria-label="Keepsake Tree">
-          <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4.2 6h-2.1l3.7 5.2h-2.3L18.5 19h-13l3-4.8H6.2L9.9 9H7.8L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 19v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <div class="mc-map-toprow">
+        <button id="mc-map-back" class="mc-bar-link mc-map-back">
+          <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Menu</span>
         </button>
-        <button id="mc-map-wheel-btn" class="mc-icon-btn" title="Daily Banana Wheel" aria-label="Daily Banana Wheel">
-          <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5v8.5l6 6M12 12l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
-        </button>
-        <span class="mc-stat-readout mc-map-stars-readout" title="Total stars earned">
-          <svg class="mc-ui-svg mc-ui-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6 6.8 19.4l1-5.9-4.3-4.1 5.9-.8L12 3.2z" fill="currentColor"/></svg>
-          <span id="mc-map-stars">0 / 300</span>
-        </span>
+        <h2 class="mc-map-heading">Saga Map</h2>
+        <div class="mc-map-right">
+          <button id="mc-map-tree-btn" class="mc-icon-btn" title="Keepsake Tree" aria-label="Keepsake Tree">
+            <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4.2 6h-2.1l3.7 5.2h-2.3L18.5 19h-13l3-4.8H6.2L9.9 9H7.8L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 19v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <button id="mc-map-wheel-btn" class="mc-icon-btn" title="Daily Banana Wheel" aria-label="Daily Banana Wheel">
+            <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5v8.5l6 6M12 12l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+          </button>
+          <span class="mc-stat-readout mc-map-stars-readout" title="Total stars earned">
+            <svg class="mc-ui-svg mc-ui-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6 6.8 19.4l1-5.9-4.3-4.1 5.9-.8L12 3.2z" fill="currentColor"/></svg>
+            <span id="mc-map-stars">0 / 300</span>
+          </span>
+        </div>
       </div>
+      <nav class="mc-map-worldrow" aria-label="Jump to world">
+        <div id="mc-world-jumps" class="mc-world-jumps"></div>
+      </nav>
     </div>
 
     <div id="mc-saga-scroll" class="mc-saga-scroll">
@@ -466,7 +484,7 @@
         </div>
       </div>
       <div class="mc-modal-scroll mc-center-scroll">
-        <button id="mc-pause-track-btn" class="mc-folio-track-btn" type="button" title="Songs advance automatically · Click to skip">
+        <button id="mc-pause-track-btn" class="mc-folio-track-btn" type="button" title="Open Music Box (21 songs)">
           <svg class="mc-ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.2" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.2" fill="currentColor"/></svg>
           <span id="mc-pause-track-label">Ode to Joy · Beethoven</span>
         </button>
@@ -561,18 +579,18 @@
     </div>
   </div>
 
-  <!-- ================= CLOUD SAVE & BACKUP MODAL ================= -->
+  <!-- ================= SAVE STATUS & BACKUP MODAL ================= -->
   <div id="mc-save-modal" class="mc-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="mc-save-title">
     <div class="mc-modal-card mc-folio-card mc-save-card">
       <div class="mc-folio-header">
         <div>
-          <span class="mc-folio-kicker">Upgrade-Safe Progress</span>
-          <h2 id="mc-save-title">Cloud Save &amp; Backup</h2>
+          <span class="mc-folio-kicker">Synced With Story Account</span>
+          <h2 id="mc-save-title">Save Status &amp; Backup</h2>
         </div>
         <button id="mc-save-close" class="mc-modal-x" aria-label="Close">×</button>
       </div>
       <div class="mc-modal-scroll mc-save-body">
-        <p class="mc-modal-note">Your stars, coins, boosters, and ornaments use versioned merging — so expanding the game to 200+ levels later will never reset what you already played.</p>
+        <p class="mc-modal-note">Your account is managed on the main Story page and saves Monkey Crush along with every other game on the website automatically.</p>
 
         <div class="mc-save-summary">
           <div><strong id="mc-save-unlocked">Lv 1</strong><span>Unlocked</span></div>
@@ -586,28 +604,12 @@
         </div>
 
         <p id="mc-save-account" class="mc-save-account" hidden></p>
+        <p id="mc-save-signedout-note" class="mc-save-signedout-note" hidden>Not signed in yet. Open your Story account to sync progress across devices.</p>
         <p id="mc-save-msg" class="mc-save-msg" hidden aria-live="polite"></p>
 
-        <form id="mc-save-auth-form" class="mc-save-auth-form" autocomplete="off">
-          <div class="mc-save-tabs" role="tablist">
-            <button type="button" id="mc-auth-tab-login" class="mc-save-tab active" role="tab" aria-selected="true">Log In</button>
-            <button type="button" id="mc-auth-tab-signup" class="mc-save-tab" role="tab" aria-selected="false">Create Account</button>
-          </div>
-          <label class="mc-save-field">
-            <span>Username</span>
-            <input id="mc-save-username" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" placeholder="e.g. monkey" required />
-          </label>
-          <label class="mc-save-field">
-            <span>Password</span>
-            <input id="mc-save-password" type="password" minlength="6" maxlength="64" placeholder="At least 6 characters" required />
-          </label>
-          <button id="mc-save-auth-submit" type="submit" class="mc-folio-btn-primary">Log In &amp; Sync</button>
-        </form>
-
         <div class="mc-save-actions">
-          <button id="mc-save-signin" type="button" class="mc-folio-btn-secondary">Or continue with Google</button>
           <button id="mc-save-sync" type="button" class="mc-folio-btn-primary" hidden>Sync Now</button>
-          <button id="mc-save-signout" type="button" class="mc-folio-btn-secondary" hidden>Log Out</button>
+          <a id="mc-save-account-link" class="mc-folio-btn-primary" href="index.html?account=1">Sign In on Story Page</a>
         </div>
 
         <div class="mc-save-divider"><span>Offline backup file</span></div>
@@ -623,14 +625,35 @@
     </div>
   </div>
 
+  <!-- ================= HEIRLOOM MUSIC BOX (21 CLASSIC MELODIES) ================= -->
+  <div id="mc-jukebox-modal" class="mc-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="mc-jukebox-title">
+    <div class="mc-modal-card mc-folio-card mc-jukebox-card">
+      <div class="mc-folio-header">
+        <div>
+          <span class="mc-folio-kicker">21 Classic Melodies</span>
+          <h2 id="mc-jukebox-title">Music Box</h2>
+        </div>
+        <button id="mc-jukebox-close" class="mc-modal-x" aria-label="Close">×</button>
+      </div>
+      <div class="mc-modal-scroll mc-jukebox-scroll">
+        <p class="mc-modal-note mc-jukebox-note">Songs advance automatically as you play — tap any tune to listen right now.</p>
+        <div id="mc-jukebox-list" class="mc-jukebox-list"></div>
+      </div>
+      <div class="mc-folio-footer mc-jukebox-footer">
+        <button id="mc-jukebox-next" class="mc-folio-btn-secondary">Next Song</button>
+        <button id="mc-jukebox-done" class="mc-folio-btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/nozoom.js?v=1"></script>
   <script src="js/match-levels.js?v=9"></script>
-  <script src="js/match-engine.js?v=6"></script>
+  <script src="js/match-engine.js?v=7"></script>
   <script src="js/match-save.js?v=1"></script>
-  <script src="js/match-audio.js?v=9"></script>
+  <script src="js/match-audio.js?v=10"></script>
   <script src="js/match-art.js?v=8"></script>
-  <script src="js/match-pixel.js?v=4"></script>
-  <script src="js/match.js?v=19"></script>
-  <script type="module" src="js/match-cloud.js?v=2"></script>
+  <script src="js/match-pixel.js?v=5"></script>
+  <script src="js/match.js?v=25"></script>
+  <script type="module" src="js/match-cloud.js?v=4"></script>
 </body>
 </html>

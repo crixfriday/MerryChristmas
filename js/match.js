@@ -17,6 +17,39 @@
   const Pixel = window.STHPixelMonkey;
   const PixelCEO = window.STHPixelCEO;
 
+  // Guard against transient Safari/mobile script-load drops (e.g. stale cache or interrupted fetch)
+  if (!Levels || !Engine || !Array.isArray(Engine.TILE_META) || !Art || !Audio) {
+    const missing = [];
+    if (!Levels) missing.push('js/match-levels.js');
+    if (!Engine || !Array.isArray(Engine.TILE_META)) missing.push('js/match-engine.js');
+    if (!Art) missing.push('js/match-art.js');
+    if (!Audio) missing.push('js/match-audio.js');
+    if (!window.__mcRetriedBoot && missing.length) {
+      window.__mcRetriedBoot = true;
+      const stamp = Date.now();
+      let left = missing.length;
+      const onDone = () => {
+        left -= 1;
+        if (left > 0) return;
+        const s = document.createElement('script');
+        s.src = 'js/match.js?v=24&retry=' + stamp;
+        document.body.appendChild(s);
+      };
+      missing.forEach((src) => {
+        const s = document.createElement('script');
+        s.src = src + '?retry=' + stamp;
+        s.onload = onDone;
+        s.onerror = onDone;
+        document.body.appendChild(s);
+      });
+    } else {
+      document.documentElement.classList.remove('mc-preload-active');
+      const ls = document.getElementById('mc-loading-screen');
+      if (ls) ls.hidden = true;
+    }
+    return;
+  }
+
   const SaveLib = window.STHMatchSave;
   const DEV_MODE_KEY = 'sth_mc_dev_mode';
   const DEV_MODE = (() => {
@@ -262,12 +295,58 @@
   const SVG_SUDS_SM = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="rgba(126,221,247,0.34)" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="1.4" fill="currentColor"/></svg>`;
   const SVG_FOAM_SM = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="5.5" cy="9.5" r="3" fill="currentColor"/><circle cx="10.5" cy="9.5" r="3" fill="currentColor"/><circle cx="8" cy="6.2" r="3" fill="currentColor"/></svg>`;
 
+  const jukeboxModal = document.getElementById('mc-jukebox-modal');
+  const jukeboxList = document.getElementById('mc-jukebox-list');
+  const jukeboxClose = document.getElementById('mc-jukebox-close');
+  const jukeboxNext = document.getElementById('mc-jukebox-next');
+  const jukeboxDone = document.getElementById('mc-jukebox-done');
+
   function updateTrackLabel() {
     if (!Audio.getTrackInfo) return;
     const info = Audio.getTrackInfo();
     const txt = `${info.title} · ${info.composer}`;
     if (trackLabel) trackLabel.textContent = txt;
     if (pauseTrackLabel) pauseTrackLabel.textContent = txt;
+    if (jukeboxModal && !jukeboxModal.hidden) renderJukeboxList();
+  }
+
+  function renderJukeboxList() {
+    if (!jukeboxList || !Audio.getAllTracks) return;
+    const cur = Audio.getTrackInfo ? Audio.getTrackInfo().key : '';
+    const tracks = Audio.getAllTracks();
+    jukeboxList.innerHTML = tracks.map((t, i) => {
+      const active = t.key === cur;
+      return `
+        <button type="button" class="mc-jk-row ${active ? 'active' : ''}" data-track-key="${t.key}">
+          <span class="mc-jk-num">${active ? '♪' : String(i + 1).padStart(2, '0')}</span>
+          <span class="mc-jk-meta">
+            <strong>${t.title}</strong>
+            <span>${t.composer}</span>
+          </span>
+          <span class="mc-jk-tag">${active ? 'Playing' : 'Play'}</span>
+        </button>`;
+    }).join('');
+    jukeboxList.querySelectorAll('.mc-jk-row').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-track-key');
+        Audio.unlock();
+        if (Audio.playTrack) Audio.playTrack(key);
+        else Audio.setMusic(key);
+        Audio.play('select');
+        updateTrackLabel();
+        updateMuteUI();
+      });
+    });
+  }
+
+  function openJukeboxModal() {
+    if (!jukeboxModal) return;
+    renderJukeboxList();
+    jukeboxModal.hidden = false;
+    requestAnimationFrame(() => {
+      const active = jukeboxList && jukeboxList.querySelector('.mc-jk-row.active');
+      if (active) active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
   }
 
   // New Feature Modals
@@ -324,6 +403,7 @@
   let ceoGiftGiven = false;
   let ceoGiftCount = 0;
   let ceoLastMockMove = -1;
+  let ceoLastIdleBanter = 0;
   let ceoLastBombWarnMove = -1;
   let ceoLastTimedWarn = false;
   let lastTimeWarnSec = -1;
@@ -831,7 +911,17 @@
     'Need a miracle? Lol nope!',
     'Told you I’m the CEO around here!',
     'Wait… are you playing with your eyes shut?',
-    'My grandma clears faster than that.'
+    'My grandma clears faster than that.',
+    '{m} moves left. Shall I prep the confetti? Just kidding.',
+    'I’m sipping cocoa watching this crumble.',
+    'Ooh, tension! Let me get popcorn.',
+    'You’ve got {m} moves. I’ve got all day.',
+    'Fun fact: losing is free here.',
+    'That face you’re making? Priceless.',
+    'Only {m} left? Maybe try matching stuff!',
+    'I checked the math. Odds say: oof.',
+    'Should I lower the difficulty? Never.',
+    'Remember when you had moves? Good times.'
   ];
   const CEO_INVALID_LINES = [
     'Nope! Even my glasses saw that.',
@@ -839,7 +929,15 @@
     'That move was pure chaos.',
     'Bro what even was that swipe?',
     'Swing and a miss! Try again.',
-    'You know tiles need to be 3 in a row, right?'
+    'You know tiles need to be 3 in a row, right?',
+    'Bold! Wrong, but definitely bold.',
+    'Did you slip on a banana peel?',
+    'That’s illegal in 10 worlds.',
+    'My eyes!! Make a real match!',
+    'A for effort. F for geometry.',
+    'Even the rubber duck said no.',
+    'Almost! By “almost” I mean not at all.',
+    'Was that modern art or a misclick?'
   ];
   const CEO_IMPRESSED_LINES = [
     'Okay fine… no way you did that.',
@@ -849,7 +947,146 @@
     'Hmph… lucky cascade. Won’t happen again.',
     'WHOA okay maybe you know what a combo is.',
     'Alright, that was kinda sick. Don’t tell anyone.',
-    'Lag! That combo shouldn’t have counted!'
+    'Lag! That combo shouldn’t have counted!',
+    'Hold on, who’s playing on your phone right now?',
+    'Stop showing off in front of my interns.',
+    'Respectful slow clap. Very slow.',
+    'Okay okay, I see you cooking!',
+    'My board! Stop breaking my precious tiles!',
+    'Wait, that actually looked professional.'
+  ];
+  const CEO_COMBO_BIG_LINES = [
+    'STOP!! My frame rate can’t handle this!',
+    'EXCUSE ME?! That cascade just ruined my budget!',
+    'Alright, who installed aimbot on a match-3?',
+    'My purple hoodie is shaking right now.',
+    'Whoa!! Even I felt that shockwave!',
+    'NO WAY. Call the replay board!',
+    'Save some combos for the rest of the planet!',
+    'Okay, I admit it… that was legendary.'
+  ];
+  const CEO_SPECIAL_LINES = [
+    'Ooh shiny! Definitely don’t explode that.',
+    'Hey! Who authorized heavy artillery?',
+    'Fancy tile! Be a shame if it missed.',
+    'Look at that glow… very illegal.',
+    'You forged a special? I’m taking notes.',
+    'Disco Bomb? Wait—is there a party without me?!',
+    'Wrapped candy? Save me one please.',
+    'Nice striped tile! Aim it somewhere else.'
+  ];
+  const CEO_STREAK_LINES = [
+    'Streak of {s}? Okay, someone’s caffeinated.',
+    '{s} wins in a row?! Let me check the rules…',
+    'Okay chill, Streak {s} is getting spooky.',
+    'I’m raising the rent on your streak of {s}.',
+    'Whoa {s} straight wins? Don’t blink now!',
+    'My HR team says you’re intimidating the board.'
+  ];
+  const CEO_WORLD_LINES = {
+    0: [
+      'Welcome to Banana Jungle! Try not to eat the pieces.',
+      'Warm-up island! Even I smile here sometimes.',
+      'Fresh bananas, easy wins. Enjoy it while it lasts!',
+      'World 1! Smells like ripe bananas and confidence.',
+      'Consider this your CEO orientation.'
+    ],
+    1: [
+      'Treehouse Village! Mind the acorns and my ego.',
+      'Cozy heights! Watch your step around the frosting.',
+      'Oh, you made it to the treehouses? Cute.',
+      'World 2 vibes: pine needles and mild chaos.',
+      'Still smiling? Give it a few levels.'
+    ],
+    2: [
+      'Blossom Salon! Try not to mess up my spiky hair.',
+      'Petals, sparkles, and locked tiles. Very chic.',
+      'Welcome to the salon! No bad swipes allowed.',
+      'Smells like cherry blossoms and overconfidence.',
+      'World 3! Even the matches have good aesthetics.'
+    ],
+    3: [
+      'Duck Lagoon! Quack once if you’re panicking.',
+      'Look at those rubber ducks judging your strategy.',
+      'World 4! Splash zone for messy combos.',
+      'The ducks work for me, by the way.',
+      'Watch out for bubbles and sneaky frosting!'
+    ],
+    4: [
+      'Dreamy Clouds! Don’t fall asleep mid-swap.',
+      'Floating high in World 5. Cloud nine looks neat.',
+      'Soft clouds, sneaky blankets. Stay sharp!',
+      'Even my glasses look dreamy up here.',
+      'Nap later, match bananas now.'
+    ],
+    5: [
+      'Aurora Peak! Brrr—my hoodie wasn’t built for this.',
+      'Pretty lights, chilly boards. Keep moving!',
+      'World 6! Watch the ticking icicle energy.',
+      'Northern lights and zero excuses, Monkey.',
+      'Freeze! Actually don’t—match faster!'
+    ],
+    6: [
+      'Winter Symphony! Jingle all the way to victory?',
+      'Festive music, serious puzzles. My favorite combo.',
+      'World 7! Santa checked my list—you’re sweeping.',
+      'Warm cocoa break? Nope, keep clearing!',
+      'Look at those ornaments shining!'
+    ],
+    7: [
+      'Portal Arcade! Things are warping now!',
+      'Quarter inserted! Let’s see your high score.',
+      'World 8! Portals send tiles straight to chaos.',
+      'Press Start to panic! Just kidding, you got this.',
+      'Beep boop—my arcade, my rules.'
+    ],
+    8: [
+      'Neon Rooftop! Almost at my skyscraper… gulp.',
+      'City lights, late-night lo-fi, tough boards!',
+      'World 9 vibe: velvet skies and crisp combos.',
+      'You’re really climbing toward MY tower, huh?',
+      'Okay, respect for making it this high.'
+    ],
+    9: [
+      'Welcome to MY tower. Zero free gifts here!',
+      'Top floor! Hope you brought extra courage.',
+      'BOSS STAGE. I’m officially taking off the gloves.',
+      'My penthouse, my puzzles, my mischievous tricks!',
+      'Beat me here and I might actually admit you rule.'
+    ]
+  };
+  const CEO_MILESTONE_LINES = {
+    1: 'First level ever! I’ll go easy… maybe.',
+    10: 'Level 10! First Keepsake Ornament waiting!',
+    20: 'Level 20! Ready for the Treehouse finale?',
+    25: 'A quarter of the way to 100! Not bad!',
+    30: 'Level 30! Salon VIP coming right up.',
+    40: 'Level 40! Quack quack, milestone unlocked!',
+    50: 'HALFWAY!! Level 50?! Okay, I’m impressed.',
+    60: 'Level 60! Auroras love a good comeback.',
+    70: 'Level 70! Big festive boss-ish board!',
+    75: 'Three quarters done! Do you ever sleep?',
+    80: 'Level 80! Arcade final boss vibes!',
+    90: 'Level 90! Next stop: MY Penthouse Tower!',
+    99: 'Level 99!! One step from history… no pressure!',
+    100: 'LEVEL 100!! The grand finale! Bring your A-game!'
+  };
+  const CEO_IDLE_LINES = [
+    'Earth to Monkey… the board is right there.',
+    'Still thinking? Take your time, I’m billing hourly.',
+    'Psst… try matching three of the same thing.',
+    'My coffee’s getting cold watching you ponder.',
+    'Calculating a 12-step genius combo, I see?',
+    'Don’t mind me, just vibing to the music box.',
+    'This song slaps, doesn’t it?',
+    'Tap me 5 times if you want… wait, forget I said that.',
+    'You can drag me around if I’m in your way!',
+    'Fun tip: 4 in a row makes a Striped tile!',
+    'An L or T shape makes a Wrapped boom!',
+    '5 in a line? Disco Bomb time!',
+    'No rush. I’m totally not secretly plotting.',
+    'Blink twice if the board outsmarted you.',
+    'Pretty sure there’s a match right under your nose.'
   ];
   const CEO_WIN_LINES = [
     'Nah you cheated. No way you’re that good!',
@@ -859,7 +1096,13 @@
     'Wait you actually beat it? Rematch!',
     'Not bad for a banana addict.',
     'Lucky board! Next level will wreck you.',
-    'Fine, take your stars. I’m still cooler.'
+    'Fine, take your stars. I’m still cooler.',
+    'I let you win for morale. Obviously.',
+    'Alright, that victory lap was earned.',
+    'Standing ovation! (Sitting down, actually.)',
+    'Put that win in a golden frame!',
+    'Even my glasses are clapping right now.',
+    'GG! My accountants are crying softly.'
   ];
   const CEO_LOSE_LINES = [
     'HAHAHA! Told you I’d win!',
@@ -867,40 +1110,59 @@
     'Need another nap, Monkey?',
     'Even my tower laughs at you!',
     'Almost had it! (Just kidding, not even close.)',
-    'Try again — I love free entertainment!'
+    'Try again — I love free entertainment!',
+    'Oof! Better luck on attempt #2.',
+    'So close I could taste the banana!',
+    'You’ve got it next run, I pinky-promise.',
+    'Gravity didn’t cooperate today, huh?',
+    'My board wins this round! Rematch?',
+    'Dust off the paws and go again!'
   ];
   const CEO_TIMED_LINES = [
     'Tick tock, Monkey! Clock’s laughing!',
     'Faster! The timer hates slowpokes!',
     '10 seconds? Panic mode looks cute on you!',
-    'Hurry up before it hits zero!'
+    'Hurry up before it hits zero!',
+    'Zoom zoom! Match like the wind!',
+    'Clock’s sweating louder than you!',
+    'No thinking — just dazzling speed!'
   ];
   const CEO_BOMB_LINES = [
     'Uh oh… hear that ticking? BOOM soon!',
     'Maybe defuse that bomb instead of staring?',
     'That fuse is shorter than your patience!',
-    'Tick… tick… better match that bomb!'
+    'Tick… tick… better match that bomb!',
+    'Red wire or banana wire? Just match it!',
+    'I didn’t insure this board for explosions!'
   ];
   const CEO_BOSS_SABOTAGE_LINES = [
     'MWAHAHA! Enjoy my little upgrade!',
     'CEO privilege: I just broke your board!',
     'Oh, you wanted to win? Cute. Denied.',
     'Here’s a surprise straight from the top floor!',
-    'Oops, my hand slipped onto your tiles!'
+    'Oops, my hand slipped onto your tiles!',
+    'Executive order: extra chaos!',
+    'Special delivery from the penthouse!',
+    'Just keeping things spicy up here!'
   ];
   const CEO_BOSS_REFUSE_LINES = [
     'Nice try! No freebies in MY tower!',
     'Gifts? Haha, read the sign: BOSS STAGE.',
     'Keep tapping all day — I’m sabotaging you!',
     'My pockets are locked in World 9!',
-    'You only get charity downstairs, Monkey!'
+    'You only get charity downstairs, Monkey!',
+    'Security! Someone’s poking the boss!'
   ];
   const CEO_TAP_LINES = [
     'Hey! Watch the glasses!',
     'Rude! Match some bananas.',
     'Bro stop poking the CEO!',
     'My hoodie isn’t a button!',
-    'One more poke and I’m charging rent!'
+    'One more poke and I’m charging rent!',
+    'Does my forehead say “tap here”?!',
+    'Ouch! Okay that kinda tickled.',
+    'Busy supervising! …kinda.',
+    'Keep poking and you’ll wake my smug side.'
   ];
   const CEO_REFUSE_GIFT_LINES = [
     'I already gave you one gift!!',
@@ -908,12 +1170,14 @@
     'Stop poking me, I’m not an ATM!',
     'Do I look like Santa Claus to you?',
     'Only one gift, Monkey. Focus!',
-    'Bro seriously… stop tapping my glasses!'
+    'Bro seriously… stop tapping my glasses!',
+    'My budget committee is glaring at me.'
   ];
   const CEO_GIFT2_LINES = [
     'Yeah yeah whatever, JUST ONE MORE okay?!',
     'Ugh fine! Stop poking me — take this!',
-    'My wallet is crying… here, last one!!'
+    'My wallet is crying… here, last one!!',
+    'Fine! Tell no one the CEO is soft.'
   ];
   const CEO_GIFT3_LINES = [
     'UNBELIEVABLE. Take a secret Snip & leave me alone!'
@@ -922,7 +1186,8 @@
     'I’m literally broke now…',
     'No more gifts left in the budget!',
     'Okay focus, don’t waste what I gave you!',
-    'My accountant is going to fire me.'
+    'My accountant is going to fire me.',
+    'I’m paying you in moral support now.'
   ];
   const CEO_PICKED_LINES = [
     'HEY! Put me down!',
@@ -930,13 +1195,17 @@
     'Whoa whoa I’m the CEO!',
     'Abducted by a Monkey!!',
     'My glasses are slipping!',
-    'I have meetings! Let go!'
+    'I have meetings! Let go!',
+    'Is this OSHA approved?!',
+    'Weeee—I mean, STOP THAT!'
   ];
   const CEO_DROP_LINES = [
     'Ow! That wasn’t gentle.',
     'Okay I’m supervising from here.',
     'Fine, nice view over here.',
-    'Do I get hazard pay for this?'
+    'Do I get hazard pay for this?',
+    'Ten out of ten landing. Mostly.',
+    'Okay I actually like this corner.'
   ];
 
   // Non-repeating shuffle-bag picker so every line cycles freshly!
@@ -1030,12 +1299,18 @@
     }
   }
 
-  const CEO_ALL_CLASSES = ['is-mock', 'is-smug', 'is-tapped', 'is-tap-bonk', 'is-tap-spin', 'is-tap-shake', 'is-tap-hop', 'is-gift', 'is-picked', 'is-dropped'];
+  const CEO_ALL_CLASSES = [
+    'is-mock', 'is-smug', 'is-tapped', 'is-tap-bonk', 'is-tap-spin', 'is-tap-shake', 'is-tap-hop',
+    'is-gift', 'is-picked', 'is-dropped',
+    'is-dance', 'is-sip', 'is-scheme', 'is-clap', 'is-panic', 'is-cool'
+  ];
   const CEO_TAP_VARIANTS = [
     { cls: 'is-tap-bonk', mood: 'tap', color: '#C898FF', count: 10 },
     { cls: 'is-tap-spin', mood: 'tap_dizzy', color: '#FFE87A', count: 14 },
     { cls: 'is-tap-shake', mood: 'tap_annoyed', color: '#FF6B7F', count: 10 },
-    { cls: 'is-tap-hop', mood: 'picked', color: '#7DE8FF', count: 12 }
+    { cls: 'is-tap-hop', mood: 'picked', color: '#7DE8FF', count: 12 },
+    { cls: 'is-dance', mood: 'dance', color: '#FFE87A', count: 12 },
+    { cls: 'is-cool', mood: 'cool', color: '#C898FF', count: 10 }
   ];
   let ceoLastTapAnim = '';
 
@@ -1077,7 +1352,7 @@
     }
     if (minBomb <= 3 && ceoLastBombWarnMove !== state.movesUsed) {
       ceoLastBombWarnMove = state.movesUsed;
-      if (!ceoIsPicked) setCeoMood('mock', 'is-mock', 2200);
+      if (!ceoIsPicked) setCeoMood('panic', 'is-panic', 2400);
       setCeoSpeech(pickCeoLine('bomb', CEO_BOMB_LINES), 3200);
       return;
     }
@@ -1467,13 +1742,24 @@
     ceoGiftGiven = false;
     ceoGiftCount = 0;
     ceoLastMockMove = -1;
+    ceoLastIdleBanter = 0;
     ceoLastBombWarnMove = -1;
     ceoLastTimedWarn = false;
     lastTimeWarnSec = -1;
     if (ceoBubble) ceoBubble.hidden = true;
-    setCeoMood(world.isBossWorld ? 'smug' : 'idle', world.isBossWorld ? 'is-smug' : '', 0);
+    const wLines = CEO_WORLD_LINES[world.id] || CEO_WORLD_LINES[0];
     if (world.isBossWorld) {
-      setCeoSpeech('Welcome to MY tower. Zero free gifts here!', 3400);
+      setCeoMood('scheme', 'is-scheme', 2600);
+      setCeoSpeech(CEO_MILESTONE_LINES[lvl.id] || pickCeoLine('world_' + world.id, wLines), 3600);
+    } else if (CEO_MILESTONE_LINES[lvl.id]) {
+      setCeoMood('cool', 'is-cool', 2600);
+      setCeoSpeech(CEO_MILESTONE_LINES[lvl.id], 3600);
+    } else if (save.streak >= 3) {
+      setCeoMood('panic', 'is-panic', 2400);
+      setCeoSpeech(pickCeoLine('streak', CEO_STREAK_LINES, { s: save.streak }), 3200);
+    } else {
+      setCeoMood(world.id % 2 === 0 ? 'cool' : 'sip', world.id % 2 === 0 ? 'is-cool' : 'is-sip', 2400);
+      setCeoSpeech(pickCeoLine('world_' + world.id, wLines), 3200);
     }
     kbdCursor = { r: Math.floor(lvl.rows / 2), c: Math.floor(lvl.cols / 2) };
 
@@ -1828,7 +2114,17 @@
         Audio.play('praise', wave.combo);
         const [mSrc, mLine] = PRAISE_QUIPS[(wave.combo + Math.floor(Math.random() * 2)) % PRAISE_QUIPS.length];
         setMascot(mSrc, wave.megaCombo ? `${wave.megaCombo}!` : mLine, 2200);
-        if (Math.random() < 0.72) triggerCeoSmug(CEO_IMPRESSED_LINES, 2400);
+        if (wave.combo >= 5 || wave.megaCombo) {
+          if (!ceoIsPicked) {
+            setCeoMood('panic', 'is-panic', 2200);
+            setCeoSpeech(pickCeoLine('comboBig', CEO_COMBO_BIG_LINES), 2800);
+          }
+        } else if (Math.random() < 0.78) {
+          if (!ceoIsPicked) {
+            setCeoMood(Math.random() < 0.5 ? 'clap' : 'smug', Math.random() < 0.5 ? 'is-clap' : 'is-smug', 2000);
+            setCeoSpeech(pickCeoLine('impressed', CEO_IMPRESSED_LINES), 2400);
+          }
+        }
       }
     }
 
@@ -1839,6 +2135,10 @@
     }
     if (wave.spawned && wave.spawned.length > 0) {
       Audio.play('specialCreate');
+      if (!ceoIsPicked && Math.random() < 0.45 && (!state.timeLimit && state.movesLeft > 5)) {
+        setCeoMood('cool', 'is-cool', 1900);
+        setCeoSpeech(pickCeoLine('special', CEO_SPECIAL_LINES), 2400);
+      }
       for (const sp of wave.spawned) {
         const pt = cellCenter(sp.r, sp.c);
         spawnRing(pt.x, pt.y, cellSize * 1.15, '#FFE680', 0.46, 6);
@@ -2044,7 +2344,7 @@
       spawnRing(pt.x, pt.y, cellSize * 1.4, '#C878FF', 0.52, 7);
       burstParticles(pt.x, pt.y, '#B46CFF', 18, 195, 1);
       spawnFloatingText(lbl, pt.x, pt.y - 14, '#E2B8FF', 1.05, 1.35);
-      setCeoMood('mock', 'is-mock', 2200);
+      setCeoMood('scheme', 'is-scheme', 2400);
       setCeoSpeech(pickCeoLine('bossSabotage', CEO_BOSS_SABOTAGE_LINES), 3200);
       await delay(300);
     }
@@ -2245,7 +2545,7 @@
     Audio.play('win');
     if (claimedNow) setTimeout(() => Audio.play('reward'), 360);
     setHudPixelMood(save.streak >= 3 ? 'crown' : 'cheer', 0);
-    setCeoMood('smug', 'is-smug', 4000);
+    setCeoMood(save.streak >= 2 ? 'dance' : 'clap', save.streak >= 2 ? 'is-dance' : 'is-clap', 4200);
     setCeoSpeech(pickCeoLine('win', CEO_WIN_LINES), 4200);
     // Grand full-viewport victory confetti & fireworks spectacle!
     spawnConfettiBurst(fxW * 0.28, fxH * 0.34, 48, 360);
@@ -2453,6 +2753,15 @@
           const hintWait = getActivePerks().hintDelay;
           if (idleTimer >= hintWait && !hintPair && state.status === 'playing') {
             hintPair = Engine.findFirstValidMove(state);
+          }
+          // Gentle alive CEO banter while player ponders a move!
+          if (state.status === 'playing' && !ceoIsPicked && idleTimer - ceoLastIdleBanter >= 22) {
+            ceoLastIdleBanter = idleTimer;
+            if (!state.timeLimit && state.movesLeft > 5) {
+              const mPick = Math.random() < 0.55 ? 'sip' : 'dance';
+              setCeoMood(mPick, mPick === 'sip' ? 'is-sip' : 'is-dance', 2600);
+              setCeoSpeech(pickCeoLine('idle', CEO_IDLE_LINES), 3400);
+            }
           }
         }
       }
@@ -3466,6 +3775,7 @@
       if (wheelModal && !wheelModal.hidden) return;
       if (shopModal && !shopModal.hidden) return;
       if (albumModal && !albumModal.hidden) return;
+      if (jukeboxModal && !jukeboxModal.hidden) return;
       e.preventDefault();
       openPreLevel(save.unlockedLevel);
       return;
@@ -3481,6 +3791,7 @@
       if (shopModal && !shopModal.hidden) { shopModal.hidden = true; return; }
       if (albumModal && !albumModal.hidden) { albumModal.hidden = true; return; }
       if (guideModal && !guideModal.hidden) { guideModal.hidden = true; return; }
+      if (jukeboxModal && !jukeboxModal.hidden) { jukeboxModal.hidden = true; return; }
       if (mode === 'playing') setMode('paused');
       else if (mode === 'paused') setMode('playing');
       return;
@@ -3701,11 +4012,11 @@
       });
     });
 
-    // Populate world quick-jump buttons in sticky map header
+    // Populate world quick-jump ribbon in 2-row sticky map header
     if (worldJumpsEl) {
       const curWorld = Levels.getWorldForLevel(save.unlockedLevel).id;
       worldJumpsEl.innerHTML = Levels.WORLDS.map(w => {
-        const lbl = w.isBossWorld ? 'Boss' : String(w.id + 1);
+        const lbl = w.isBossWorld ? 'Boss' : `W${w.id + 1}`;
         return `<button class="mc-wjump-btn ${w.isBossWorld ? 'is-boss' : ''} ${w.id === curWorld ? 'active' : ''}" data-jump-world="${w.id}" style="--w-accent:${w.accent}" title="${w.name}">${lbl}</button>`;
       }).join('');
       worldJumpsEl.querySelectorAll('.mc-wjump-btn').forEach(btn => {
@@ -3716,6 +4027,7 @@
             const top = parseFloat(band.style.top) || 0;
             sagaScroll.scrollTo({ top: Math.max(0, top - 24), behavior: 'smooth' });
             worldJumpsEl.querySelectorAll('.mc-wjump-btn').forEach(b => b.classList.toggle('active', b === btn));
+            btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
           }
         });
       });
@@ -4345,16 +4657,23 @@
   if (musicBtn) musicBtn.addEventListener('click', handleToggleMusic);
   if (titleMusicBtn) titleMusicBtn.addEventListener('click', handleToggleMusic);
 
-  const handleCycleTrack = (e) => {
+  const handleOpenJukebox = (e) => {
     e.currentTarget.blur();
+    Audio.unlock();
+    Audio.play('pinPop');
+    openJukeboxModal();
+  };
+  if (trackBtn) trackBtn.addEventListener('click', handleOpenJukebox);
+  if (pauseTrackBtn) pauseTrackBtn.addEventListener('click', handleOpenJukebox);
+  if (jukeboxClose) jukeboxClose.addEventListener('click', () => { jukeboxModal.hidden = true; });
+  if (jukeboxDone) jukeboxDone.addEventListener('click', () => { jukeboxModal.hidden = true; });
+  if (jukeboxNext) jukeboxNext.addEventListener('click', () => {
     if (Audio.cycleTrack) {
       Audio.cycleTrack();
       updateTrackLabel();
       updateMuteUI();
     }
-  };
-  if (trackBtn) trackBtn.addEventListener('click', handleCycleTrack);
-  if (pauseTrackBtn) pauseTrackBtn.addEventListener('click', handleCycleTrack);
+  });
 
   // Boosters
   boosterSnip.addEventListener('click', (e) => {
@@ -4610,47 +4929,21 @@
 
   // ==================== CLOUD SAVE, BACKUP & DEV MODE UI ====================
   const saveModal = document.getElementById('mc-save-modal');
-  const cloudBtn = document.getElementById('mc-cloud-btn');
-  const saveNavBtn = document.getElementById('mc-save-nav-btn');
   const saveCloseBtn = document.getElementById('mc-save-close');
-  const cloudDot = document.getElementById('mc-cloud-dot');
   const saveDot = document.getElementById('mc-save-dot');
   const saveStatusText = document.getElementById('mc-save-status-text');
   const saveAccount = document.getElementById('mc-save-account');
+  const saveSignedOutNote = document.getElementById('mc-save-signedout-note');
   const saveMsg = document.getElementById('mc-save-msg');
   const saveUnlockedEl = document.getElementById('mc-save-unlocked');
   const saveStarsEl = document.getElementById('mc-save-stars');
   const saveCoinsEl = document.getElementById('mc-save-coins');
-  const saveSignInBtn = document.getElementById('mc-save-signin');
   const saveSyncBtn = document.getElementById('mc-save-sync');
-  const saveSignOutBtn = document.getElementById('mc-save-signout');
+  const saveAccountLink = document.getElementById('mc-save-account-link');
   const saveExportBtn = document.getElementById('mc-save-export');
   const saveImportInput = document.getElementById('mc-save-import');
-  const saveAuthForm = document.getElementById('mc-save-auth-form');
-  const authTabLogin = document.getElementById('mc-auth-tab-login');
-  const authTabSignup = document.getElementById('mc-auth-tab-signup');
-  const saveUsernameInput = document.getElementById('mc-save-username');
-  const savePasswordInput = document.getElementById('mc-save-password');
-  const saveAuthSubmit = document.getElementById('mc-save-auth-submit');
   const devExitBtn = document.getElementById('mc-dev-exit-btn');
   const hudDevBtn = document.getElementById('mc-hud-dev-btn');
-  let saveAuthMode = 'login';
-
-  function setSaveAuthMode(nextMode) {
-    saveAuthMode = nextMode === 'signup' ? 'signup' : 'login';
-    if (authTabLogin) {
-      authTabLogin.classList.toggle('active', saveAuthMode === 'login');
-      authTabLogin.setAttribute('aria-selected', String(saveAuthMode === 'login'));
-    }
-    if (authTabSignup) {
-      authTabSignup.classList.toggle('active', saveAuthMode === 'signup');
-      authTabSignup.setAttribute('aria-selected', String(saveAuthMode === 'signup'));
-    }
-    if (saveAuthSubmit) {
-      saveAuthSubmit.textContent = saveAuthMode === 'signup' ? 'Create Account & Sync' : 'Log In & Sync';
-    }
-    showSaveMessage('');
-  }
 
   function showSaveMessage(text, isErr = false) {
     if (!saveMsg) return;
@@ -4661,7 +4954,6 @@
 
   function renderSaveStatus(snap) {
     const st = DEV_MODE ? 'dev' : (snap?.status || 'local');
-    if (cloudDot) cloudDot.setAttribute('data-status', st);
     if (saveDot) saveDot.setAttribute('data-status', st);
     if (saveUnlockedEl) saveUnlockedEl.textContent = `Lv ${Math.min(Levels.TOTAL_LEVELS, effectiveUnlockedLevel())}`;
     if (saveStarsEl) saveStarsEl.textContent = String(totalStars());
@@ -4671,10 +4963,9 @@
     if (DEV_MODE) {
       if (saveStatusText) saveStatusText.textContent = 'Dev mode active — real save is protected';
       if (saveAccount) saveAccount.hidden = true;
-      if (saveAuthForm) saveAuthForm.hidden = true;
-      if (saveSignInBtn) saveSignInBtn.hidden = true;
+      if (saveSignedOutNote) saveSignedOutNote.hidden = true;
       if (saveSyncBtn) saveSyncBtn.hidden = true;
-      if (saveSignOutBtn) saveSignOutBtn.hidden = true;
+      if (saveAccountLink) saveAccountLink.hidden = true;
       return;
     }
 
@@ -4694,16 +4985,22 @@
     if (user) {
       const label = user.username || user.displayName || user.email || 'player';
       if (saveAccount) { saveAccount.textContent = `Signed in as ${label}`; saveAccount.hidden = false; }
-      if (saveAuthForm) saveAuthForm.hidden = true;
-      if (saveSignInBtn) saveSignInBtn.hidden = true;
+      if (saveSignedOutNote) saveSignedOutNote.hidden = true;
       if (saveSyncBtn) saveSyncBtn.hidden = false;
-      if (saveSignOutBtn) saveSignOutBtn.hidden = false;
+      if (saveAccountLink) {
+        saveAccountLink.hidden = false;
+        saveAccountLink.textContent = 'Manage Story Account';
+        saveAccountLink.className = 'mc-folio-btn-secondary';
+      }
     } else {
       if (saveAccount) saveAccount.hidden = true;
-      if (saveAuthForm) saveAuthForm.hidden = false;
-      if (saveSignInBtn) saveSignInBtn.hidden = false;
+      if (saveSignedOutNote) saveSignedOutNote.hidden = false;
       if (saveSyncBtn) saveSyncBtn.hidden = true;
-      if (saveSignOutBtn) saveSignOutBtn.hidden = true;
+      if (saveAccountLink) {
+        saveAccountLink.hidden = false;
+        saveAccountLink.textContent = 'Sign In on Story Page';
+        saveAccountLink.className = 'mc-folio-btn-primary';
+      }
     }
   }
 
@@ -4750,62 +5047,14 @@
     if (hudDevBtn) hudDevBtn.addEventListener('click', exitDev);
   }
 
-  if (cloudBtn) cloudBtn.addEventListener('click', openSaveModal);
-  if (saveNavBtn) saveNavBtn.addEventListener('click', openSaveModal);
   if (saveCloseBtn) saveCloseBtn.addEventListener('click', () => { saveModal.hidden = true; });
   if (saveModal) saveModal.addEventListener('click', (e) => { if (e.target === saveModal) saveModal.hidden = true; });
-
-  if (authTabLogin) authTabLogin.addEventListener('click', () => setSaveAuthMode('login'));
-  if (authTabSignup) authTabSignup.addEventListener('click', () => setSaveAuthMode('signup'));
-
-  if (saveAuthForm) saveAuthForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!window.STHCloudSave) {
-      showSaveMessage('Cloud sync is still loading. Try again in a moment.', true);
-      return;
-    }
-    const uname = saveUsernameInput ? saveUsernameInput.value : '';
-    const pwd = savePasswordInput ? savePasswordInput.value : '';
-    showSaveMessage(saveAuthMode === 'signup' ? 'Creating account…' : 'Signing in…');
-    try {
-      if (saveAuthMode === 'signup') {
-        await window.STHCloudSave.createAccountWithUsername(uname, pwd);
-        showSaveMessage('Account created! Syncing your progress now.');
-      } else {
-        await window.STHCloudSave.signInWithUsername(uname, pwd);
-        showSaveMessage('Welcome back! Merging your cloud save.');
-      }
-      if (savePasswordInput) savePasswordInput.value = '';
-    } catch (err) {
-      showSaveMessage(err?.message || 'Could not sign in right now.', true);
-    }
-  });
-
-  if (saveSignInBtn) saveSignInBtn.addEventListener('click', async () => {
-    if (!window.STHCloudSave) {
-      showSaveMessage('Cloud sync is still loading. Try again in a moment.', true);
-      return;
-    }
-    showSaveMessage('');
-    try {
-      const user = await window.STHCloudSave.signIn();
-      if (user) showSaveMessage('Signed in and syncing your progress.');
-    } catch (_) {
-      showSaveMessage('Could not sign in right now. Local save is safe.', true);
-    }
-  });
 
   if (saveSyncBtn) saveSyncBtn.addEventListener('click', async () => {
     if (!window.STHCloudSave) return;
     showSaveMessage('Syncing...');
     const ok = await window.STHCloudSave.flushNow(save);
     showSaveMessage(ok ? 'Progress synced safely!' : 'Sync failed — local save kept.', !ok);
-  });
-
-  if (saveSignOutBtn) saveSignOutBtn.addEventListener('click', async () => {
-    if (!window.STHCloudSave) return;
-    await window.STHCloudSave.signOut();
-    showSaveMessage('Signed out. Progress stays saved on this device.');
   });
 
   if (saveExportBtn) saveExportBtn.addEventListener('click', () => {
@@ -4858,11 +5107,17 @@
   }
 
   async function runPreloader() {
-    if (!loadScreen) { loadingState = { done: true, pct: 100, status: 'Ready' }; return; }
+    if (!loadScreen) {
+      document.documentElement.classList.remove('mc-preload-active');
+      loadingState = { done: true, pct: 100, status: 'Ready' };
+      return;
+    }
     if (Pixel && loadMonkey && !loadMonkey.firstChild) {
       loadMonkey.appendChild(Pixel.createImg('cheer', 44, 'mc-pixel-monkey'));
     }
+    document.documentElement.classList.add('mc-preload-active');
     loadScreen.hidden = false;
+    loadScreen.classList.add('is-active');
     loadScreen.classList.remove('is-done');
     setLoadProgress(5, 'Opening the storybook…');
 
@@ -4901,8 +5156,13 @@
     setLoadProgress(100, 'Ready to play!');
     try { sessionStorage.setItem('mc_loaded_v1', '1'); } catch (_) {}
     await new Promise(r => setTimeout(r, 260));
+    loadScreen.classList.add('is-active');
+    document.documentElement.classList.remove('mc-preload-active');
     loadScreen.classList.add('is-done');
-    setTimeout(() => { loadScreen.hidden = true; }, 520);
+    setTimeout(() => {
+      loadScreen.classList.remove('is-active');
+      loadScreen.hidden = true;
+    }, 520);
   }
 
   // Boot — wire auto-advancing playlist callback & run real preloader when requested!
@@ -4926,14 +5186,21 @@
   })();
 
   if (params.get('autostart') === '1') {
+    document.documentElement.classList.remove('mc-preload-active');
+    if (loadScreen) loadScreen.hidden = true;
     startLevel(startLvl, { silent: true });
     Audio.setMusic(`world${currentWorldId}`);
     Audio.unlock();
     loadingState = { done: true, pct: 100, status: 'Ready' };
   } else {
     setMode('title');
-    if (wantLoad) runPreloader();
-    else Audio.unlock();
+    if (wantLoad) {
+      runPreloader();
+    } else {
+      document.documentElement.classList.remove('mc-preload-active');
+      if (loadScreen) loadScreen.hidden = true;
+      Audio.unlock();
+    }
   }
   updateTrackLabel();
   requestAnimationFrame(updateAndRender);

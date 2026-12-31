@@ -79,7 +79,13 @@ window.STHMatchAudio = (function () {
     return buf;
   }
 
-  const TRACK_ORDER = ['title', 'world0', 'world1', 'world2', 'world3', 'world4', 'world5', 'world6', 'world7', 'world8', 'world9'];
+  const TRACK_ORDER = [
+    'title', 'world0', 'nutcracker', 'world1', 'korobeiniki',
+    'world2', 'wewish', 'world3', 'spring', 'world4',
+    'bluedanube', 'world5', 'joy', 'world6', 'minuet',
+    'world7', 'hungarian', 'world8', 'brahms', 'silent',
+    'world9'
+  ];
 
   const TRACKS = {
     title: {
@@ -547,6 +553,396 @@ window.STHMatchAudio = (function () {
         'F#5', '.', 'D5', '.', 'F#4', '.', '.', '.'
       ],
       perc: [1, 4, 1, 2, 1, 4, 2, 4]
+    },
+    nutcracker: { // March of the Toy Soldiers (Tchaikovsky)
+      title: 'March of the Toy Soldiers',
+      composer: 'Tchaikovsky',
+      bpm: 130,
+      stepsPerBar: 8,
+      swing: 0.0,
+      leadVoice: 'steel',
+      harmVoice: 'celesta',
+      arpVoice: 'kalimba',
+      chords: [
+        ['G3', 'B3', 'D4', 'G4'], ['D3', 'F#3', 'A3', 'D4'],
+        ['E3', 'G3', 'B3', 'E4'], ['B2', 'D3', 'F#3', 'B3'],
+        ['C3', 'E3', 'G3', 'C4'], ['G3', 'B3', 'D4', 'G4'],
+        ['A3', 'C4', 'E4', 'A4'], ['D3', 'F#3', 'A3', 'D4']
+      ],
+      arpPattern: [0, 2, 1, 3, 2, 1, 3, 0],
+      bassRoots: ['G2', 'D2', 'E2', 'B1', 'C2', 'G2', 'A2', 'D2'],
+      lead: [
+        'G5', '.', 'B5', 'D6', 'G5', '.', 'D6', '.',
+        'F#5', '.', 'A5', 'D6', 'F#5', '.', 'D6', '.',
+        'E5', '.', 'G5', 'B5', 'E6', 'D6', 'C6', 'B5',
+        'D6', 'C6', 'B5', 'A5', 'B5', '.', 'F#5', '.',
+        'E5', 'G5', 'C6', '.', 'E5', 'G5', 'C6', '.',
+        'D5', 'G5', 'B5', '.', 'D5', 'G5', 'B5', '.',
+        'C6', 'B5', 'A5', 'G5', 'A5', 'B5', 'C6', 'E6',
+        'D6', '.', 'A5', '.', 'D6', '.', '.', '.'
+      ],
+      harmony: [
+        'B4', '.', 'D5', '.', 'G5', '.', 'B5', '.',
+        'A4', '.', 'D5', '.', 'F#5', '.', 'A5', '.',
+        'G4', '.', 'B4', '.', 'G5', '.', 'E5', '.',
+        'F#5', '.', 'D5', '.', 'D5', '.', 'B4', '.',
+        'C5', '.', 'E5', '.', 'G5', '.', 'E5', '.',
+        'B4', '.', 'D5', '.', 'G5', '.', 'D5', '.',
+        'E5', '.', 'C5', '.', 'E5', '.', 'A5', '.',
+        'F#5', '.', 'F#5', '.', 'F#5', '.', '.', '.'
+      ],
+      perc: [1, 4, 2, 4, 1, 3, 2, 4]
+    },
+    korobeiniki: { // Classic Puzzle Folk Dance (Tetris-style favorite!)
+      title: 'Korobeiniki (Puzzle Dance)',
+      composer: 'Traditional Folk',
+      bpm: 136,
+      stepsPerBar: 8,
+      swing: 0.0,
+      leadVoice: 'marimba',
+      harmVoice: 'steel',
+      arpVoice: 'kalimba',
+      chords: [
+        ['E3', 'G#3', 'B3', 'E4'], ['A3', 'C4', 'E4', 'A4'],
+        ['D3', 'F3', 'A3', 'D4'], ['A3', 'C4', 'E4', 'A4'],
+        ['E3', 'G#3', 'B3', 'E4'], ['A3', 'C4', 'E4', 'A4'],
+        ['E3', 'G#3', 'B3', 'E4'], ['A3', 'C4', 'E4', 'A4']
+      ],
+      arpPattern: [0, 2, 1, 3, 0, 2, 3, 1],
+      bassRoots: ['E2', 'A2', 'D2', 'A2', 'E2', 'A2', 'E2', 'A2'],
+      lead: [
+        'E6', '.', 'B5', 'C6', 'D6', '.', 'C6', 'B5',
+        'A5', '.', 'A5', 'C6', 'E6', '.', 'D6', 'C6',
+        'B5', '.', '.', 'C6', 'D6', '.', 'E6', '.',
+        'C6', '.', 'A5', '.', 'A5', '.', '.', '.',
+        '.', 'D6', '.', 'F6', 'A6', '.', 'G6', 'F6',
+        'E6', '.', '.', 'C6', 'E6', '.', 'D6', 'C6',
+        'B5', '.', 'B5', 'C6', 'D6', '.', 'E6', '.',
+        'C6', '.', 'A5', '.', 'A5', '.', '.', '.'
+      ],
+      harmony: [
+        'G#5', '.', 'E5', '.', 'G#5', '.', 'E5', '.',
+        'E5', '.', 'C5', '.', 'A5', '.', 'E5', '.',
+        'F5', '.', '.', 'F5', 'F5', '.', 'G#5', '.',
+        'E5', '.', 'C5', '.', 'C5', '.', '.', '.',
+        '.', 'F5', '.', 'A5', 'D6', '.', 'B5', 'A5',
+        'A5', '.', '.', 'E5', 'A5', '.', 'G5', 'E5',
+        'G#5', '.', 'E5', '.', 'G#5', '.', 'B5', '.',
+        'E5', '.', 'C5', '.', 'C5', '.', '.', '.'
+      ],
+      perc: [1, 3, 2, 3, 1, 3, 2, 4]
+    },
+    wewish: { // We Wish You a Merry Christmas (3/4 festive waltz!)
+      title: 'We Wish You a Merry Christmas',
+      composer: 'Traditional',
+      bpm: 134,
+      stepsPerBar: 6,
+      swing: 0.0,
+      leadVoice: 'celesta',
+      harmVoice: 'flute',
+      arpVoice: 'harp',
+      chords: [
+        ['G3', 'B3', 'D4', 'G4'], ['C4', 'E4', 'G4', 'C5'],
+        ['A3', 'C4', 'E4', 'A4'], ['D3', 'F#3', 'A3', 'D4'],
+        ['B2', 'D3', 'F#3', 'B3'], ['C4', 'E4', 'G4', 'C5'],
+        ['A3', 'C4', 'E4', 'A4'], ['G3', 'B3', 'D4', 'G4']
+      ],
+      arpPattern: [0, 1, 2, 3, 2, 1],
+      bassRoots: ['G2', 'C3', 'A2', 'D2', 'B1', 'C3', 'D2', 'G2'],
+      lead: [
+        'D5', '.', 'G5', 'G5', 'A5', 'G5',
+        'F#5', '.', 'E5', '.', 'E5', '.',
+        'E5', '.', 'A5', 'A5', 'B5', 'A5',
+        'G5', '.', 'F#5', '.', 'D5', '.',
+        'D5', '.', 'B5', 'B5', 'C6', 'B5',
+        'A5', '.', 'G5', '.', 'E5', '.',
+        'D5', 'D5', 'E5', '.', 'A5', '.',
+        'F#5', '.', 'G5', '.', '.', '.'
+      ],
+      harmony: [
+        'B4', '.', 'D5', '.', 'D5', '.',
+        'C5', '.', 'C5', '.', 'C5', '.',
+        'C5', '.', 'E5', '.', 'E5', '.',
+        'D5', '.', 'D5', '.', 'A4', '.',
+        'B4', '.', 'D5', '.', 'D5', '.',
+        'C5', '.', 'C5', '.', 'C5', '.',
+        'A4', '.', 'C5', '.', 'C5', '.',
+        'C5', '.', 'B4', '.', '.', '.'
+      ],
+      perc: [1, 3, 3, 2, 3, 3]
+    },
+    joy: { // Joy to the World (Festive Holiday Bell Fanfare)
+      title: 'Joy to the World',
+      composer: 'G. F. Handel / L. Mason',
+      bpm: 118,
+      stepsPerBar: 8,
+      swing: 0.0,
+      leadVoice: 'celesta',
+      harmVoice: 'steel',
+      arpVoice: 'harp',
+      chords: [
+        ['C4', 'E4', 'G4', 'C5'], ['G3', 'B3', 'D4', 'G4'],
+        ['C4', 'E4', 'G4', 'C5'], ['F3', 'A3', 'C4', 'F4'],
+        ['G3', 'B3', 'D4', 'G4'], ['C4', 'E4', 'G4', 'C5'],
+        ['F3', 'A3', 'C4', 'F4'], ['G3', 'B3', 'D4', 'G4']
+      ],
+      arpPattern: [0, 1, 2, 3, 2, 1, 3, 2],
+      bassRoots: ['C3', 'G2', 'C3', 'F2', 'G2', 'C3', 'F2', 'G2'],
+      lead: [
+        'C6', '.', '.', 'B5', 'A5', '.', '.', '.',
+        'G5', '.', '.', 'F5', 'E5', '.', 'D5', '.',
+        'C5', '.', '.', '.', 'G5', '.', 'A5', '.',
+        'A5', '.', 'B5', '.', 'B5', '.', 'C6', '.',
+        'C6', 'C6', 'B5', 'A5', 'G5', '.', 'F5', 'E5',
+        'C6', 'C6', 'B5', 'A5', 'G5', '.', 'F5', 'E5',
+        'E5', 'E5', 'E5', 'E5', 'F5', 'G5', '.', 'F5',
+        'E5', '.', 'D5', '.', 'C5', '.', '.', '.'
+      ],
+      harmony: [
+        'E5', '.', '.', 'D5', 'C5', '.', '.', '.',
+        'D5', '.', '.', 'B4', 'C5', '.', 'B4', '.',
+        'G4', '.', '.', '.', 'D5', '.', 'F5', '.',
+        'F5', '.', 'G5', '.', 'G5', '.', 'E5', '.',
+        'E5', '.', 'D5', 'C5', 'D5', '.', 'B4', 'C5',
+        'E5', '.', 'D5', 'C5', 'D5', '.', 'B4', 'C5',
+        'C5', 'C5', 'C5', 'C5', 'D5', 'E5', '.', 'D5',
+        'C5', '.', 'B4', '.', 'G4', '.', '.', '.'
+      ],
+      perc: [1, 0, 3, 2, 1, 3, 4, 2]
+    },
+    spring: { // Vivaldi's Spring (The Four Seasons)
+      title: 'Spring (Four Seasons)',
+      composer: 'A. Vivaldi',
+      bpm: 122,
+      stepsPerBar: 8,
+      swing: 0.02,
+      leadVoice: 'flute',
+      harmVoice: 'celesta',
+      arpVoice: 'harp',
+      chords: [
+        ['E3', 'G#3', 'B3', 'E4'], ['B2', 'D#3', 'F#3', 'B3'],
+        ['E3', 'G#3', 'B3', 'E4'], ['A3', 'C#4', 'E4', 'A4'],
+        ['E3', 'G#3', 'B3', 'E4'], ['B2', 'D#3', 'F#3', 'B3'],
+        ['A3', 'C#4', 'E4', 'A4'], ['E3', 'G#3', 'B3', 'E4']
+      ],
+      arpPattern: [0, 1, 2, 3, 2, 1, 0, 2],
+      bassRoots: ['E2', 'B1', 'E2', 'A2', 'E2', 'B1', 'A2', 'E2'],
+      lead: [
+        'E5', 'G#5', 'G#5', 'G#5', 'F#5', 'E5', 'B5', '.',
+        'B5', 'A5', 'G#5', 'G#5', 'G#5', 'F#5', 'E5', 'B5',
+        '.', 'B5', 'A5', 'G#5', 'A5', 'B5', 'A5', 'G#5',
+        'F#5', '.', '.', '.', 'E5', 'G#5', 'G#5', 'G#5',
+        'F#5', 'E5', 'B5', '.', 'B5', 'A5', 'G#5', 'G#5',
+        'G#5', 'F#5', 'E5', 'B5', '.', 'B5', 'A5', 'G#5',
+        'A5', 'B5', 'A5', 'G#5', 'F#5', '.', 'B5', 'A5',
+        'G#5', '.', 'F#5', '.', 'E5', '.', '.', '.'
+      ],
+      harmony: [
+        'B4', 'E5', 'E5', 'E5', 'D#5', 'B4', 'G#5', '.',
+        'F#5', 'F#5', 'E5', 'E5', 'E5', 'D#5', 'B4', 'G#5',
+        '.', 'G#5', 'F#5', 'E5', 'F#5', 'G#5', 'F#5', 'E5',
+        'D#5', '.', '.', '.', 'B4', 'E5', 'E5', 'E5',
+        'D#5', 'B4', 'G#5', '.', 'F#5', 'F#5', 'E5', 'E5',
+        'E5', 'D#5', 'B4', 'G#5', '.', 'G#5', 'F#5', 'E5',
+        'E5', 'G#5', 'F#5', 'E5', 'D#5', '.', 'F#5', 'F#5',
+        'E5', '.', 'D#5', '.', 'B4', '.', '.', '.'
+      ],
+      perc: [1, 3, 4, 3, 2, 3, 4, 3]
+    },
+    bluedanube: { // The Blue Danube Waltz (Johann Strauss II)
+      title: 'The Blue Danube Waltz',
+      composer: 'J. Strauss II',
+      bpm: 132,
+      stepsPerBar: 6,
+      swing: 0.0,
+      leadVoice: 'epiano',
+      harmVoice: 'flute',
+      arpVoice: 'harp',
+      chords: [
+        ['C4', 'E4', 'G4', 'C5'], ['C4', 'E4', 'G4', 'C5'],
+        ['G3', 'B3', 'D4', 'G4'], ['G3', 'B3', 'D4', 'G4'],
+        ['G3', 'B3', 'D4', 'F4'], ['G3', 'B3', 'D4', 'F4'],
+        ['C4', 'E4', 'G4', 'C5'], ['C4', 'E4', 'G4', 'C5']
+      ],
+      arpPattern: [0, 1, 2, 3, 2, 1],
+      bassRoots: ['C3', 'C3', 'G2', 'G2', 'G2', 'G2', 'C3', 'C3'],
+      lead: [
+        'C5', '.', 'E5', '.', 'G5', '.',
+        'G5', '.', '.', 'E6', 'E6', '.',
+        'C6', 'C6', '.', 'B5', 'B5', '.',
+        'D5', '.', 'F5', '.', 'A5', '.',
+        'A5', '.', '.', 'F6', 'F6', '.',
+        'D6', 'D6', '.', 'B5', 'B5', '.',
+        'E5', '.', 'G5', '.', 'C6', '.',
+        'E6', '.', '.', 'C6', '.', '.'
+      ],
+      harmony: [
+        'G4', '.', 'C5', '.', 'E5', '.',
+        'E5', '.', '.', 'C6', 'C6', '.',
+        'G5', 'G5', '.', 'G5', 'G5', '.',
+        'B4', '.', 'D5', '.', 'F5', '.',
+        'F5', '.', '.', 'D6', 'D6', '.',
+        'B5', 'B5', '.', 'G5', 'G5', '.',
+        'C5', '.', 'E5', '.', 'G5', '.',
+        'C6', '.', '.', 'G5', '.', '.'
+      ],
+      perc: [1, 0, 3, 0, 3, 0]
+    },
+    minuet: { // Minuet in G (J. S. Bach / Christian Petzold)
+      title: 'Minuet in G',
+      composer: 'J. S. Bach',
+      bpm: 120,
+      stepsPerBar: 6,
+      swing: 0.0,
+      leadVoice: 'celesta',
+      harmVoice: 'epiano',
+      arpVoice: 'harp',
+      chords: [
+        ['G3', 'B3', 'D4', 'G4'], ['C4', 'E4', 'G4', 'C5'],
+        ['G3', 'B3', 'D4', 'G4'], ['D3', 'F#3', 'A3', 'D4'],
+        ['G3', 'B3', 'D4', 'G4'], ['A3', 'C4', 'E4', 'A4'],
+        ['D3', 'F#3', 'A3', 'D4'], ['G3', 'B3', 'D4', 'G4']
+      ],
+      arpPattern: [0, 2, 1, 3, 2, 1],
+      bassRoots: ['G2', 'C3', 'G2', 'D2', 'G2', 'A2', 'D2', 'G2'],
+      lead: [
+        'D6', '.', 'G5', 'A5', 'B5', 'C6',
+        'D6', '.', 'G5', '.', 'G5', '.',
+        'E6', '.', 'C6', 'D6', 'E6', 'F#6',
+        'G6', '.', 'G5', '.', 'G5', '.',
+        'C6', '.', 'D6', 'C6', 'B5', 'A5',
+        'B5', '.', 'C6', 'B5', 'A5', 'G5',
+        'F#5', '.', 'G5', 'A5', 'B5', 'G5',
+        'A5', '.', '.', 'G5', '.', '.'
+      ],
+      harmony: [
+        'B5', '.', 'D5', '.', 'G5', '.',
+        'G5', '.', 'E5', '.', 'E5', '.',
+        'C6', '.', 'G5', '.', 'C6', '.',
+        'B5', '.', 'D5', '.', 'D5', '.',
+        'G5', '.', 'B5', '.', 'G5', '.',
+        'E5', '.', 'A5', '.', 'C5', '.',
+        'D5', '.', 'D5', '.', 'D5', '.',
+        'F#5', '.', '.', 'D5', '.', '.'
+      ],
+      perc: [3, 0, 0, 4, 0, 0]
+    },
+    brahms: { // Brahms' Lullaby (Cozy Night Music-Box)
+      title: "Brahms' Lullaby",
+      composer: 'J. Brahms',
+      bpm: 96,
+      stepsPerBar: 6,
+      swing: 0.0,
+      leadVoice: 'celesta',
+      harmVoice: 'flute',
+      arpVoice: 'harp',
+      chords: [
+        ['F3', 'A3', 'C4', 'F4'], ['F3', 'A3', 'C4', 'F4'],
+        ['C4', 'E4', 'G4', 'C5'], ['F3', 'A3', 'C4', 'F4'],
+        ['Bb3', 'D4', 'F4', 'Bb4'], ['F3', 'A3', 'C4', 'F4'],
+        ['C4', 'E4', 'G4', 'C5'], ['F3', 'A3', 'C4', 'F4']
+      ],
+      arpPattern: [0, 1, 2, 3, 2, 1],
+      bassRoots: ['F2', 'F2', 'C3', 'F2', 'Bb2', 'F2', 'C3', 'F2'],
+      lead: [
+        'A4', 'A4', 'C5', '.', 'A4', 'A4',
+        'C5', '.', 'A4', 'C5', 'F5', 'E5',
+        'D5', 'D5', 'C5', 'G4', 'A4', 'Bb4',
+        'G4', 'G4', 'A4', 'Bb4', 'G4', 'G4',
+        'Bb4', 'F5', 'E5', 'D5', 'F5', '.',
+        'F5', '.', 'F4', 'F4', 'F5', '.',
+        'D5', 'Bb4', 'C5', 'A4', 'F4', 'Bb4',
+        'C5', 'A4', 'F4', '.', '.', '.'
+      ],
+      harmony: [
+        'F4', '.', 'A4', '.', 'F4', '.',
+        'A4', '.', 'F4', 'A4', 'C5', 'Bb4',
+        'G4', '.', 'G4', 'E4', 'E4', 'G4',
+        'F4', '.', 'F4', '.', 'E4', '.',
+        'F4', 'D5', 'C5', 'Bb4', 'D5', '.',
+        'C5', '.', 'A4', '.', 'C5', '.',
+        'Bb4', 'F4', 'G4', 'F4', 'C4', 'G4',
+        'G4', 'F4', 'C4', '.', '.', '.'
+      ],
+      perc: [0, 0, 3, 0, 0, 0]
+    },
+    hungarian: { // Hungarian Dance No. 5 (Dramatic Cozy Gypsy Strings Vibe!)
+      title: 'Hungarian Dance No. 5',
+      composer: 'J. Brahms',
+      bpm: 132,
+      stepsPerBar: 8,
+      swing: 0.04,
+      leadVoice: 'aurora',
+      harmVoice: 'marimba',
+      arpVoice: 'kalimba',
+      chords: [
+        ['G3', 'Bb3', 'D4', 'G4'], ['D3', 'F#3', 'A3', 'D4'],
+        ['G3', 'Bb3', 'D4', 'G4'], ['C3', 'Eb3', 'G3', 'C4'],
+        ['D3', 'F#3', 'A3', 'D4'], ['G3', 'Bb3', 'D4', 'G4'],
+        ['D3', 'F#3', 'A3', 'D4'], ['G3', 'Bb3', 'D4', 'G4']
+      ],
+      arpPattern: [0, 2, 1, 3, 2, 0, 3, 1],
+      bassRoots: ['G2', 'D2', 'G2', 'C2', 'D2', 'G2', 'D2', 'G2'],
+      lead: [
+        'D5', '.', 'G5', '.', 'Bb5', '.', 'G5', '.',
+        'F#5', '.', 'G5', 'A5', 'G5', '.', 'D5', '.',
+        'Eb5', '.', 'G5', '.', 'C6', '.', 'Bb5', '.',
+        'A5', '.', 'G5', 'F#5', 'G5', '.', '.', '.',
+        'D6', 'D6', 'C6', 'Bb5', 'A5', 'Bb5', 'C6', 'A5',
+        'Bb5', 'Bb5', 'A5', 'G5', 'F#5', 'G5', 'A5', 'D5',
+        'Eb5', 'F5', 'G5', 'Eb5', 'D5', 'F#5', 'A5', 'C6',
+        'Bb5', '.', 'F#5', '.', 'G5', '.', '.', '.'
+      ],
+      harmony: [
+        'Bb4', '.', 'D5', '.', 'G5', '.', 'D5', '.',
+        'D5', '.', 'D5', 'F#5', 'D5', '.', 'A4', '.',
+        'C5', '.', 'Eb5', '.', 'G5', '.', 'G5', '.',
+        'F#5', '.', 'D5', 'D5', 'D5', '.', '.', '.',
+        'F#5', '.', 'A5', 'G5', 'F#5', 'G5', 'A5', 'F#5',
+        'G5', '.', 'F5', 'D5', 'D5', 'D5', 'F#5', 'A4',
+        'C5', '.', 'Eb5', 'C5', 'A4', 'D5', 'F#5', 'A5',
+        'G5', '.', 'D5', '.', 'D5', '.', '.', '.'
+      ],
+      perc: [1, 4, 2, 4, 1, 2, 4, 2]
+    },
+    silent: { // Silent Night (Heirloom Music Box)
+      title: 'Silent Night (Music Box)',
+      composer: 'F. X. Gruber',
+      bpm: 88,
+      stepsPerBar: 6,
+      swing: 0.0,
+      leadVoice: 'celesta',
+      harmVoice: 'aurora',
+      arpVoice: 'harp',
+      chords: [
+        ['C4', 'E4', 'G4', 'C5'], ['C4', 'E4', 'G4', 'C5'],
+        ['G3', 'B3', 'D4', 'G4'], ['C4', 'E4', 'G4', 'C5'],
+        ['F3', 'A3', 'C4', 'F4'], ['C4', 'E4', 'G4', 'C5'],
+        ['F3', 'A3', 'C4', 'F4'], ['C4', 'E4', 'G4', 'C5']
+      ],
+      arpPattern: [0, 1, 2, 3, 2, 1],
+      bassRoots: ['C3', 'C3', 'G2', 'C3', 'F2', 'C3', 'F2', 'C3'],
+      lead: [
+        'G5', '.', 'A5', 'G5', 'E5', '.',
+        'G5', '.', 'A5', 'G5', 'E5', '.',
+        'D6', '.', 'D6', 'B5', '.', '.',
+        'C6', '.', 'C6', 'G5', '.', '.',
+        'A5', '.', 'A5', 'C6', 'B5', 'A5',
+        'G5', '.', 'A5', 'G5', 'E5', '.',
+        'A5', '.', 'A5', 'C6', 'B5', 'A5',
+        'G5', '.', 'A5', 'G5', 'E5', '.'
+      ],
+      harmony: [
+        'E5', '.', 'F5', 'E5', 'C5', '.',
+        'E5', '.', 'F5', 'E5', 'C5', '.',
+        'G5', '.', 'G5', 'F5', '.', '.',
+        'E5', '.', 'E5', 'E5', '.', '.',
+        'F5', '.', 'F5', 'A5', 'G5', 'F5',
+        'E5', '.', 'F5', 'E5', 'C5', '.',
+        'F5', '.', 'F5', 'A5', 'G5', 'F5',
+        'E5', '.', 'F5', 'E5', 'C5', '.'
+      ],
+      perc: [0, 0, 0, 0, 3, 0]
     }
   };
 
@@ -1411,6 +1807,13 @@ window.STHMatchAudio = (function () {
     return getTrackInfo(nextKey);
   }
 
+  function playTrack(key) {
+    if (!TRACKS[key]) return getTrackInfo();
+    unlock();
+    setMusic(key);
+    return getTrackInfo(key);
+  }
+
   function setOnTrackChange(fn) {
     onTrackChangeCb = typeof fn === 'function' ? fn : null;
   }
@@ -1423,7 +1826,7 @@ window.STHMatchAudio = (function () {
     play, toggle, toggleMusic, setEnabled, setMusicEnabled,
     setMusic, setUrgent, duckMusic, unlock,
     setOnTrackChange, setAutoAdvance,
-    getTrackInfo, getAllTracks, cycleTrack,
+    getTrackInfo, getAllTracks, cycleTrack, playTrack,
     isEnabled: () => enabled,
     isMusicEnabled: () => musicEnabled,
     getDebugStats: () => {

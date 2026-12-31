@@ -23,3 +23,12 @@
 10. **Negative / poisoned counters** setting `coins: -9999` or `unlockedLevel: "100"` (wrong type).
 11. **Oversized `lastSpinDate` / invalid format** setting `lastSpinDate: "2026-99-99-HACK"`.
 12. **Collection scraping** issuing `list` on `/saves`.
+
+## 3. Whole-Site Save Invariants (`/siteSaves/{userId}`)
+1. Mirrors the same strict owner-only access (`isOwner(userId)` + `isValidId(userId)` + `allow list: if false`).
+2. `ownerId` and `createdAt` are immutable after creation; `createdAt` (create) and `updatedAt` (create/update) must equal `request.time`.
+3. `bananas` list is bounded to `<= 8` entries with first-element string/size check when non-empty.
+4. Serialized JSON string fields (`parkourSaveJson`, `salonSlotsJson`, `salonLegacyJson`, `ch7WishesJson`, `ch7LetterJson`, `mcSaveJson`) are strictly size-bounded well beneath the 1 MiB Firestore document cap.
+5. `mcSound` and `mcMusic` accept only `''`, `'0'`, or `'1'`.
+6. Legacy `/saves/{userId}` remains active for backward compatibility with existing Monkey Crush saves.
+
