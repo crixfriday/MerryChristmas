@@ -1,0 +1,191 @@
+/* Non-phone notice — warm parchment gift-note style matching the storybook theme */
+
+.sth-device-notice {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 99999;
+  width: min(640px, calc(100% - 32px));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px 13px 15px;
+  background: linear-gradient(180deg, #fcf4e5 0%, #f3e6cc 100%);
+  color: #221a16;
+  border: 1.5px solid #b5893d;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 252, 244, 0.72),
+    0 14px 36px rgba(10, 12, 20, 0.44),
+    0 2px 6px rgba(10, 12, 20, 0.24);
+  font-family: var(--font-body, 'STH Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  text-align: left;
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.sth-device-notice.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sth-device-notice[hidden] {
+  display: none !important;
+}
+
+.sth-dn-icon {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid rgba(181, 137, 61, 0.55);
+  background: #fff9ee;
+  color: #8f262c;
+  display: grid;
+  place-items: center;
+}
+
+.sth-dn-icon svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+
+.sth-dn-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sth-dn-title {
+  margin: 0 0 2px;
+  font-family: var(--font-display, 'STH Serif', Georgia, serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #221a16;
+  letter-spacing: -0.01em;
+}
+
+.sth-dn-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #4d3d33;
+}
+
+.sth-dn-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sth-dn-btn {
+  appearance: none;
+  border: 1px solid #751a20;
+  background: linear-gradient(180deg, #b83b42 0%, #8f262c 100%);
+  color: #fff8ec;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 10px 14px;
+  min-height: 36px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 224, 0.28);
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.sth-dn-btn:hover {
+  filter: brightness(1.06);
+}
+
+.sth-dn-btn:active {
+  transform: translateY(1px);
+}
+
+.sth-dn-btn:focus-visible,
+.sth-dn-close:focus-visible {
+  outline: 2px solid #8f262c;
+  outline-offset: 2px;
+}
+
+.sth-dn-close {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #5a463a;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sth-dn-close:hover {
+  background: rgba(181, 137, 61, 0.16);
+  color: #221a16;
+}
+
+.sth-dn-close svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+/* Narrow tablet / split-screen layout */
+@media (max-width: 680px) {
+  .sth-device-notice {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 12px 14px;
+  }
+
+  .sth-dn-copy {
+    flex: 1 1 calc(100% - 54px);
+  }
+
+  .sth-dn-actions {
+    width: 100%;
+    justify-content: flex-end;
+    padding-top: 2px;
+  }
+}
+
+/* Short landscape viewports (small laptop window) */
+@media (max-height: 600px) {
+  .sth-device-notice {
+    bottom: 10px;
+    padding: 10px 14px;
+  }
+}
+
+/* Large desktop / TV screens — keep readable & unclipped */
+@media (min-width: 1600px) {
+  .sth-device-notice {
+    width: min(700px, calc(100% - 48px));
+    bottom: 26px;
+    padding: 16px 20px;
+  }
+
+  .sth-dn-title {
+    font-size: 17px;
+  }
+
+  .sth-dn-text {
+    font-size: 13.5px;
+  }
+
+  .sth-dn-btn {
+    font-size: 13px;
+    padding: 11px 16px;
+    min-height: 38px;
+  }
+}

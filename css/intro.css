@@ -409,6 +409,16 @@
   cursor: pointer;
 }
 
+.match-temp-btn {
+  text-decoration: none;
+  border: 1px solid rgba(242, 201, 121, 0.72) !important;
+  background: rgba(18, 28, 36, 0.78) !important;
+  color: #ffe39b !important;
+  padding: 8px 18px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
 .intro-dark {
   position: absolute;
   inset: 0;
