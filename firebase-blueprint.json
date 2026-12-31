@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "GameSave": {
+      "title": "Game Save",
+      "description": "Upgrade-safe persistent Monkey Crush progress owned by a single verified user. Supports future level expansions (200-1000+ levels) via bounded maps and schema versioning.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the save owner (immutable after creation).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Monotonic save format version for forward-compatible migrations."
+        },
+        "unlockedLevel": {
+          "type": "integer",
+          "description": "Highest level ID unlocked (never clamped down by older client builds)."
+        },
+        "maxLevelSeen": {
+          "type": "integer",
+          "description": "Highest campaign level count known when the save was written."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Current gold coin balance."
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Current win streak counter."
+        },
+        "lastSpinDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD date of last Daily Wheel spin, or empty string.",
+          "maxLength": 10,
+          "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "totalStars": {
+          "type": "integer",
+          "description": "Cached sum of stars earned across all levels."
+        },
+        "boosters": {
+          "type": "object",
+          "description": "In-game booster counts (snip, swap, blow, zap)."
+        },
+        "preBoosters": {
+          "type": "object",
+          "description": "Pre-game booster counts (preStriped, preWrapped, preColor)."
+        },
+        "stars": {
+          "type": "object",
+          "description": "Map of string level IDs to best star count (0-3). Supports 1000+ levels."
+        },
+        "best": {
+          "type": "object",
+          "description": "Map of string level IDs to best score. Supports 1000+ levels."
+        },
+        "claimedRewards": {
+          "type": "object",
+          "description": "Map of claimed milestone level IDs to boolean true."
+        },
+        "unlockedPostcards": {
+          "type": "array",
+          "description": "List of unlocked Keepsake Tree world IDs (bounded)."
+        },
+        "updatedAtMs": {
+          "type": "integer",
+          "description": "Client epoch millisecond stamp used strictly for local/cloud merge ordering."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on initial creation (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp refreshed on every update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "schemaVersion",
+        "unlockedLevel",
+        "maxLevelSeen",
+        "coins",
+        "streak",
+        "lastSpinDate",
+        "totalStars",
+        "boosters",
+        "preBoosters",
+        "stars",
+        "best",
+        "claimedRewards",
+        "unlockedPostcards",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/saves/{userId}": {
+      "schema": { "$ref": "#/entities/GameSave" },
+      "description": "Per-user Monkey Crush persistent save document keyed strictly by Auth UID."
+    }
+  }
+}

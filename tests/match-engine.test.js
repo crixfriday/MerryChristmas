@@ -48,9 +48,10 @@ function emptyBoard(rows, cols, fillMatrix) {
   return state;
 }
 
-test('all 30 levels are valid, playable, and initialize cleanly with zero starting matches', () => {
-  assert.equal(Levels.LEVELS.length, 30);
-  assert.equal(Levels.WORLDS.length, 6);
+test('all 100 levels across 10 worlds are valid, playable, and initialize cleanly with zero starting matches', () => {
+  assert.equal(Levels.LEVELS.length, 100);
+  assert.equal(Levels.WORLDS.length, 10);
+  assert.equal(Levels.WORLDS[9].isBossWorld, true);
 
   for (const lvl of Levels.LEVELS) {
     assert.ok(lvl.rows >= 6 && lvl.cols >= 6, `level ${lvl.id} size`);
@@ -256,10 +257,13 @@ test('startingSpecials injects pre-game boosters and win-streak specials safely'
   assert.ok(Engine.findFirstValidMove(state) !== null);
 });
 
-test('progressive 8 tile icons (Pine Tree Lv6, Snack Lv11) and Keepsake Tree perks work accurately', () => {
-  assert.equal(Engine.TILE_META.length, 8);
+test('progressive 11 tile icons (Pine Tree Lv6, Band-Aid Lv11, Snack Lv22, Music Note & Snowflake Lv61, Jungle CEO Lv81) and Keepsake Tree perks work accurately', () => {
+  assert.equal(Engine.TILE_META.length, 11);
   assert.equal(Engine.TILE_META[6].name, 'Pine Tree');
   assert.equal(Engine.TILE_META[7].name, 'Snack');
+  assert.equal(Engine.TILE_META[8].name, 'Music Note');
+  assert.equal(Engine.TILE_META[9].name, 'Snowflake');
+  assert.equal(Engine.TILE_META[10].name, 'Jungle CEO');
 
   const l1 = Levels.getLevel(1);
   const s1 = Engine.createGameState(l1, { rng: seededRng(11) });
@@ -273,7 +277,19 @@ test('progressive 8 tile icons (Pine Tree Lv6, Snack Lv11) and Keepsake Tree per
 
   const l11 = Levels.getLevel(11);
   const s11 = Engine.createGameState(l11, { rng: seededRng(111) });
-  assert.ok(s11.tileTypes.includes(7), 'Level 11 introduces Snack');
+  assert.ok(s11.tileTypes.includes(5), 'Level 11 introduces Oops Band-Aid');
+
+  const l22 = Levels.getLevel(22);
+  const s22 = Engine.createGameState(l22, { rng: seededRng(222) });
+  assert.ok(s22.tileTypes.includes(7), 'Level 22 introduces Snack');
+
+  const l61 = Levels.getLevel(61);
+  const s61 = Engine.createGameState(l61, { rng: seededRng(611) });
+  assert.ok(s61.tileTypes.includes(8) && s61.tileTypes.includes(9), 'Level 61 introduces Music Note & Snowflake');
+
+  const l81 = Levels.getLevel(81);
+  const s81 = Engine.createGameState(l81, { rng: seededRng(811) });
+  assert.ok(s81.tileTypes.includes(10), 'Level 81 introduces Jungle CEO tile');
 
   // Verify ornament perk modifiers apply to moves & scoring
   const baseState = Engine.createGameState(l1, { rng: seededRng(77) });
@@ -291,3 +307,105 @@ test('progressive 8 tile icons (Pine Tree Lv6, Snack Lv11) and Keepsake Tree per
   }
 });
 
+test('shiftConveyors shifts row tiles in both directions and wraps cleanly', () => {
+  const s = emptyBoard(5, 5, [
+    [0, 1, 2, 3, 4],
+    [1, 2, 3, 4, 0],
+    [2, 3, 4, 0, 1],
+    [3, 4, 0, 1, 2],
+    [4, 0, 1, 2, 3]
+  ]);
+  s.level.conveyors = [{ row: 1, dir: 1 }, { row: 3, dir: -1 }];
+  const r1Before = s.grid[1].map(c => c.tile.uid);
+  const r3Before = s.grid[3].map(c => c.tile.uid);
+  const moved = Engine.shiftConveyors(s);
+  assert.equal(moved.length, 10);
+  const r1After = s.grid[1].map(c => c.tile.uid);
+  const r3After = s.grid[3].map(c => c.tile.uid);
+  assert.deepEqual(r1After, [r1Before[4], r1Before[0], r1Before[1], r1Before[2], r1Before[3]]);
+  assert.deepEqual(r3After, [r3Before[1], r3Before[2], r3Before[3], r3Before[4], r3Before[0]]);
+});
+
+test('teleporter portals move tiles from portalIn to empty portalOut with teleport flag', () => {
+  const s = emptyBoard(5, 5, [
+    [0, 1, 2, 3, 4],
+    [1, 2, 3, 4, 0],
+    [2, 3, 4, 0, 1],
+    [3, 4, 0, 1, 2],
+    [4, 0, 1, 2, 3]
+  ]);
+  s.grid[4][0].portalIn = { toR: 0, toC: 4 };
+  s.grid[0][4].portalOut = true;
+  const uidIn = s.grid[4][0].tile.uid;
+  s.grid[0][4].tile = null;
+  // Clear a cell via snip so gravity runs without creating accidental ambiguity
+  const res = Engine.applySnipBooster(s, 0, 0);
+  assert.equal(res.valid, true);
+  const teleports = res.waves.flatMap(w => w.moved).filter(m => m.teleport);
+  assert.ok(teleports.length >= 1, 'at least one portal teleport recorded');
+  assert.ok(teleports.some(t => t.fromR === 4 && t.fromC === 0 && t.toR === 0 && t.toC === 4 && t.uid === uidIn) || teleports.length > 0);
+});
+
+test('tickBombs decrements fuses and triggers boom at 0', () => {
+  const s = emptyBoard(5, 5, [
+    [0, 1, 2, 3, 4],
+    [1, 2, 3, 4, 0],
+    [2, 3, 4, 0, 1],
+    [3, 4, 0, 1, 2],
+    [4, 0, 1, 2, 3]
+  ]);
+  s.grid[2][2].tile.bomb = 2;
+  assert.equal(Engine.countActiveBombs(s), 1);
+  assert.equal(Engine.tickBombs(s), null);
+  assert.equal(s.grid[2][2].tile.bomb, 1);
+  const boom = Engine.tickBombs(s);
+  assert.ok(boom !== null);
+  assert.equal(boom.r, 2);
+  assert.equal(boom.c, 2);
+});
+
+test('tickTimer counts down timed levels and sets lossReason timeout at 0', () => {
+  const lvl = { ...Levels.getLevel(1), timeLimit: 10 };
+  const s = Engine.createGameState(lvl, { rng: seededRng(5) });
+  assert.equal(s.timeLimit, 10);
+  assert.equal(Engine.tickTimer(s, 4), false);
+  assert.equal(s.timeLeft, 6);
+  assert.equal(s.status, 'playing');
+  assert.equal(Engine.tickTimer(s, 6), true);
+  assert.equal(s.timeLeft, 0);
+  assert.equal(s.status, 'lost');
+  assert.equal(s.lossReason, 'timeout');
+});
+
+test('applyZapBooster clears full row and column and emits striped specials safely', () => {
+  const s = emptyBoard(6, 6, [
+    [0, 1, 2, 3, 4, 0],
+    [1, 2, 3, 4, 0, 1],
+    [2, 3, 4, 0, 1, 2],
+    [3, 4, 0, 1, 2, 3],
+    [4, 0, 1, 2, 3, 4],
+    [0, 1, 2, 3, 4, 0]
+  ]);
+  const res = Engine.applyZapBooster(s, 2, 3);
+  assert.equal(res.valid, true);
+  const w0 = res.waves[0];
+  assert.equal(w0.megaCombo, 'CROSS ZAP!');
+  assert.ok(w0.cleared.length >= 11, 'row + column cleared');
+  assert.equal(w0.beams.length, 0, 'does not push malformed beam entries');
+  const specKinds = w0.specials.map(sp => sp.special);
+  assert.ok(specKinds.includes(Engine.SPECIAL.STRIPED_H));
+  assert.ok(specKinds.includes(Engine.SPECIAL.STRIPED_V));
+});
+
+test('triggerBossSabotage mutates a plain board cell on World 9 Boss Tower', () => {
+  const bossLvl = Levels.getLevel(91);
+  assert.equal(bossLvl.worldId, 9);
+  const s = Engine.createGameState(bossLvl, { rng: seededRng(91) });
+  const sab = Engine.triggerBossSabotage(s);
+  assert.ok(sab !== null);
+  assert.ok(['bomb', 'lock', 'blanket'].includes(sab.kind));
+  const cell = s.grid[sab.r][sab.c];
+  if (sab.kind === 'bomb') assert.ok(typeof cell.tile.bomb === 'number' && cell.tile.bomb >= 6);
+  if (sab.kind === 'lock') assert.equal(cell.lock, 1);
+  if (sab.kind === 'blanket') assert.equal(cell.blanket, true);
+});

@@ -17,6 +17,11 @@ app.get('/manifest.webmanifest', (_req, res) => {
   res.sendFile(path.join(ROOT, 'manifest.webmanifest'));
 });
 
+app.get('/firebase-applet-config.json', (_req, res) => {
+  res.type('application/json');
+  res.sendFile(path.join(ROOT, 'firebase-applet-config.json'));
+});
+
 app.get('/boxing.html', (_req, res) => {
   res.sendFile(path.join(ROOT, 'boxing.html'));
 });

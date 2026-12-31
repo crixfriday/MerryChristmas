@@ -23,9 +23,12 @@
     { id: 2, key: 'drop',     name: 'Bath Drop',     color: '#34BAF5', dark: '#0B6EA1', unlockLevel: 1 },
     { id: 3, key: 'alarm',    name: 'Alarm Clock',   color: '#F24B5E', dark: '#9B1A2D', unlockLevel: 1 },
     { id: 4, key: 'scissors', name: 'Scissors',      color: '#AA68F0', dark: '#5F2B9D', unlockLevel: 3 },
-    { id: 5, key: 'slip',     name: 'Oops Band-Aid', color: '#33C784', dark: '#107948', unlockLevel: 6 },
+    { id: 5, key: 'slip',     name: 'Oops Band-Aid', color: '#33C784', dark: '#107948', unlockLevel: 11 },
     { id: 6, key: 'tree',     name: 'Pine Tree',     color: '#2A9D5C', dark: '#124D2C', unlockLevel: 6 },
-    { id: 7, key: 'snack',    name: 'Snack',         color: '#FF7EB3', dark: '#A83265', unlockLevel: 11 }
+    { id: 7, key: 'snack',    name: 'Snack',         color: '#FF7EB3', dark: '#A83265', unlockLevel: 22 },
+    { id: 8, key: 'note',     name: 'Music Note',    color: '#2AD6C2', dark: '#0B635A', unlockLevel: 61 },
+    { id: 9, key: 'snow',     name: 'Snowflake',     color: '#7BD4FF', dark: '#1B5A99', unlockLevel: 61 },
+    { id: 10, key: 'ceo',     name: 'Jungle CEO',    color: '#A970FF', dark: '#4B238F', unlockLevel: 81 }
   ];
 
   const SPECIAL = {
@@ -41,10 +44,11 @@
   function makeTile(color, special = SPECIAL.NONE, extra = {}) {
     return {
       uid: nextTileUid++,
-      color, // 0..5 or -1 for color bomb / ingredient
+      color, // 0..10 or -1 for color bomb / ingredient
       special,
       isIngredient: !!extra.isIngredient,
       wrappedArmed: false,
+      bomb: typeof extra.bomb === 'number' ? extra.bomb : null,
       bornAt: 0
     };
   }
@@ -59,6 +63,9 @@
       lock: 0,
       blanket: false,
       isExit: false,
+      conveyor: 0,   // 0 none, 1 right, -1 left
+      portalIn: null, // { toR, toC }
+      portalOut: false,
       tile: null
     };
   }
@@ -73,6 +80,9 @@
       lock: cell.lock,
       blanket: cell.blanket,
       isExit: cell.isExit,
+      conveyor: cell.conveyor || 0,
+      portalIn: cell.portalIn ? { ...cell.portalIn } : null,
+      portalOut: !!cell.portalOut,
       tile: cell.tile ? { ...cell.tile } : null
     })));
   }
@@ -158,6 +168,18 @@
     (level.exits || []).forEach(([r, c]) => {
       if (grid[r] && grid[r][c] && !grid[r][c].isHole) grid[r][c].isExit = true;
     });
+    (level.conveyors || []).forEach(({ row, dir }) => {
+      if (!grid[row]) return;
+      for (let c = 0; c < cols; c++) {
+        if (!grid[row][c].isHole) grid[row][c].conveyor = dir >= 0 ? 1 : -1;
+      }
+    });
+    (level.portals || []).forEach(({ fromR, fromC, toR, toC }) => {
+      if (grid[fromR] && grid[fromR][fromC] && grid[toR] && grid[toR][toC] && !grid[fromR][fromC].isHole && !grid[toR][toC].isHole) {
+        grid[fromR][fromC].portalIn = { toR, toC };
+        grid[toR][toC].portalOut = true;
+      }
+    });
 
     const ingObj = (level.objectives || []).find(o => o.type === 'ingredients');
     const totalIngredients = ingObj ? ingObj.target : 0;
@@ -177,8 +199,10 @@
         ingredientsPlaced += 1;
       } else if (kind === 'color') {
         cell.tile = makeTile(-1, SPECIAL.COLOR);
+      } else if (kind === 'bomb') {
+        cell.tile = makeTile(pickNonMatchingColor(grid, r, c, tileTypes, rng), SPECIAL.NONE, { bomb: level.bombStart || 10 });
       } else {
-        cell.tile = makeTile(pickRandomType(), kind);
+        cell.tile = makeTile(pickNonMatchingColor(grid, r, c, tileTypes, rng), kind);
       }
     });
 
@@ -189,6 +213,32 @@
         if (!canHoldTile(cell) || cell.tile) continue;
         cell.tile = makeTile(pickNonMatchingColor(grid, r, c, tileTypes, rng));
       }
+    }
+
+    // Re-roll any tile involved in a preset-adjacent accidental match (up to 8 passes)
+    for (let pass = 0; pass < 8; pass++) {
+      let fixed = false;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = grid[r][c];
+          if (!canHoldTile(cell) || !cell.tile || cell.tile.color < 0) continue;
+          const col = cell.tile.color;
+          const hLeft = c >= 2 && grid[r][c-1].tile?.color === col && grid[r][c-2].tile?.color === col;
+          const hMid = c >= 1 && c + 1 < cols && grid[r][c-1].tile?.color === col && grid[r][c+1].tile?.color === col;
+          const vUp = r >= 2 && grid[r-1][c].tile?.color === col && grid[r-2][c].tile?.color === col;
+          const vMid = r >= 1 && r + 1 < rows && grid[r-1][c].tile?.color === col && grid[r+1][c].tile?.color === col;
+          const sq = (r + 1 < rows && c + 1 < cols && grid[r][c+1].tile?.color === col && grid[r+1][c].tile?.color === col && grid[r+1][c+1].tile?.color === col)
+            || (r >= 1 && c >= 1 && grid[r][c-1].tile?.color === col && grid[r-1][c].tile?.color === col && grid[r-1][c-1].tile?.color === col);
+          if (hLeft || hMid || vUp || vMid || sq) {
+            const alts = tileTypes.filter(t => t !== col);
+            if (alts.length) {
+              cell.tile.color = alts[Math.floor(rng() * alts.length)];
+              fixed = true;
+            }
+          }
+        }
+      }
+      if (!fixed) break;
     }
 
     const objectives = (level.objectives || []).map(o => {
@@ -275,6 +325,11 @@
       ingredientsRemainingToSpawn: Math.max(0, totalIngredients - ingredientsPlaced),
       blanketClearedThisTurn: false,
       blanketCap: level.blanketCap || 10,
+      timeLimit: level.timeLimit || 0,
+      timeLeft: level.timeLimit || 0,
+      sabotageEvery: level.sabotageEvery || 0,
+      turnsSinceSabotage: 0,
+      lossReason: '',
       bonusSpecialsPlaced: placedBonusSpecials,
       status: 'playing', // 'playing' | 'won' | 'lost'
       rng
@@ -1043,6 +1098,21 @@
         }
       }
 
+      // Teleporter portal hops (from portalIn to linked empty portalOut)
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const src = state.grid[r][c];
+          if (!src.portalIn || !canHoldTile(src) || !src.tile || src.lock > 0) continue;
+          const dst = state.grid[src.portalIn.toR] && state.grid[src.portalIn.toR][src.portalIn.toC];
+          if (dst && canHoldTile(dst) && dst.tile === null && dst.lock === 0) {
+            dst.tile = src.tile;
+            src.tile = null;
+            moved.push({ uid: dst.tile.uid, fromR: r, fromC: c, toR: dst.r, toC: dst.c, teleport: true });
+            changed = true;
+          }
+        }
+      }
+
       // Check exit drop mid-fall
       for (let r = 0; r < state.rows; r++) {
         for (let c = 0; c < state.cols; c++) {
@@ -1308,17 +1378,50 @@
       waves.push(w);
     }
 
+    // Conveyor belt shift on non-free moves
+    let conveyorMoved = [];
+    if (!freeSwap && Array.isArray(state.level.conveyors) && state.level.conveyors.length > 0) {
+      conveyorMoved = shiftConveyors(state);
+      let cGuard = 0;
+      while (cGuard < 20) {
+        cGuard++;
+        const cw = resolveMatchWave(state);
+        if (!cw) break;
+        waves.push(cw);
+      }
+    }
+
     // Blanket Burrito spread if none cleared this turn
     let blanketSpawn = null;
     if (!freeSwap) {
       blanketSpawn = trySpreadBlanket(state);
     }
 
+    // Ticking Bomb countdown
+    let bombExploded = null;
+    if (!freeSwap) {
+      bombExploded = tickBombs(state);
+    }
+
+    // World 9 Jungle CEO Boss Sabotage every N turns!
+    let bossEvent = null;
+    if (!freeSwap && state.sabotageEvery > 0 && !checkObjectivesMet(state) && !bombExploded) {
+      state.turnsSinceSabotage += 1;
+      if (state.turnsSinceSabotage >= state.sabotageEvery) {
+        state.turnsSinceSabotage = 0;
+        bossEvent = triggerBossSabotage(state);
+      }
+    }
+
     let shuffled = false;
-    if (checkObjectivesMet(state)) {
-      state.status = 'won';
-    } else if (state.movesLeft <= 0) {
+    if (bombExploded) {
       state.status = 'lost';
+      state.lossReason = 'bomb';
+    } else if (checkObjectivesMet(state)) {
+      state.status = 'won';
+    } else if (state.movesLeft <= 0 && !state.timeLimit) {
+      state.status = 'lost';
+      state.lossReason = 'moves';
     } else if (!findFirstValidMove(state)) {
       shuffleBoard(state, false);
       shuffled = true;
@@ -1333,9 +1436,98 @@
       finalGrid: cloneGrid(state.grid),
       waves,
       blanketSpawn,
+      conveyorMoved,
+      bombExploded,
+      bossEvent,
       shuffled,
       status: state.status
     };
+  }
+
+  function shiftConveyors(state) {
+    const moved = [];
+    for (const { row, dir } of (state.level.conveyors || [])) {
+      if (!state.grid[row]) continue;
+      const slots = [];
+      for (let c = 0; c < state.cols; c++) {
+        const cell = state.grid[row][c];
+        if (canHoldTile(cell) && cell.lock === 0 && cell.tile) slots.push(c);
+      }
+      if (slots.length < 2) continue;
+      const d = dir >= 0 ? 1 : -1;
+      const snapshot = slots.map(c => state.grid[row][c].tile);
+      for (let i = 0; i < slots.length; i++) {
+        const dstIdx = (i + d + slots.length) % slots.length;
+        const fromC = slots[i];
+        const toC = slots[dstIdx];
+        state.grid[row][toC].tile = snapshot[i];
+        moved.push({ uid: snapshot[i].uid, fromR: row, fromC, toR: row, toC });
+      }
+    }
+    return moved;
+  }
+
+  function tickBombs(state) {
+    let boom = null;
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        const t = state.grid[r][c].tile;
+        if (t && typeof t.bomb === 'number') {
+          t.bomb -= 1;
+          if (t.bomb <= 0 && !boom) boom = { r, c, uid: t.uid };
+        }
+      }
+    }
+    return boom;
+  }
+
+  function countActiveBombs(state) {
+    let n = 0;
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        const t = state.grid[r][c].tile;
+        if (t && typeof t.bomb === 'number') n++;
+      }
+    }
+    return n;
+  }
+
+  function triggerBossSabotage(state) {
+    const plain = [];
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        const cell = state.grid[r][c];
+        if (canSwapTile(cell) && cell.tile && !cell.tile.isIngredient && !cell.tile.special && typeof cell.tile.bomb !== 'number') {
+          plain.push({ r, c });
+        }
+      }
+    }
+    if (plain.length === 0) return null;
+    const pick = plain[Math.floor(state.rng() * plain.length)];
+    const roll = state.rng();
+    const cell = state.grid[pick.r][pick.c];
+    if (roll < 0.42 && countActiveBombs(state) < 3) {
+      cell.tile.bomb = Math.max(6, 9 - Math.floor((state.level.id - 90) / 3));
+      return { kind: 'bomb', r: pick.r, c: pick.c, turns: cell.tile.bomb };
+    } else if (roll < 0.78) {
+      cell.lock = 1;
+      return { kind: 'lock', r: pick.r, c: pick.c };
+    } else {
+      cell.blanket = true;
+      cell.tile = null;
+      return { kind: 'blanket', r: pick.r, c: pick.c };
+    }
+  }
+
+  function tickTimer(state, dt) {
+    if (state.status !== 'playing' || !state.timeLimit) return false;
+    state.timeLeft = Math.max(0, state.timeLeft - dt);
+    if (state.timeLeft <= 0) {
+      state.status = 'lost';
+      state.lossReason = 'timeout';
+      return true;
+    }
+    return false;
   }
 
   // Booster: Salon Snip (Hammer) hits any single playable cell
@@ -1434,6 +1626,57 @@
     return events;
   }
 
+  // Booster: CEO Cross Zap (clears full row + column at target cell!)
+  function applyZapBooster(state, r, c) {
+    if (state.status !== 'playing') return { valid: false };
+    const target = state.grid[r] && state.grid[r][c];
+    if (!target || target.isHole) return { valid: false };
+
+    const scoreBefore = state.score;
+    const gridBefore = cloneGrid(state.grid);
+    state.combo = 1;
+    const events = newEvents();
+    events.combo = 1;
+    events.megaCombo = 'CROSS ZAP!';
+    events.gridBefore = gridBefore;
+    const hitSet = new Set();
+    const queue = [];
+    for (let cc = 0; cc < state.cols; cc++) {
+      if (!state.grid[r][cc].isHole) queue.push(...hitCell(state, r, cc, events, { blast: true, hitSet }));
+    }
+    for (let rr = 0; rr < state.rows; rr++) {
+      if (!state.grid[rr][c].isHole) queue.push(...hitCell(state, rr, c, events, { blast: true, hitSet }));
+    }
+    events.specials.push({ r, c, special: SPECIAL.STRIPED_H, color: 10 });
+    events.specials.push({ r, c, special: SPECIAL.STRIPED_V, color: 0 });
+    processChainSpecials(state, queue, events, hitSet);
+    events.gridAfterPop = cloneGrid(state.grid);
+    const fall = applyGravityAndRefill(state);
+    events.ingredientsExited = fall.exited;
+    events.moved = fall.moved;
+    events.refilled = fall.spawned;
+    events.gridAfterFall = cloneGrid(state.grid);
+    updateAbsoluteObjectives(state);
+    events.scoreAfter = state.score;
+    events.pointsAdded = state.score - scoreBefore;
+    events.objectivesAfter = state.objectives.map(o => ({ ...o }));
+    const waves = [events];
+
+    let guard = 0;
+    while (guard < 30) {
+      guard++;
+      const w = resolveMatchWave(state);
+      if (!w) break;
+      waves.push(w);
+    }
+
+    let shuffled = false;
+    if (checkObjectivesMet(state)) state.status = 'won';
+    else if (!findFirstValidMove(state)) { shuffleBoard(state, false); shuffled = true; }
+
+    return { valid: true, waves, shuffled, status: state.status, finalGrid: cloneGrid(state.grid) };
+  }
+
   return {
     TILE_META,
     SPECIAL,
@@ -1444,6 +1687,12 @@
     findFirstValidMove,
     performSwap,
     applySnipBooster,
+    applyZapBooster,
+    shiftConveyors,
+    tickBombs,
+    tickTimer,
+    countActiveBombs,
+    triggerBossSabotage,
     shuffleBoard,
     countRemaining,
     checkObjectivesMet,

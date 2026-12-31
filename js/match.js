@@ -17,43 +17,59 @@
   const Pixel = window.STHPixelMonkey;
   const PixelCEO = window.STHPixelCEO;
 
+  const SaveLib = window.STHMatchSave;
+  const DEV_MODE_KEY = 'sth_mc_dev_mode';
+  const DEV_MODE = (() => {
+    try { return sessionStorage.getItem(DEV_MODE_KEY) === '1'; } catch (_) { return false; }
+  })();
+
   const SAVE_KEY = 'sth_monkey_crush_v1';
-  const DEFAULT_SAVE = {
+  const DEFAULT_SAVE = SaveLib ? SaveLib.createDefaultSave(Levels.TOTAL_LEVELS) : {
+    schemaVersion: 2,
     unlockedLevel: 1,
+    maxLevelSeen: Levels.TOTAL_LEVELS,
     stars: {},
     best: {},
-    boosters: { snip: 3, swap: 2, blow: 2 },
+    boosters: { snip: 3, swap: 2, blow: 2, zap: 2 },
     coins: 100,
     preBoosters: { preStriped: 1, preWrapped: 1, preColor: 0 },
     streak: 0,
     lastSpinDate: '',
     claimedRewards: {},
-    unlockedPostcards: []
+    unlockedPostcards: [],
+    updatedAtMs: 0
   };
 
+  function makeDevSave() {
+    return {
+      schemaVersion: SaveLib ? SaveLib.SCHEMA_VERSION : 2,
+      unlockedLevel: Levels.TOTAL_LEVELS,
+      maxLevelSeen: Levels.TOTAL_LEVELS,
+      stars: {},
+      best: {},
+      boosters: { snip: 999, swap: 999, blow: 999, zap: 999 },
+      coins: 99999,
+      preBoosters: { preStriped: 999, preWrapped: 999, preColor: 999 },
+      streak: 3,
+      lastSpinDate: '',
+      claimedRewards: {},
+      unlockedPostcards: Levels.WORLDS.map(w => w.id),
+      updatedAtMs: 0
+    };
+  }
+
   function loadSave() {
+    if (DEV_MODE) return makeDevSave();
     try {
       const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      if (!raw) return structuredClone ? structuredClone(DEFAULT_SAVE) : JSON.parse(JSON.stringify(DEFAULT_SAVE));
+      if (SaveLib) return SaveLib.migrateSave(raw, Levels.TOTAL_LEVELS);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
       return {
-        unlockedLevel: Math.max(1, Math.min(Levels.TOTAL_LEVELS, Number(raw.unlockedLevel) || 1)),
-        stars: raw.stars && typeof raw.stars === 'object' ? raw.stars : {},
-        best: raw.best && typeof raw.best === 'object' ? raw.best : {},
-        boosters: {
-          snip: typeof raw.boosters?.snip === 'number' ? raw.boosters.snip : 3,
-          swap: typeof raw.boosters?.swap === 'number' ? raw.boosters.swap : 2,
-          blow: typeof raw.boosters?.blow === 'number' ? raw.boosters.blow : 2
-        },
-        coins: typeof raw.coins === 'number' ? Math.max(0, Math.round(raw.coins)) : 100,
-        preBoosters: {
-          preStriped: typeof raw.preBoosters?.preStriped === 'number' ? raw.preBoosters.preStriped : 1,
-          preWrapped: typeof raw.preBoosters?.preWrapped === 'number' ? raw.preBoosters.preWrapped : 1,
-          preColor: typeof raw.preBoosters?.preColor === 'number' ? raw.preBoosters.preColor : 0
-        },
-        streak: typeof raw.streak === 'number' ? Math.max(0, Math.floor(raw.streak)) : 0,
-        lastSpinDate: typeof raw.lastSpinDate === 'string' ? raw.lastSpinDate : '',
-        claimedRewards: raw.claimedRewards && typeof raw.claimedRewards === 'object' ? raw.claimedRewards : {},
-        unlockedPostcards: Array.isArray(raw.unlockedPostcards) ? raw.unlockedPostcards : []
+        ...DEFAULT_SAVE,
+        ...raw,
+        unlockedLevel: Math.max(1, Number(raw.unlockedLevel) || 1),
+        boosters: { ...DEFAULT_SAVE.boosters, ...(raw.boosters || {}) },
+        preBoosters: { ...DEFAULT_SAVE.preBoosters, ...(raw.preBoosters || {}) }
       };
     } catch (_) {
       return JSON.parse(JSON.stringify(DEFAULT_SAVE));
@@ -62,7 +78,16 @@
 
   let save = loadSave();
   function persistSave() {
+    if (DEV_MODE) return;
+    save.updatedAtMs = Date.now();
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+    if (window.STHCloudSave && typeof window.STHCloudSave.scheduleSave === 'function') {
+      window.STHCloudSave.scheduleSave(save);
+    }
+  }
+
+  function effectiveUnlockedLevel() {
+    return DEV_MODE ? Levels.TOTAL_LEVELS : save.unlockedLevel;
   }
 
   function totalStars() {
@@ -128,6 +153,13 @@
 
   // DOM References
   const bgImg = document.getElementById('mc-bg-img');
+  const worldFxCanvas = document.getElementById('mc-world-fx');
+  const worldFxCtx = worldFxCanvas ? worldFxCanvas.getContext('2d') : null;
+  const loadScreen = document.getElementById('mc-loading-screen');
+  const loadBar = document.getElementById('mc-load-bar');
+  const loadPct = document.getElementById('mc-load-pct');
+  const loadStatus = document.getElementById('mc-load-status');
+  const loadMonkey = document.getElementById('mc-load-monkey');
   const titleScreen = document.getElementById('mc-title-screen');
   const mapScreen = document.getElementById('mc-map-screen');
   const mapStars = document.getElementById('mc-map-stars');
@@ -144,6 +176,11 @@
   const hudLevel = document.getElementById('mc-hud-level');
   const hudWorld = document.getElementById('mc-hud-world');
   const hudMoves = document.getElementById('mc-hud-moves');
+  const movesKicker = document.getElementById('mc-moves-kicker');
+  const timerWrap = document.getElementById('mc-timer-wrap');
+  const hudTimer = document.getElementById('mc-hud-timer');
+  const bossMeter = document.getElementById('mc-boss-meter');
+  const bossMeterVal = document.getElementById('mc-boss-meter-val');
   const hudScore = document.getElementById('mc-hud-score');
   const hudStarFill = document.getElementById('mc-star-fill');
   const hudGoals = document.getElementById('mc-goals');
@@ -159,12 +196,15 @@
   const boosterSnip = document.getElementById('mc-boost-snip');
   const boosterSwap = document.getElementById('mc-boost-swap');
   const boosterBlow = document.getElementById('mc-boost-blow');
+  const boosterZap = document.getElementById('mc-boost-zap');
   const boostCountSnip = document.getElementById('mc-count-snip');
   const boostCountSwap = document.getElementById('mc-count-swap');
   const boostCountBlow = document.getElementById('mc-count-blow');
+  const boostCountZap = document.getElementById('mc-count-zap');
   const biconSnip = document.getElementById('mc-bicon-snip');
   const biconSwap = document.getElementById('mc-bicon-swap');
   const biconBlow = document.getElementById('mc-bicon-blow');
+  const biconZap = document.getElementById('mc-bicon-zap');
   const boostHint = document.getElementById('mc-boost-hint');
 
   const pauseModal = document.getElementById('mc-pause-modal');
@@ -179,9 +219,11 @@
   const winNextBtn = document.getElementById('mc-win-next');
 
   const loseModal = document.getElementById('mc-lose-modal');
+  const loseTitle = document.getElementById('mc-lose-title');
   const loseScore = document.getElementById('mc-lose-score');
   const loseGoalText = document.getElementById('mc-lose-goal');
   const loseMascot = document.getElementById('mc-lose-mascot');
+  const loseCeoTag = document.querySelector('.mc-lose-ceo-tag');
 
   const guideModal = document.getElementById('mc-guide-modal');
   const guideBody = document.getElementById('mc-guide-body');
@@ -280,7 +322,13 @@
   let ceoBubbleTimer = null;
   let ceoTapCount = 0;
   let ceoGiftGiven = false;
+  let ceoGiftCount = 0;
   let ceoLastMockMove = -1;
+  let ceoLastBombWarnMove = -1;
+  let ceoLastTimedWarn = false;
+  let lastTimeWarnSec = -1;
+  let activeWorldFx = 'jungle';
+  let loadingState = { done: false, pct: 0, status: 'Idle' };
   let ceoMood = 'idle';
   let ceoPos = { x: 0, y: 0 };
   let ceoHasMoved = false;
@@ -649,6 +697,7 @@
     if (biconSnip) biconSnip.src = Art.getDataUrl('power_snip', 80);
     if (biconSwap) biconSwap.src = Art.getDataUrl('power_swap', 80);
     if (biconBlow) biconBlow.src = Art.getDataUrl('power_blow', 80);
+    if (biconZap) biconZap.src = Art.getDataUrl('power_zap', 80);
   }
 
   // Title Screen floating ambient icons + sparkles (all 8 icons!)
@@ -771,39 +820,109 @@
 
   // ==================== INTERACTIVE PICKABLE PIXEL JUNGLE CEO ("CRIX") ====================
   const CEO_MOCK_LINES = [
-    'HAHA! {m} moves left?',
-    'Uh oh, Monkey is sweating!',
-    'Even a banana plays better!',
+    'HAHA! {m} moves left? Good luck!',
+    'Uh oh, Monkey is sweating bullets!',
+    'Even a banana plays better than this.',
     'Plot twist: the tiles are winning.',
     '{m} left? Bold strategy, boss!',
     'My glasses are fogging from this.',
     'Should I call Monkey Tech Support?',
-    'Classic. {m} left — good luck!',
-    'Need a miracle? Lol!',
-    'Told you I’m the CEO!'
+    'Classic. {m} left — rip streak!',
+    'Need a miracle? Lol nope!',
+    'Told you I’m the CEO around here!',
+    'Wait… are you playing with your eyes shut?',
+    'My grandma clears faster than that.'
   ];
   const CEO_INVALID_LINES = [
     'Nope! Even my glasses saw that.',
     'Nice try, Monkey! Not a match.',
     'That move was pure chaos.',
-    'Bro what was that swipe?'
+    'Bro what even was that swipe?',
+    'Swing and a miss! Try again.',
+    'You know tiles need to be 3 in a row, right?'
   ];
   const CEO_IMPRESSED_LINES = [
-    'Okay fine… that combo was cool.',
+    'Okay fine… no way you did that.',
+    'Pure luck! Definitely not skill.',
     'Wait, did you actually plan that?',
     'Don’t get cocky, Monkey!',
-    'Hmph… lucky cascade.'
+    'Hmph… lucky cascade. Won’t happen again.',
+    'WHOA okay maybe you know what a combo is.',
+    'Alright, that was kinda sick. Don’t tell anyone.',
+    'Lag! That combo shouldn’t have counted!'
+  ];
+  const CEO_WIN_LINES = [
+    'Nah you cheated. No way you’re that good!',
+    'Pure RNG carried you, admit it!',
+    'Okay… fine… respect. Just a little.',
+    'Must be a bug in my level code.',
+    'Wait you actually beat it? Rematch!',
+    'Not bad for a banana addict.',
+    'Lucky board! Next level will wreck you.',
+    'Fine, take your stars. I’m still cooler.'
+  ];
+  const CEO_LOSE_LINES = [
+    'HAHAHA! Told you I’d win!',
+    'L + ratio + out of moves!',
+    'Need another nap, Monkey?',
+    'Even my tower laughs at you!',
+    'Almost had it! (Just kidding, not even close.)',
+    'Try again — I love free entertainment!'
+  ];
+  const CEO_TIMED_LINES = [
+    'Tick tock, Monkey! Clock’s laughing!',
+    'Faster! The timer hates slowpokes!',
+    '10 seconds? Panic mode looks cute on you!',
+    'Hurry up before it hits zero!'
+  ];
+  const CEO_BOMB_LINES = [
+    'Uh oh… hear that ticking? BOOM soon!',
+    'Maybe defuse that bomb instead of staring?',
+    'That fuse is shorter than your patience!',
+    'Tick… tick… better match that bomb!'
+  ];
+  const CEO_BOSS_SABOTAGE_LINES = [
+    'MWAHAHA! Enjoy my little upgrade!',
+    'CEO privilege: I just broke your board!',
+    'Oh, you wanted to win? Cute. Denied.',
+    'Here’s a surprise straight from the top floor!',
+    'Oops, my hand slipped onto your tiles!'
+  ];
+  const CEO_BOSS_REFUSE_LINES = [
+    'Nice try! No freebies in MY tower!',
+    'Gifts? Haha, read the sign: BOSS STAGE.',
+    'Keep tapping all day — I’m sabotaging you!',
+    'My pockets are locked in World 9!',
+    'You only get charity downstairs, Monkey!'
   ];
   const CEO_TAP_LINES = [
     'Hey! Watch the glasses!',
     'Rude! Match some bananas.',
     'Bro stop poking the CEO!',
-    'My hoodie isn’t a button!'
+    'My hoodie isn’t a button!',
+    'One more poke and I’m charging rent!'
+  ];
+  const CEO_REFUSE_GIFT_LINES = [
+    'I already gave you one gift!!',
+    'Nope! One per level, read the contract!',
+    'Stop poking me, I’m not an ATM!',
+    'Do I look like Santa Claus to you?',
+    'Only one gift, Monkey. Focus!',
+    'Bro seriously… stop tapping my glasses!'
+  ];
+  const CEO_GIFT2_LINES = [
+    'Yeah yeah whatever, JUST ONE MORE okay?!',
+    'Ugh fine! Stop poking me — take this!',
+    'My wallet is crying… here, last one!!'
+  ];
+  const CEO_GIFT3_LINES = [
+    'UNBELIEVABLE. Take a secret Snip & leave me alone!'
   ];
   const CEO_AFTER_LINES = [
-    'I’m literally broke now...',
-    'One gift per level, Monkey!',
-    'Okay focus, don’t lose!'
+    'I’m literally broke now…',
+    'No more gifts left in the budget!',
+    'Okay focus, don’t waste what I gave you!',
+    'My accountant is going to fire me.'
   ];
   const CEO_PICKED_LINES = [
     'HEY! Put me down!',
@@ -819,6 +938,26 @@
     'Fine, nice view over here.',
     'Do I get hazard pay for this?'
   ];
+
+  // Non-repeating shuffle-bag picker so every line cycles freshly!
+  const ceoBags = {};
+  function pickCeoLine(poolKey, arr, vars = null) {
+    if (!arr || !arr.length) return '';
+    let bag = ceoBags[poolKey];
+    if (!bag || bag.length === 0) {
+      bag = arr.map((_, i) => i);
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
+      }
+      ceoBags[poolKey] = bag;
+    }
+    let msg = arr[bag.pop()];
+    if (vars) {
+      Object.keys(vars).forEach(k => { msg = msg.replaceAll(`{${k}}`, String(vars[k])); });
+    }
+    return msg;
+  }
 
   function updateCeoBubblePlacement() {
     if (!ceoBtn || !ceoBubble) return;
@@ -928,13 +1067,26 @@
 
   function checkCeoMock() {
     if (!state || state.status !== 'playing') return;
-    if (state.movesLeft <= 5 && state.movesLeft > 0) {
+    // Check urgent ticking bombs first
+    let minBomb = 99;
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        const b = state.grid[r][c].tile?.bomb;
+        if (typeof b === 'number' && b < minBomb) minBomb = b;
+      }
+    }
+    if (minBomb <= 3 && ceoLastBombWarnMove !== state.movesUsed) {
+      ceoLastBombWarnMove = state.movesUsed;
+      if (!ceoIsPicked) setCeoMood('mock', 'is-mock', 2200);
+      setCeoSpeech(pickCeoLine('bomb', CEO_BOMB_LINES), 3200);
+      return;
+    }
+    if (!state.timeLimit && state.movesLeft <= 5 && state.movesLeft > 0) {
       if (!ceoIsPicked) setCeoMood('mock', 'is-mock', 0);
       setHudPixelMood('sweat', 0);
       if (ceoLastMockMove !== state.movesLeft) {
         ceoLastMockMove = state.movesLeft;
-        const tpl = CEO_MOCK_LINES[Math.floor(Math.random() * CEO_MOCK_LINES.length)];
-        setCeoSpeech(tpl.replace('{m}', String(state.movesLeft)), 3600);
+        setCeoSpeech(pickCeoLine('mock', CEO_MOCK_LINES, { m: state.movesLeft }), 3600);
       }
     } else if (state.movesLeft > 5 && ceoBtn && ceoBtn.classList.contains('is-mock')) {
       setCeoMood('idle', '', 0);
@@ -943,36 +1095,57 @@
     }
   }
 
-  function triggerCeoSmug(lines, holdMs = 2200) {
-    if (ceoIsPicked || !state || state.status !== 'playing' || state.movesLeft <= 5) return;
-    const msg = lines[Math.floor(Math.random() * lines.length)];
+  function triggerCeoSmug(lines, holdMs = 2200, poolKey = 'smug') {
+    if (ceoIsPicked || !state || state.status !== 'playing') return;
+    if (!state.timeLimit && state.movesLeft <= 5) return;
     setCeoMood('smug', 'is-smug', 1800);
-    setCeoSpeech(msg, holdMs);
+    setCeoSpeech(pickCeoLine(poolKey, lines), holdMs);
   }
 
-  function grantCeoGift() {
+  function grantCeoGift(tier = 1) {
     if (!state || state.status !== 'playing') return;
     ceoGiftGiven = true;
-    const extraMoves = 2;
-    const numSpecials = state.movesLeft <= 6 ? 2 : 1;
-    state.movesLeft += extraMoves;
-    displayMoves = state.movesLeft;
-    Audio.setUrgent(state.movesLeft <= 5);
+    ceoGiftCount = Math.max(ceoGiftCount, tier);
+    const ceoRect = ceoBtn ? ceoBtn.getBoundingClientRect() : { left: fxW * 0.8, top: fxH * 0.7, width: 72, height: 72 };
+    const fromX = ceoRect.left + ceoRect.width * 0.5;
+    const fromY = ceoRect.top + ceoRect.height * 0.3;
 
-    const specialPool = ['stripedH', 'stripedV', 'wrapped', 'duck'];
+    if (tier === 3) {
+      save.boosters.snip += 1;
+      persistSave();
+      updateBoostersUI();
+      spawnConfettiBurst(fromX, fromY, 36, 250);
+      setHudPixelMood('love', 2200);
+      Audio.play('reward');
+      setCeoMood('gift', 'is-gift', 3000);
+      setCeoSpeech(pickCeoLine('gift3', CEO_GIFT3_LINES), 3800);
+      const cx = boardX + (state.cols * cellSize) / 2;
+      const cy = boardY + (state.rows * cellSize) * 0.36;
+      spawnFloatingText('SECRET CEO GIFT: +1 SNIP!', cx, cy, '#FFE88A', 1.0, 1.55);
+      return;
+    }
+
+    const extraMoves = tier === 2 ? 3 : 2;
+    const numSpecials = tier === 2 ? 1 : (state.movesLeft <= 6 ? 2 : 1);
+    if (state.timeLimit) {
+      state.timeLeft += tier === 2 ? 15 : 10;
+    } else {
+      state.movesLeft += extraMoves;
+      displayMoves = state.movesLeft;
+      Audio.setUrgent(state.movesLeft <= 5);
+    }
+
+    const specialPool = tier === 2 ? ['color', 'wrapped', 'stripedH'] : ['stripedH', 'stripedV', 'wrapped', 'duck'];
     const candidates = [];
     for (let r = 0; r < state.rows; r++) {
       for (let c = 0; c < state.cols; c++) {
         const cell = state.grid[r][c];
-        if (!cell.isHole && !cell.frosting && !cell.blanket && !cell.lock && cell.tile && !cell.tile.special && !cell.tile.isIngredient) {
+        if (!cell.isHole && !cell.frosting && !cell.blanket && !cell.lock && cell.tile && !cell.tile.special && !cell.tile.isIngredient && typeof cell.tile.bomb !== 'number') {
           candidates.push({ r, c });
         }
       }
     }
     const giftedNames = [];
-    const ceoRect = ceoBtn ? ceoBtn.getBoundingClientRect() : { left: fxW * 0.8, top: fxH * 0.7, width: 72, height: 72 };
-    const fromX = ceoRect.left + ceoRect.width * 0.5;
-    const fromY = ceoRect.top + ceoRect.height * 0.3;
 
     if (hudMoves) {
       const mr = hudMoves.getBoundingClientRect();
@@ -988,10 +1161,14 @@
     for (let i = 0; i < numSpecials && candidates.length > 0; i++) {
       const pickIdx = Math.floor(Math.random() * candidates.length);
       const { r, c } = candidates.splice(pickIdx, 1)[0];
-      const sp = specialPool[Math.floor(Math.random() * specialPool.length)];
+      const sp = specialPool[i === 0 && tier === 2 ? 0 : Math.floor(Math.random() * specialPool.length)];
       state.grid[r][c].tile.special = sp;
-      if (displayGrid && displayGrid[r]?.[c]?.tile) displayGrid[r][c].tile.special = sp;
-      giftedNames.push(sp.startsWith('striped') ? 'Striped' : sp === 'wrapped' ? 'Wrapped' : 'Duck');
+      if (sp === 'color') state.grid[r][c].tile.color = -1;
+      if (displayGrid && displayGrid[r]?.[c]?.tile) {
+        displayGrid[r][c].tile.special = sp;
+        if (sp === 'color') displayGrid[r][c].tile.color = -1;
+      }
+      giftedNames.push(sp === 'color' ? 'Disco Bomb' : sp.startsWith('striped') ? 'Striped' : sp === 'wrapped' ? 'Wrapped' : 'Duck');
       const pt = cellCenter(r, c);
       spawnScreenOrb(fromX, fromY, canvasRect.left + pt.x, canvasRect.top + pt.y, '#B884FF', 0.58 + i * 0.1, () => {
         spawnStarburstAnim(pt.x, pt.y, cellSize * 1.5, '#FFE88A', 0.62);
@@ -1004,11 +1181,16 @@
     setHudPixelMood('love', 2200);
     Audio.play('reward');
     setCeoMood('gift', 'is-gift', 3200);
-    const label = giftedNames.length ? `+${extraMoves} Moves & ${giftedNames.join(' + ')}!` : `+${extraMoves} Moves!`;
-    setCeoSpeech(`Alright, alright! Here’s your gift: ${label}`, 3800);
+    const timeOrMove = state.timeLimit ? `+${tier === 2 ? 15 : 10}s` : `+${extraMoves} Moves`;
+    const label = giftedNames.length ? `${timeOrMove} & ${giftedNames.join(' + ')}!` : `${timeOrMove}!`;
+    if (tier === 2) {
+      setCeoSpeech(pickCeoLine('gift2', CEO_GIFT2_LINES), 3900);
+    } else {
+      setCeoSpeech(`Alright, alright! Here’s your gift: ${label}`, 3800);
+    }
     const cx = boardX + (state.cols * cellSize) / 2;
     const cy = boardY + (state.rows * cellSize) * 0.36;
-    spawnFloatingText(`CEO GIFT: ${label}`, cx, cy, '#FFE88A', 1.0, 1.55);
+    spawnFloatingText(`${tier === 2 ? 'ONE MORE GIFT' : 'CEO GIFT'}: ${label}`, cx, cy, '#FFE88A', 1.0, 1.55);
     updateHUD();
   }
 
@@ -1020,22 +1202,44 @@
     ceoLastTapAnim = variant.cls;
     const cr = ceoBtn ? ceoBtn.getBoundingClientRect() : { left: fxW * 0.8, top: fxH * 0.7, width: 58, height: 58 };
     spawnFxSparks(cr.left + cr.width * 0.5, cr.top + cr.height * 0.3, variant.color, variant.count, 118);
-    if (!ceoGiftGiven && ceoTapCount >= 5) {
-      grantCeoGift();
+
+    const world = Levels.getWorldForLevel(state.level.id);
+    if (world && world.isBossWorld) {
+      Audio.play('bossSabotage');
+      setCeoMood('mock', variant.cls, 1100);
+      setCeoSpeech(pickCeoLine('bossRefuse', CEO_BOSS_REFUSE_LINES), 2600);
       return;
     }
+
+    if (ceoGiftCount === 0 && ceoTapCount >= 5) {
+      grantCeoGift(1);
+      return;
+    }
+    if (ceoGiftCount === 1 && ceoTapCount >= 15) {
+      grantCeoGift(2);
+      return;
+    }
+    if (ceoGiftCount === 2 && ceoTapCount >= 28) {
+      grantCeoGift(3);
+      return;
+    }
+
     Audio.play('quip');
     setCeoMood(variant.mood, variant.cls, 1100);
-    if (!ceoGiftGiven) {
-      setCeoSpeech(CEO_TAP_LINES[(ceoTapCount - 1) % CEO_TAP_LINES.length], 2200);
+    if (ceoGiftCount === 0) {
+      setCeoSpeech(pickCeoLine('tap', CEO_TAP_LINES), 2200);
+    } else if (ceoGiftCount === 1) {
+      setCeoSpeech(pickCeoLine('refuseGift', CEO_REFUSE_GIFT_LINES), 2400);
     } else {
-      setCeoSpeech(CEO_AFTER_LINES[ceoTapCount % CEO_AFTER_LINES.length], 2200);
+      setCeoSpeech(pickCeoLine('after', CEO_AFTER_LINES), 2200);
     }
   }
 
   function updateWorldTheme(world) {
     if (!world) return;
     currentWorldId = world.id;
+    activeWorldFx = world.fx || 'jungle';
+    document.body.dataset.boss = world.isBossWorld ? 'true' : 'false';
     document.documentElement.style.setProperty('--world-accent', world.accent);
     document.documentElement.style.setProperty('--world-tint', world.tint);
     if (bgImg && bgImg.getAttribute('src') !== world.bg) {
@@ -1096,17 +1300,28 @@
   }
 
   function updateBoostersUI() {
-    boostCountSnip.textContent = save.boosters.snip;
-    boostCountSwap.textContent = save.boosters.swap;
-    boostCountBlow.textContent = save.boosters.blow;
-    boosterSnip.disabled = save.boosters.snip <= 0;
-    boosterSwap.disabled = save.boosters.swap <= 0;
-    boosterBlow.disabled = save.boosters.blow <= 0;
+    boostCountSnip.textContent = DEV_MODE ? '∞' : save.boosters.snip;
+    boostCountSwap.textContent = DEV_MODE ? '∞' : save.boosters.swap;
+    boostCountBlow.textContent = DEV_MODE ? '∞' : save.boosters.blow;
+    if (boostCountZap) boostCountZap.textContent = DEV_MODE ? '∞' : save.boosters.zap;
+    boosterSnip.disabled = !DEV_MODE && save.boosters.snip <= 0;
+    boosterSwap.disabled = !DEV_MODE && save.boosters.swap <= 0;
+    boosterBlow.disabled = !DEV_MODE && save.boosters.blow <= 0;
+    if (boosterZap) boosterZap.disabled = !DEV_MODE && save.boosters.zap <= 0;
     boosterSnip.classList.toggle('active', activeBooster === 'snip');
     boosterSwap.classList.toggle('active', activeBooster === 'swap');
+    if (boosterZap) boosterZap.classList.toggle('active', activeBooster === 'zap');
     if (activeBooster === 'snip') boostHint.textContent = 'Tap any tile or blocker to snip it!';
     else if (activeBooster === 'swap') boostHint.textContent = 'Tap two neighboring tiles to swap freely!';
+    else if (activeBooster === 'zap') boostHint.textContent = 'Tap any tile to Cross Zap its row & column!';
     else boostHint.textContent = '';
+  }
+
+  function formatTimer(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, '0')}`;
   }
 
   function setComboBadge(combo) {
@@ -1127,8 +1342,25 @@
     const world = Levels.getWorldForLevel(state.level.id);
     hudLevel.textContent = `Level ${state.level.id}`;
     hudWorld.textContent = world.name;
-    hudMoves.textContent = Math.round(displayMoves);
-    hudMoves.parentElement.classList.toggle('low', displayMoves <= 5 && state.status === 'playing');
+    if (movesKicker) movesKicker.textContent = state.timeLimit ? 'Used' : 'Moves';
+    hudMoves.textContent = state.timeLimit ? state.movesUsed : Math.round(displayMoves);
+    hudMoves.parentElement.classList.toggle('low', !state.timeLimit && displayMoves <= 5 && state.status === 'playing');
+    if (timerWrap && hudTimer) {
+      timerWrap.hidden = !state.timeLimit;
+      if (state.timeLimit) {
+        hudTimer.textContent = formatTimer(state.timeLeft);
+        timerWrap.classList.toggle('is-urgent', state.timeLeft <= 10 && state.status === 'playing');
+      }
+    }
+    if (bossMeter && bossMeterVal) {
+      const showBoss = state.sabotageEvery > 0;
+      bossMeter.hidden = !showBoss;
+      if (showBoss) {
+        const left = Math.max(1, state.sabotageEvery - state.turnsSinceSabotage);
+        bossMeterVal.textContent = left === 1 ? 'NEXT MOVE!' : `in ${left} moves`;
+        bossMeter.classList.toggle('is-imminent', left === 1);
+      }
+    }
     hudScore.textContent = Math.round(displayScore).toLocaleString();
     hudTip.textContent = state.level.tip || '';
 
@@ -1233,9 +1465,16 @@
     lastStarMask = 0;
     ceoTapCount = 0;
     ceoGiftGiven = false;
+    ceoGiftCount = 0;
     ceoLastMockMove = -1;
+    ceoLastBombWarnMove = -1;
+    ceoLastTimedWarn = false;
+    lastTimeWarnSec = -1;
     if (ceoBubble) ceoBubble.hidden = true;
-    setCeoMood('idle', '', 0);
+    setCeoMood(world.isBossWorld ? 'smug' : 'idle', world.isBossWorld ? 'is-smug' : '', 0);
+    if (world.isBossWorld) {
+      setCeoSpeech('Welcome to MY tower. Zero free gifts here!', 3400);
+    }
     kbdCursor = { r: Math.floor(lvl.rows / 2), c: Math.floor(lvl.cols / 2) };
 
     if (!opts.silent) {
@@ -1647,15 +1886,21 @@
         const toX = boardX + c * cellSize;
         const toY = boardY + r * cellSize;
         const old = preFallPos.get(t.uid);
+        const mvInfo = wave.moved ? wave.moved.find(m => m.uid === t.uid && m.teleport) : null;
         if (old && (old.r !== r || old.c !== c)) {
           const fromX = boardX + old.c * cellSize;
           const fromY = boardY + old.r * cellSize;
+          if (mvInfo) {
+            Audio.play('portal');
+            spawnRing(fromX + cellSize / 2, fromY + cellSize / 2, cellSize * 0.9, '#62D8FF', 0.36, 5);
+            spawnRing(toX + cellSize / 2, toY + cellSize / 2, cellSize * 0.9, '#FFE066', 0.36, 5);
+          }
           const dist = Math.hypot(r - old.r, c - old.c);
           const delaySec = c * 0.012;
-          const durSec = 0.14 + Math.min(0.28, dist * 0.042);
+          const durSec = mvInfo ? 0.22 : (0.14 + Math.min(0.28, dist * 0.042));
           tileVisuals.set(t.uid, {
-            x: fromX, y: fromY, sx: 1, sy: 1, alpha: 1, scale: 1, rot: 0,
-            tween: { kind: 'fall', fromX, fromY, toX, toY, t: 0, delay: delaySec, dur: durSec, landed: false, silent: false },
+            x: fromX, y: fromY, sx: mvInfo ? 0.35 : 1, sy: mvInfo ? 0.35 : 1, alpha: 1, scale: mvInfo ? 0.6 : 1, rot: 0,
+            tween: { kind: 'fall', fromX: mvInfo ? toX : fromX, fromY: mvInfo ? toY - cellSize * 0.35 : fromY, toX, toY, t: 0, delay: delaySec, dur: durSec, landed: false, silent: false },
             bounceT: 0
           });
           maxFallMs = Math.max(maxFallMs, (delaySec + durSec) * 1000 + 85);
@@ -1739,7 +1984,7 @@
     updateHUD();
 
     if (freeSwap) {
-      save.boosters.swap = Math.max(0, save.boosters.swap - 1);
+      if (!DEV_MODE) save.boosters.swap = Math.max(0, save.boosters.swap - 1);
       activeBooster = null;
       persistSave();
       updateBoostersUI();
@@ -1770,7 +2015,13 @@
 
     setComboBadge(0);
 
-    // 3. Blanket spread visual
+    // 3. Conveyor belt shift FX
+    if (result.conveyorMoved && result.conveyorMoved.length > 0) {
+      Audio.play('conveyor');
+      await delay(140);
+    }
+
+    // 4. Blanket spread visual
     if (result.blanketSpawn) {
       Audio.play('blanket');
       displayGrid = cloneDisplayGrid(result.finalGrid);
@@ -1780,7 +2031,36 @@
       await delay(220);
     }
 
-    // 4. Dead-board Swirl Shuffle!
+    // 5. World 9 Jungle CEO Sabotage event!
+    if (result.bossEvent) {
+      Audio.play('bossSabotage');
+      document.body.classList.remove('is-sabotage');
+      void document.body.offsetWidth;
+      document.body.classList.add('is-sabotage');
+      trauma = Math.min(1, trauma + 0.65);
+      displayGrid = cloneDisplayGrid(result.finalGrid);
+      const pt = cellCenter(result.bossEvent.r, result.bossEvent.c);
+      const lbl = result.bossEvent.kind === 'bomb' ? 'CEO BOMB!' : result.bossEvent.kind === 'lock' ? 'CEO LOCK!' : 'CEO BURRITO!';
+      spawnRing(pt.x, pt.y, cellSize * 1.4, '#C878FF', 0.52, 7);
+      burstParticles(pt.x, pt.y, '#B46CFF', 18, 195, 1);
+      spawnFloatingText(lbl, pt.x, pt.y - 14, '#E2B8FF', 1.05, 1.35);
+      setCeoMood('mock', 'is-mock', 2200);
+      setCeoSpeech(pickCeoLine('bossSabotage', CEO_BOSS_SABOTAGE_LINES), 3200);
+      await delay(300);
+    }
+
+    // 6. Ticking Bomb explosion!
+    if (result.bombExploded) {
+      Audio.play('bombBoom');
+      trauma = 1;
+      const pt = cellCenter(result.bombExploded.r, result.bombExploded.c);
+      spawnRing(pt.x, pt.y, cellSize * 2.8, '#FF5C74', 0.6, 10);
+      burstParticles(pt.x, pt.y, '#FF884D', 32, 260, 1);
+      spawnFloatingText('BOOM!', pt.x, pt.y - 12, '#FF8894', 1.5, 1.4);
+      await delay(460);
+    }
+
+    // 7. Dead-board Swirl Shuffle!
     if (result.shuffled) {
       await playShuffleAnim(result.finalGrid);
     } else if (result.finalGrid) {
@@ -1820,7 +2100,7 @@
 
   async function trySnipCell(r, c) {
     if (busy || !state || state.status !== 'playing') return;
-    if (save.boosters.snip <= 0) return;
+    if (!DEV_MODE && save.boosters.snip <= 0) return;
 
     busy = true;
     const res = Engine.applySnipBooster(state, r, c);
@@ -1832,11 +2112,43 @@
 
     spawnSnipFlash(r, c);
     Audio.play('snip');
-    save.boosters.snip = Math.max(0, save.boosters.snip - 1);
+    if (!DEV_MODE) save.boosters.snip = Math.max(0, save.boosters.snip - 1);
     activeBooster = null;
     persistSave();
     updateBoostersUI();
     await delay(210);
+
+    for (const w of res.waves) {
+      await playAnimatedWave(w);
+    }
+    if (res.shuffled) await playShuffleAnim(res.finalGrid);
+    else if (res.finalGrid) displayGrid = cloneDisplayGrid(res.finalGrid);
+
+    displayScore = state.score;
+    displayObjectives = state.objectives.map(o => ({ ...o }));
+    updateHUD();
+    if (state.status === 'won') await runSugarCrushAndWin();
+    busy = false;
+  }
+
+  async function tryZapCell(r, c) {
+    if (busy || !state || state.status !== 'playing') return;
+    if (!DEV_MODE && save.boosters.zap <= 0) return;
+
+    busy = true;
+    const res = Engine.applyZapBooster(state, r, c);
+    if (!res.valid) {
+      Audio.play('invalid');
+      busy = false;
+      return;
+    }
+
+    Audio.play('zap');
+    if (!DEV_MODE) save.boosters.zap = Math.max(0, save.boosters.zap - 1);
+    activeBooster = null;
+    persistSave();
+    updateBoostersUI();
+    trauma = Math.min(1, trauma + 0.55);
 
     for (const w of res.waves) {
       await playAnimatedWave(w);
@@ -1900,8 +2212,8 @@
     save.coins += coinsEarned;
 
     let rewardParts = [];
-    if (state.level.id >= save.unlockedLevel && state.level.id < Levels.TOTAL_LEVELS) {
-      save.unlockedLevel = state.level.id + 1;
+    if (!DEV_MODE && state.level.id >= save.unlockedLevel && state.level.id < Levels.TOTAL_LEVELS) {
+      save.unlockedLevel = Math.max(save.unlockedLevel, state.level.id + 1);
     }
 
     const lvlReward = Levels.getRewardForLevel ? Levels.getRewardForLevel(state.level.id) : null;
@@ -1912,6 +2224,7 @@
       if (lvlReward.snip) { save.boosters.snip += lvlReward.snip; rewardParts.push(`+${lvlReward.snip} Snip`); }
       if (lvlReward.swap) { save.boosters.swap += lvlReward.swap; rewardParts.push(`+${lvlReward.swap} Switch`); }
       if (lvlReward.blow) { save.boosters.blow += lvlReward.blow; rewardParts.push(`+${lvlReward.blow} Blow`); }
+      if (lvlReward.zap) { save.boosters.zap += lvlReward.zap; rewardParts.push(`+${lvlReward.zap} Cross Zap`); }
       if (lvlReward.preStriped) { save.preBoosters.preStriped += lvlReward.preStriped; rewardParts.push(`+${lvlReward.preStriped} Striped Start`); }
       if (lvlReward.preWrapped) { save.preBoosters.preWrapped += lvlReward.preWrapped; rewardParts.push(`+${lvlReward.preWrapped} Wrapped Start`); }
       if (lvlReward.preColor) { save.preBoosters.preColor += lvlReward.preColor; rewardParts.push(`+${lvlReward.preColor} Disco Start`); }
@@ -1932,8 +2245,8 @@
     Audio.play('win');
     if (claimedNow) setTimeout(() => Audio.play('reward'), 360);
     setHudPixelMood(save.streak >= 3 ? 'crown' : 'cheer', 0);
-    setCeoMood('gift', 'is-gift', 4000);
-    setCeoSpeech('Okay okay… not bad, Monkey!', 3500);
+    setCeoMood('smug', 'is-smug', 4000);
+    setCeoSpeech(pickCeoLine('win', CEO_WIN_LINES), 4200);
     // Grand full-viewport victory confetti & fireworks spectacle!
     spawnConfettiBurst(fxW * 0.28, fxH * 0.34, 48, 360);
     spawnConfettiBurst(fxW * 0.72, fxH * 0.34, 48, 360);
@@ -1979,10 +2292,16 @@
     updateMetaCounters();
     Audio.setUrgent(false);
     Audio.play('lose');
-    setMascot('assets/sth-bonk.webp?v=9', 'Bonk… out of moves!', 0);
+    const reason = state.lossReason || 'moves';
+    const loseHeadline = reason === 'bomb' ? 'Bomb Exploded!' : reason === 'timeout' ? 'Time’s Up!' : 'Out of Moves';
+    const loseSub = reason === 'bomb' ? 'Boom… defuse ticking bombs first!' : reason === 'timeout' ? 'Clock hit zero!' : 'Bonk… out of moves!';
+    const ceoBurn = pickCeoLine('lose', CEO_LOSE_LINES);
+    if (loseTitle) loseTitle.textContent = loseHeadline;
+    if (loseCeoTag) loseCeoTag.textContent = `Jungle CEO: "${ceoBurn}"`;
+    setMascot('assets/sth-bonk.webp?v=9', loseSub, 0);
     setHudPixelMood('bonk', 0);
     setCeoMood('mock', 'is-mock', 0);
-    setCeoSpeech('HAHA! Tap me 5 times next time!', 0);
+    setCeoSpeech(ceoBurn, 0);
     await delay(400);
 
     const remaining = state.objectives
@@ -2007,6 +2326,89 @@
     winModal.hidden = true;
   }
 
+  // ==================== LIVE AMBIENT WORLD FX CANVAS ====================
+  const worldFxParticles = Array.from({ length: 44 }, (_, i) => ({
+    x: Math.random(),
+    y: Math.random(),
+    s: 0.4 + Math.random() * 1.15,
+    spd: 0.025 + Math.random() * 0.06,
+    phase: Math.random() * Math.PI * 2,
+    idx: i
+  }));
+  let worldFxW = 0;
+  let worldFxH = 0;
+  function resizeWorldFx() {
+    if (!worldFxCanvas || !worldFxCtx) return;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    worldFxW = window.innerWidth;
+    worldFxH = window.innerHeight;
+    worldFxCanvas.width = Math.round(worldFxW * d);
+    worldFxCanvas.height = Math.round(worldFxH * d);
+    worldFxCtx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  resizeWorldFx();
+  window.addEventListener('resize', resizeWorldFx);
+
+  function renderWorldFx(dt) {
+    if (!worldFxCtx || !worldFxCanvas || mode === 'map') return;
+    worldFxCtx.clearRect(0, 0, worldFxW, worldFxH);
+    const fx = activeWorldFx;
+    const t = animTime;
+    for (const p of worldFxParticles) {
+      if (fx === 'winter' || fx === 'salon' || fx === 'dream' || fx === 'boss') {
+        p.y += p.spd * dt * (fx === 'winter' ? 1.15 : fx === 'boss' ? 0.55 : 0.72);
+        if (p.y > 1.06) { p.y = -0.06; p.x = Math.random(); }
+      } else {
+        p.y -= p.spd * dt * (fx === 'bath' ? 0.95 : 0.65);
+        if (p.y < -0.06) { p.y = 1.06; p.x = Math.random(); }
+      }
+      const x = p.x * worldFxW + Math.sin(t * 1.2 + p.phase) * (fx === 'winter' ? 24 : 18);
+      const y = p.y * worldFxH;
+      const pulse = 0.45 + 0.55 * Math.sin(t * 2.4 + p.phase);
+
+      worldFxCtx.save();
+      if (fx === 'winter') {
+        worldFxCtx.globalAlpha = 0.25 + 0.45 * pulse;
+        worldFxCtx.fillStyle = p.idx % 3 === 0 ? '#9beaff' : '#FFFFFF';
+        worldFxCtx.beginPath(); worldFxCtx.arc(x, y, 2 + p.s * 2.6, 0, Math.PI * 2); worldFxCtx.fill();
+      } else if (fx === 'portal') {
+        worldFxCtx.globalAlpha = 0.28 + 0.35 * pulse;
+        worldFxCtx.strokeStyle = p.idx % 2 === 0 ? '#62d8ff' : '#ffba52';
+        worldFxCtx.lineWidth = 1.6;
+        worldFxCtx.beginPath(); worldFxCtx.arc(x, y, 3 + p.s * 4.2, 0, Math.PI * 2); worldFxCtx.stroke();
+      } else if (fx === 'neon' || fx === 'boss') {
+        worldFxCtx.globalAlpha = (fx === 'boss' ? 0.22 : 0.16) + 0.26 * pulse;
+        worldFxCtx.fillStyle = p.idx % 3 === 0 ? '#c87cff' : (p.idx % 3 === 1 ? '#ff72c6' : '#ffd870');
+        worldFxCtx.beginPath(); worldFxCtx.arc(x, y, 2.5 + p.s * 3.8, 0, Math.PI * 2); worldFxCtx.fill();
+      } else if (fx === 'salon') {
+        worldFxCtx.globalAlpha = 0.38;
+        worldFxCtx.translate(x, y); worldFxCtx.rotate(t + p.phase);
+        worldFxCtx.fillStyle = '#ffc2dc';
+        worldFxCtx.beginPath(); worldFxCtx.ellipse(0, 0, 4 * p.s, 2.2 * p.s, 0, 0, Math.PI * 2); worldFxCtx.fill();
+      } else if (fx === 'bath') {
+        worldFxCtx.globalAlpha = 0.28;
+        worldFxCtx.strokeStyle = '#b4f5ff';
+        worldFxCtx.lineWidth = 1.3;
+        worldFxCtx.beginPath(); worldFxCtx.arc(x, y, 3 + p.s * 5, 0, Math.PI * 2); worldFxCtx.stroke();
+      } else {
+        worldFxCtx.globalAlpha = 0.18 + 0.34 * pulse;
+        worldFxCtx.fillStyle = fx === 'aurora' ? '#7bfbd0' : '#ffe894';
+        worldFxCtx.beginPath(); worldFxCtx.arc(x, y, 1.8 + p.s * 2.4, 0, Math.PI * 2); worldFxCtx.fill();
+      }
+      worldFxCtx.restore();
+    }
+    if (fx === 'boss') {
+      worldFxCtx.save();
+      const beamX = worldFxW * (0.5 + Math.sin(t * 0.55) * 0.32);
+      const bg = worldFxCtx.createRadialGradient(beamX, 0, 10, beamX, worldFxH * 0.45, worldFxW * 0.5);
+      bg.addColorStop(0, 'rgba(186, 104, 255, 0.22)');
+      bg.addColorStop(1, 'rgba(186, 104, 255, 0)');
+      worldFxCtx.fillStyle = bg;
+      worldFxCtx.fillRect(0, 0, worldFxW, worldFxH);
+      worldFxCtx.restore();
+    }
+  }
+
   // Render Loop
   function updateAndRender(ts) {
     if (!lastTs) lastTs = ts;
@@ -2023,6 +2425,29 @@
         hitstop = Math.max(0, hitstop - dt);
       } else if (mode === 'playing') {
         animTime += dt;
+        // Timed Blitz live countdown
+        if (state.timeLimit > 0 && !sugarCrushActive && state.status === 'playing') {
+          const expired = Engine.tickTimer(state, dt);
+          if (hudTimer) {
+            hudTimer.textContent = formatTimer(state.timeLeft);
+            if (timerWrap) timerWrap.classList.toggle('is-urgent', state.timeLeft <= 10);
+          }
+          const secInt = Math.ceil(state.timeLeft);
+          if (secInt <= 10 && secInt > 0 && secInt !== lastTimeWarnSec) {
+            lastTimeWarnSec = secInt;
+            Audio.play('timeWarn');
+            Audio.setUrgent(true);
+            if (!ceoLastTimedWarn) {
+              ceoLastTimedWarn = true;
+              setCeoMood('mock', 'is-mock', 2800);
+              setCeoSpeech(pickCeoLine('timed', CEO_TIMED_LINES), 3200);
+            }
+          }
+          if (expired && !busy) {
+            busy = true;
+            showLoseModal().finally(() => { busy = false; });
+          }
+        }
         if (!busy) {
           idleTimer += dt;
           const hintWait = getActivePerks().hintDelay;
@@ -2035,6 +2460,9 @@
       boardFlash = Math.max(0, boardFlash - dt * 1.4);
       trayGlow = Math.max(0, trayGlow - dt * 1.15);
       renderBoard(dt);
+    }
+    if (mode === 'playing' || mode === 'title') {
+      renderWorldFx(dt);
     }
     updateAndRenderFxOverlay(dt);
 
@@ -2299,6 +2727,18 @@
           ctx.fill();
           ctx.stroke();
           ctx.restore();
+        }
+
+        // Conveyor belt animated track beneath tile
+        if (cell.conveyor && Art.drawConveyorCell) {
+          Art.drawConveyorCell(ctx, x, y, cellSize, cell.conveyor, animTime);
+        }
+
+        // Teleporter portal rim indicator (blue IN / gold OUT)
+        if (cell.portalIn && Art.drawPortalEdge) {
+          Art.drawPortalEdge(ctx, x, y, cellSize, 'in', animTime);
+        } else if (cell.portalOut && Art.drawPortalEdge) {
+          Art.drawPortalEdge(ctx, x, y, cellSize, 'out', animTime);
         }
 
         // Hair Foam (Frosting) & Blanket Burrito
@@ -2595,6 +3035,10 @@
       }
       ctx.restore();
 
+      if (typeof tile.bomb === 'number' && Art.drawBombOverlay) {
+        Art.drawBombOverlay(ctx, targetX, targetY, cellSize, tile.bomb, animTime);
+      }
+
       if (cell.lock > 0) {
         Art.drawLockOverlay(ctx, targetX, targetY, cellSize);
       }
@@ -2663,6 +3107,18 @@
         ctx.setLineDash([5, 3]);
         ctx.stroke();
         ctx.setLineDash([]);
+        ctx.restore();
+      } else if (activeBooster === 'zap') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(186, 124, 255, 0.22)';
+        ctx.fillRect(boardX, hy + 2, totalW, cellSize - 4);
+        ctx.fillRect(hx + 2, boardY, cellSize - 4, totalH);
+        ctx.strokeStyle = '#E0B8FF';
+        ctx.lineWidth = 2.4;
+        ctx.strokeRect(boardX + 1, hy + 2, totalW - 2, cellSize - 4);
+        ctx.strokeRect(hx + 2, boardY + 1, cellSize - 4, totalH - 2);
+        const isz = cellSize * 0.62;
+        ctx.drawImage(Art.getSprite('power_zap', 96), hcx - isz / 2, hcy - isz / 2, isz, isz);
         ctx.restore();
       } else {
         ctx.save();
@@ -2939,6 +3395,10 @@
       trySnipCell(pt.r, pt.c);
       return;
     }
+    if (activeBooster === 'zap') {
+      tryZapCell(pt.r, pt.c);
+      return;
+    }
 
     const cell = displayGrid[pt.r][pt.c];
     if (!Engine.canSwapTile(cell)) {
@@ -3061,8 +3521,8 @@
     }
   });
 
-  // Winding S-Curve Saga Map Builder (Bottom Level 1 -> Top Level 30!)
-  const SAGA_BAND_H = 600;
+  // Winding S-Curve Saga Map Builder (Bottom Level 1 -> Top Level 100!)
+  const SAGA_BAND_H = 820;
   const SAGA_PAD_TOP = 90;
   const SAGA_PAD_BOT = 100;
   const SAGA_W = 780; // Logical SVG coordinate width (scales responsively)
@@ -3090,15 +3550,16 @@
     // 1. Compute bottom-to-top serpentine coordinates kept cleanly inside 34%-66%
     //    so edge pockets on LEFT and RIGHT stay 100% open even on 320px phones!
     const nodeCoords = [];
-    const xPattern = [34, 52, 66, 48, 34, 66, 48, 34, 52, 66];
+    const xPattern = [34, 48, 64, 52, 36, 46, 66, 54, 36, 50];
     for (let i = 0; i < Levels.LEVELS.length; i++) {
       const lvl = Levels.LEVELS[i];
-      const wIdx = lvl.worldId; // 0 = bottom band, 5 = top band
-      const localIdx = i % 5;
+      const wIdx = lvl.worldId; // 0 = bottom band, 9 = top boss band
+      const world = Levels.WORLDS[wIdx];
+      const localIdx = lvl.id - world.start; // 0..9 within each 10-level world
       const bandBottom = totalH - SAGA_PAD_BOT - wIdx * SAGA_BAND_H;
-      // Generous top breathing room for chapter banner & bottom reward chips
-      const y = bandBottom - 78 - localIdx * 92;
-      const xPct = xPattern[(wIdx * 5 + localIdx) % xPattern.length];
+      // Generous top breathing room for chapter banner & 10 evenly spaced pins
+      const y = bandBottom - 68 - localIdx * 68;
+      const xPct = xPattern[(localIdx + (wIdx % 2 === 1 ? 3 : 0)) % xPattern.length];
       const x = (xPct / 100) * SAGA_W;
       nodeCoords.push({ lvl, xPct, x, y, wIdx, localIdx });
     }
@@ -3142,10 +3603,10 @@
       // Anchor companion 0 beside the extreme-side pin at localIdx=2 (y ~ bandBottom - 262)
       // Anchor companion 1 beside the extreme-side pin at localIdx=0 (y ~ bandBottom - 78)
       // Anchor pixel buddy cleanly at localIdx=4 (y ~ bandBottom - 446) on opposite edge!
-      const anchorIdxs = [2, 0];
+      const anchorIdxs = [6, 2];
       const comps = (w.companions || []).map((cp, idx) => {
         const anchorNode = worldNodes[anchorIdxs[idx % anchorIdxs.length]] || worldNodes[0];
-        const yPx = anchorNode ? anchorNode.y : (bandBottom - 200 - idx * 160);
+        const yPx = anchorNode ? anchorNode.y : (bandBottom - 220 - idx * 240);
         const side = anchorNode ? (anchorNode.xPct >= 50 ? 'left' : 'right') : pickClearSide(worldNodes, yPx);
         const sideStyle = side === 'right' ? 'right:4px;' : 'left:4px;';
         return `<button type="button" class="mc-saga-companion ${side}" style="top:${yPx}px;${sideStyle}" data-comp-world="${w.id}" data-comp-idx="${idx}" aria-label="${w.name} buddy says ${cp.quip}">
@@ -3155,7 +3616,7 @@
       }).join('');
 
       const pixSrc = Pixel ? Pixel.renderDataUrl(w.pixelMood || 'idle', 0, 64) : '';
-      const pixAnchor = worldNodes[4] || worldNodes[3];
+      const pixAnchor = worldNodes[9] || worldNodes[8];
       const pixY = pixAnchor ? pixAnchor.y : (bandTop + 152);
       const pixSideName = pixAnchor ? (pixAnchor.xPct >= 50 ? 'left' : 'right') : 'right';
       const pixSide = pixSideName === 'right' ? 'right:8px;' : 'left:8px;';
@@ -3244,7 +3705,8 @@
     if (worldJumpsEl) {
       const curWorld = Levels.getWorldForLevel(save.unlockedLevel).id;
       worldJumpsEl.innerHTML = Levels.WORLDS.map(w => {
-        return `<button class="mc-wjump-btn ${w.id === curWorld ? 'active' : ''}" data-jump-world="${w.id}" style="--w-accent:${w.accent}" title="${w.name}">${w.id + 1}</button>`;
+        const lbl = w.isBossWorld ? 'Boss' : String(w.id + 1);
+        return `<button class="mc-wjump-btn ${w.isBossWorld ? 'is-boss' : ''} ${w.id === curWorld ? 'active' : ''}" data-jump-world="${w.id}" style="--w-accent:${w.accent}" title="${w.name}">${lbl}</button>`;
       }).join('');
       worldJumpsEl.querySelectorAll('.mc-wjump-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3299,20 +3761,20 @@
   }
 
   function updatePreLevelBoosterUI() {
-    if (preCntStriped) preCntStriped.textContent = save.preBoosters.preStriped;
-    if (preCntWrapped) preCntWrapped.textContent = save.preBoosters.preWrapped;
-    if (preCntColor) preCntColor.textContent = save.preBoosters.preColor;
+    if (preCntStriped) preCntStriped.textContent = DEV_MODE ? '∞' : save.preBoosters.preStriped;
+    if (preCntWrapped) preCntWrapped.textContent = DEV_MODE ? '∞' : save.preBoosters.preWrapped;
+    if (preCntColor) preCntColor.textContent = DEV_MODE ? '∞' : save.preBoosters.preColor;
     if (preStripedBtn) {
-      preStripedBtn.disabled = save.preBoosters.preStriped <= 0;
-      preStripedBtn.classList.toggle('active', preSelected.preStriped && save.preBoosters.preStriped > 0);
+      preStripedBtn.disabled = !DEV_MODE && save.preBoosters.preStriped <= 0;
+      preStripedBtn.classList.toggle('active', preSelected.preStriped && (DEV_MODE || save.preBoosters.preStriped > 0));
     }
     if (preWrappedBtn) {
-      preWrappedBtn.disabled = save.preBoosters.preWrapped <= 0;
-      preWrappedBtn.classList.toggle('active', preSelected.preWrapped && save.preBoosters.preWrapped > 0);
+      preWrappedBtn.disabled = !DEV_MODE && save.preBoosters.preWrapped <= 0;
+      preWrappedBtn.classList.toggle('active', preSelected.preWrapped && (DEV_MODE || save.preBoosters.preWrapped > 0));
     }
     if (preColorBtn) {
-      preColorBtn.disabled = save.preBoosters.preColor <= 0;
-      preColorBtn.classList.toggle('active', preSelected.preColor && save.preBoosters.preColor > 0);
+      preColorBtn.disabled = !DEV_MODE && save.preBoosters.preColor <= 0;
+      preColorBtn.classList.toggle('active', preSelected.preColor && (DEV_MODE || save.preBoosters.preColor > 0));
     }
   }
 
@@ -3378,7 +3840,7 @@
 
   // ==================== HEIRLOOM DAILY BANANA WHEEL (with custom icons!) ====================
   const WHEEL_PRIZES = [
-    { label: '+50', icon: 'power_coin', full: '+50 Banana Coins', color: '#1b4636', ink: '#fff6e0', apply: () => { save.coins += 50; } },
+    { label: 'Zap!', icon: 'power_zap', full: '+1 Cross Zap', color: '#47227a', ink: '#fff6e0', apply: () => { save.boosters.zap += 1; } },
     { label: 'Snip', icon: 'power_snip', full: '+1 Salon Snip', color: '#f4e6c8', ink: '#23170d', apply: () => { save.boosters.snip += 1; } },
     { label: 'Striped', icon: 'power_striped', full: '+1 Striped Start', color: '#96292f', ink: '#fff6e0', apply: () => { save.preBoosters.preStriped += 1; } },
     { label: 'Switch', icon: 'power_swap', full: '+1 Free Switch', color: '#d49a35', ink: '#23170d', apply: () => { save.boosters.swap += 1; } },
@@ -3562,6 +4024,7 @@
     { key: 'snip', name: 'Salon Snip', desc: 'Clears any single tile or blocker', cost: 60, img: () => Art.getDataUrl('power_snip', 96), getOwned: () => save.boosters.snip, buy: () => { save.boosters.snip += 1; } },
     { key: 'swap', name: 'Free Switch', desc: 'Swap two neighbors for 0 moves', cost: 70, img: () => Art.getDataUrl('power_swap', 96), getOwned: () => save.boosters.swap, buy: () => { save.boosters.swap += 1; } },
     { key: 'blow', name: 'Hair Blow', desc: 'Reshuffles the board cleanly', cost: 50, img: () => Art.getDataUrl('power_blow', 96), getOwned: () => save.boosters.blow, buy: () => { save.boosters.blow += 1; } },
+    { key: 'zap', name: 'Cross Zap', desc: 'Blasts an entire row AND column instantly', cost: 85, img: () => Art.getDataUrl('power_zap', 96), getOwned: () => save.boosters.zap, buy: () => { save.boosters.zap += 1; } },
     { key: 'preStriped', name: 'Striped Start', desc: 'Begin a level with a line blaster', cost: 45, img: () => Art.getDataUrl('power_striped', 96), getOwned: () => save.preBoosters.preStriped, buy: () => { save.preBoosters.preStriped += 1; } },
     { key: 'preWrapped', name: 'Wrapped Start', desc: 'Begin a level with a double bomb', cost: 65, img: () => Art.getDataUrl('power_wrapped', 96), getOwned: () => save.preBoosters.preWrapped, buy: () => { save.preBoosters.preWrapped += 1; } },
     { key: 'preColor', name: 'Disco Bomb', desc: 'Start with a rainbow color zapper', cost: 95, img: () => Art.getDataUrl('power_color', 96), getOwned: () => save.preBoosters.preColor, buy: () => { save.preBoosters.preColor += 1; } }
@@ -3605,14 +4068,18 @@
     shopModal.hidden = false;
   }
 
-  // ==================== STH'S INTERACTIVE KEEPSAKE TREE ====================
+  // ==================== STH'S INTERACTIVE KEEPSAKE TREE (10 Ornaments!) ====================
   const TREE_SPOTS = [
-    { x: 108, y: 214, r: 16 }, // World 0: Banana Jungle (Starlight Banana)
-    { x: 174, y: 222, r: 16 }, // World 1: Treehouse Village (Treehouse Bell)
-    { x: 112, y: 158, r: 15 }, // World 2: Blossom Salon (Blossom Bauble)
-    { x: 166, y: 150, r: 15 }, // World 3: Duck Lagoon (Lagoon Drop Globe)
-    { x: 140, y: 104, r: 14 }, // World 4: Dreamy Clouds (Crescent Lullaby)
-    { x: 140, y: 38, r: 19, isStar: true } // World 5: Aurora Peak (Crown Topper)
+    { x: 96,  y: 238, r: 13 }, // World 0: Banana Jungle (Lv 10)
+    { x: 140, y: 244, r: 13 }, // World 1: Treehouse Village (Lv 20)
+    { x: 184, y: 238, r: 13 }, // World 2: Blossom Salon (Lv 30)
+    { x: 108, y: 194, r: 13 }, // World 3: Duck Lagoon (Lv 40)
+    { x: 172, y: 194, r: 13 }, // World 4: Dreamy Clouds (Lv 50)
+    { x: 140, y: 162, r: 13 }, // World 5: Aurora Peak (Lv 60)
+    { x: 112, y: 130, r: 12 }, // World 6: Winter Symphony (Lv 70)
+    { x: 168, y: 130, r: 12 }, // World 7: Portal Arcade (Lv 80)
+    { x: 140, y: 96,  r: 12 }, // World 8: Neon Rooftop (Lv 90)
+    { x: 140, y: 38,  r: 19, isStar: true } // World 9: Jungle CEO's Tower (Lv 100!)
   ];
 
   function renderKeepsakeTree(pickId) {
@@ -3719,19 +4186,23 @@
         'Starter · Long luxury bath lover — crystal aqua drop.',
         'Starter · Sleeps past all 7 morning alarms!',
         'Unlocks Lv 3 · Hair salon pro — chrome snip shears.',
-        'Unlocks Lv 6 · Oops! Daily slip & bonk band-aid.',
+        'Unlocks Lv 11 · Oops! Daily slip & bonk band-aid.',
         'Unlocks Lv 6 · Frosted spruce from Treehouse Village.',
-        'Unlocks Lv 11 · Strawberry frosted ring from Blossom Salon.'
+        'Unlocks Lv 22 · Strawberry frosted ring from Blossom Salon.',
+        'Unlocks Lv 61 · Winter Symphony — shimmering double beam note!',
+        'Unlocks Lv 61 · Winter Symphony — glacier crystal snowflake.',
+        'Unlocks Lv 81 · Neon Rooftop & CEO Tower — CRIX tile!'
       ];
       guideBody.innerHTML = `<div class="mc-guide-tiles">${Engine.TILE_META.map((m, i) => `
         <div class="mc-guide-tile">
           <img src="${Art.getDataUrl(`tile_${m.id}`, 96)}" alt="${m.name}" />
-          <div><strong>${m.name}</strong><span>${notes[i]}</span></div>
+          <div><strong>${m.name}</strong><span>${notes[i] || ''}</span></div>
         </div>`).join('')}</div>`;
     } else if (tab === 'powers') {
       const pSnip = Art.getDataUrl('power_snip', 72);
       const pSwap = Art.getDataUrl('power_swap', 72);
       const pBlow = Art.getDataUrl('power_blow', 72);
+      const pZap = Art.getDataUrl('power_zap', 72);
       const s0 = Art.getDataUrl('power_striped', 72);
       const s3 = Art.getDataUrl('power_wrapped', 72);
       const dc = Art.getDataUrl('power_duck', 72);
@@ -3742,6 +4213,7 @@
           <div class="mc-combo-row"><div class="mc-combo-icons"><img src="${pSnip}" alt="Salon Snip" /></div><div><strong>Salon Snip</strong><span>Tap any single tile, lock, foam, or burrito to snip it away for 0 moves.</span></div></div>
           <div class="mc-combo-row"><div class="mc-combo-icons"><img src="${pSwap}" alt="Free Switch" /></div><div><strong>Free Switch</strong><span>Swap any two neighboring tiles without spending a move!</span></div></div>
           <div class="mc-combo-row"><div class="mc-combo-icons"><img src="${pBlow}" alt="Hair Blow" /></div><div><strong>Hair Blow</strong><span>Swirls a fresh breeze to reshuffle the entire board cleanly.</span></div></div>
+          <div class="mc-combo-row"><div class="mc-combo-icons"><img src="${pZap}" alt="Cross Zap" /></div><div><strong>Cross Zap</strong><span>Fires twin violet &amp; gold lasers to wipe an entire row AND column for 0 moves!</span></div></div>
           <p class="mc-guide-section-h">Match-Created Specials &amp; Combos</p>
           <div class="mc-combo-row"><div class="mc-combo-icons"><img src="${s0}" alt="Striped Ribbon" /></div><div><strong>4 in a Line → Striped Ribbon</strong><span>Blasts an entire row or column with a laser comet!</span></div></div>
           <div class="mc-combo-row"><div class="mc-combo-icons"><img src="${dc}" alt="Rubber Duck" /></div><div><strong>2×2 Square → Rubber Duck</strong><span>Flies straight to the trickiest goal tile or blocker!</span></div></div>
@@ -3761,16 +4233,21 @@
           <div class="mc-guide-spec"><strong>Bubble Locks</strong><span>Tiles inside locks can't move until you match them in place or snip them.</span></div>
           <div class="mc-guide-spec"><strong>Blanket Burrito</strong><span>Cozy sleeper! If you don't clear one this turn, it spreads to a neighbor.</span></div>
           <div class="mc-guide-spec"><strong>Gift Drops</strong><span>Guide wrapped gifts down to the glowing golden arrows at the bottom!</span></div>
+          <div class="mc-guide-spec"><strong>Conveyor Belts</strong><span>Introduced in Lv 9 &amp; Winter Symphony — every turn shifts the entire belt row sideways!</span></div>
+          <div class="mc-guide-spec"><strong>Warp Portals</strong><span>From Portal Arcade onward, tiles falling into blue gates teleport straight out of golden gates.</span></div>
+          <div class="mc-guide-spec"><strong>Ticking Sugar Bombs</strong><span>Each turn reduces their fuse by 1. Match or Zap them before hitting 0 or BOOM!</span></div>
+          <div class="mc-guide-spec"><strong>Timed Blitz Stages</strong><span>Race the countdown clock instead of moves — fast cascades beat the buzzer!</span></div>
+          <div class="mc-guide-spec"><strong>Jungle CEO's Tower (Lv 91–100)</strong><span>Final Boss stage! He refuses ALL free gifts on tap and sabotages your board every 3–4 moves.</span></div>
         </div>`;
     } else {
       guideBody.innerHTML = `
         <div class="mc-guide-specials">
-          <div class="mc-guide-spec"><strong>Keepsake Tree Ornaments &amp; Perks</strong><span>Beat each world's crowned boss level (5, 10, 15, 20, 25, 30) to hang a glowing ornament on the Keepsake Tree and permanently unlock +score, +extra moves, faster hints, and +coins per win!</span></div>
-          <div class="mc-guide-spec"><strong>Level Clear Rewards</strong><span>Beating key levels awards free Snips, Switches, Blows, starting powers &amp; bonus Banana Coins. Look for gift tags on the Saga Map.</span></div>
+          <div class="mc-guide-spec"><strong>10 Keepsake Tree Ornaments &amp; Perks</strong><span>Beat every world's boss level (10, 20, 30… up to the CEO Crown at Lv 100!) to hang glowing ornaments and unlock permanent score, move, hint, and coin perks.</span></div>
+          <div class="mc-guide-spec"><strong>Level Clear Rewards</strong><span>Beating key levels awards free Snips, Switches, Blows, Cross Zaps, starting powers &amp; bonus Banana Coins. Look for gift tags on the Saga Map.</span></div>
           <div class="mc-guide-spec"><strong>Win-Streak Monkey Crown</strong><span>Win levels in a row to start your next level with FREE pre-placed specials (Streak 1: Striped · 2: Striped + Duck · 3+: Wrapped + Disco).</span></div>
-          <div class="mc-guide-spec"><strong>Daily Banana Wheel</strong><span>One free spin every day on the heirloom carousel for extra coins, boosters &amp; starting bombs.</span></div>
+          <div class="mc-guide-spec"><strong>Secret Jungle CEO Taps</strong><span>Outside World 9, tap Jungle CEO 5 times for a rescue gift… and keep pestering him (15 taps!) for “just one more!”</span></div>
+          <div class="mc-guide-spec"><strong>Daily Banana Wheel</strong><span>One free spin every day on the heirloom carousel for Cross Zaps, coins, boosters &amp; starting bombs.</span></div>
           <div class="mc-guide-spec"><strong>Banana Coin Shop</strong><span>Spend coins earned from stars &amp; milestones to stock up anytime — 100% free in-game!</span></div>
-          <div class="mc-guide-spec"><strong>Pro Tip</strong><span>Match near the bottom first — gravity cascades create huge free combos!</span></div>
         </div>`;
     }
   }
@@ -3812,7 +4289,7 @@
   [['preStriped', preStripedBtn], ['preWrapped', preWrappedBtn], ['preColor', preColorBtn]].forEach(([k, btn]) => {
     if (!btn) return;
     btn.addEventListener('click', () => {
-      if (save.preBoosters[k] <= 0) return;
+      if (!DEV_MODE && save.preBoosters[k] <= 0) return;
       preSelected[k] = !preSelected[k];
       Audio.play('select');
       updatePreLevelBoosterUI();
@@ -3820,19 +4297,19 @@
   });
   if (plStartBtn) plStartBtn.addEventListener('click', () => {
     const chosen = [];
-    if (preSelected.preStriped && save.preBoosters.preStriped > 0) {
-      save.preBoosters.preStriped -= 1;
+    if (preSelected.preStriped && (DEV_MODE || save.preBoosters.preStriped > 0)) {
+      if (!DEV_MODE) save.preBoosters.preStriped -= 1;
       chosen.push('striped');
     }
-    if (preSelected.preWrapped && save.preBoosters.preWrapped > 0) {
-      save.preBoosters.preWrapped -= 1;
+    if (preSelected.preWrapped && (DEV_MODE || save.preBoosters.preWrapped > 0)) {
+      if (!DEV_MODE) save.preBoosters.preWrapped -= 1;
       chosen.push('wrapped');
     }
-    if (preSelected.preColor && save.preBoosters.preColor > 0) {
-      save.preBoosters.preColor -= 1;
+    if (preSelected.preColor && (DEV_MODE || save.preBoosters.preColor > 0)) {
+      if (!DEV_MODE) save.preBoosters.preColor -= 1;
       chosen.push('color');
     }
-    if (chosen.length) persistSave();
+    if (chosen.length && !DEV_MODE) persistSave();
     const streakBonus = getStreakBonusSpecials(save.streak);
     preLevelModal.hidden = true;
     startLevel(preLevelTargetId, { startingSpecials: [...streakBonus, ...chosen] });
@@ -3882,29 +4359,38 @@
   // Boosters
   boosterSnip.addEventListener('click', (e) => {
     e.currentTarget.blur();
-    if (save.boosters.snip <= 0 || busy) return;
+    if ((!DEV_MODE && save.boosters.snip <= 0) || busy) return;
     activeBooster = activeBooster === 'snip' ? null : 'snip';
     selected = null;
     updateBoostersUI();
   });
   boosterSwap.addEventListener('click', (e) => {
     e.currentTarget.blur();
-    if (save.boosters.swap <= 0 || busy) return;
+    if ((!DEV_MODE && save.boosters.swap <= 0) || busy) return;
     activeBooster = activeBooster === 'swap' ? null : 'swap';
     selected = null;
     updateBoostersUI();
   });
   boosterBlow.addEventListener('click', async (e) => {
     e.currentTarget.blur();
-    if (save.boosters.blow <= 0 || busy || !state || state.status !== 'playing') return;
+    if ((!DEV_MODE && save.boosters.blow <= 0) || busy || !state || state.status !== 'playing') return;
     busy = true;
-    save.boosters.blow = Math.max(0, save.boosters.blow - 1);
+    if (!DEV_MODE) save.boosters.blow = Math.max(0, save.boosters.blow - 1);
     persistSave();
     updateBoostersUI();
     Engine.shuffleBoard(state, false);
     await playShuffleAnim(state.grid);
     busy = false;
   });
+  if (boosterZap) {
+    boosterZap.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      if ((!DEV_MODE && save.boosters.zap <= 0) || busy) return;
+      activeBooster = activeBooster === 'zap' ? null : 'zap';
+      selected = null;
+      updateBoostersUI();
+    });
+  }
 
   // Modal Actions
   document.getElementById('mc-pause-resume').addEventListener('click', () => setMode('playing'));
@@ -4056,6 +4542,8 @@
     getCEOState: () => ({
       taps: ceoTapCount,
       giftGiven: ceoGiftGiven,
+      giftCount: ceoGiftCount,
+      isBossWorld: !!(state && Levels.getWorldForLevel(state.level.id)?.isBossWorld),
       mood: ceoMood,
       tapAnim: ceoLastTapAnim,
       isPicked: ceoIsPicked,
@@ -4064,6 +4552,9 @@
       y: Math.round(ceoPos.y),
       bubble: ceoBubble && !ceoBubble.hidden ? ceoBubble.textContent : ''
     }),
+    getLoadingState: () => ({ ...loadingState }),
+    getWorldFx: () => activeWorldFx,
+    getLevelMeta: () => ({ worlds: Levels.WORLDS.length, levels: Levels.TOTAL_LEVELS, tileTypes: Engine.TILE_META.length }),
     tapCEO: handleTapCeo,
     dragCEOTo: (x, y, keepPicked = false) => {
       ceoHasMoved = true;
@@ -4079,6 +4570,11 @@
       updateHUD();
       checkCeoMock();
     },
+    setTimeLeftForTest: (sec) => {
+      if (!state) return;
+      state.timeLeft = sec;
+      updateHUD();
+    },
     getAudioStats: () => Audio.getDebugStats ? Audio.getDebugStats() : null,
     cycleTrack: () => Audio.cycleTrack ? Audio.cycleTrack() : null,
     openPreLevel,
@@ -4088,6 +4584,18 @@
     openKeepsakeTree: openAlbumModal,
     selectOrnament: (id) => renderKeepsakeTree(id),
     openGuideTab: (tab) => { renderGuideTab(tab); guideModal.hidden = false; },
+    openSaveModal: () => openSaveModal(),
+    isDevMode: () => DEV_MODE,
+    getSaveSummary: () => ({
+      devMode: DEV_MODE,
+      schemaVersion: save.schemaVersion,
+      unlockedLevel: effectiveUnlockedLevel(),
+      totalStars: totalStars(),
+      coins: save.coins,
+      boosters: { ...save.boosters },
+      preBoosters: { ...save.preBoosters },
+      cloudStatus: window.STHCloudSave ? window.STHCloudSave.getStatus().status : 'unavailable'
+    }),
     getHintCoords: () => {
       if (!state) return null;
       const mv = Engine.findFirstValidMove(state);
@@ -4100,7 +4608,304 @@
     }
   };
 
-  // Boot — wire auto-advancing playlist callback & attempt immediate audio start!
+  // ==================== CLOUD SAVE, BACKUP & DEV MODE UI ====================
+  const saveModal = document.getElementById('mc-save-modal');
+  const cloudBtn = document.getElementById('mc-cloud-btn');
+  const saveNavBtn = document.getElementById('mc-save-nav-btn');
+  const saveCloseBtn = document.getElementById('mc-save-close');
+  const cloudDot = document.getElementById('mc-cloud-dot');
+  const saveDot = document.getElementById('mc-save-dot');
+  const saveStatusText = document.getElementById('mc-save-status-text');
+  const saveAccount = document.getElementById('mc-save-account');
+  const saveMsg = document.getElementById('mc-save-msg');
+  const saveUnlockedEl = document.getElementById('mc-save-unlocked');
+  const saveStarsEl = document.getElementById('mc-save-stars');
+  const saveCoinsEl = document.getElementById('mc-save-coins');
+  const saveSignInBtn = document.getElementById('mc-save-signin');
+  const saveSyncBtn = document.getElementById('mc-save-sync');
+  const saveSignOutBtn = document.getElementById('mc-save-signout');
+  const saveExportBtn = document.getElementById('mc-save-export');
+  const saveImportInput = document.getElementById('mc-save-import');
+  const saveAuthForm = document.getElementById('mc-save-auth-form');
+  const authTabLogin = document.getElementById('mc-auth-tab-login');
+  const authTabSignup = document.getElementById('mc-auth-tab-signup');
+  const saveUsernameInput = document.getElementById('mc-save-username');
+  const savePasswordInput = document.getElementById('mc-save-password');
+  const saveAuthSubmit = document.getElementById('mc-save-auth-submit');
+  const devExitBtn = document.getElementById('mc-dev-exit-btn');
+  const hudDevBtn = document.getElementById('mc-hud-dev-btn');
+  let saveAuthMode = 'login';
+
+  function setSaveAuthMode(nextMode) {
+    saveAuthMode = nextMode === 'signup' ? 'signup' : 'login';
+    if (authTabLogin) {
+      authTabLogin.classList.toggle('active', saveAuthMode === 'login');
+      authTabLogin.setAttribute('aria-selected', String(saveAuthMode === 'login'));
+    }
+    if (authTabSignup) {
+      authTabSignup.classList.toggle('active', saveAuthMode === 'signup');
+      authTabSignup.setAttribute('aria-selected', String(saveAuthMode === 'signup'));
+    }
+    if (saveAuthSubmit) {
+      saveAuthSubmit.textContent = saveAuthMode === 'signup' ? 'Create Account & Sync' : 'Log In & Sync';
+    }
+    showSaveMessage('');
+  }
+
+  function showSaveMessage(text, isErr = false) {
+    if (!saveMsg) return;
+    saveMsg.textContent = text;
+    saveMsg.classList.toggle('is-err', !!isErr);
+    saveMsg.hidden = !text;
+  }
+
+  function renderSaveStatus(snap) {
+    const st = DEV_MODE ? 'dev' : (snap?.status || 'local');
+    if (cloudDot) cloudDot.setAttribute('data-status', st);
+    if (saveDot) saveDot.setAttribute('data-status', st);
+    if (saveUnlockedEl) saveUnlockedEl.textContent = `Lv ${Math.min(Levels.TOTAL_LEVELS, effectiveUnlockedLevel())}`;
+    if (saveStarsEl) saveStarsEl.textContent = String(totalStars());
+    if (saveCoinsEl) saveCoinsEl.textContent = DEV_MODE ? '∞' : String(save.coins);
+
+    const user = snap?.user || null;
+    if (DEV_MODE) {
+      if (saveStatusText) saveStatusText.textContent = 'Dev mode active — real save is protected';
+      if (saveAccount) saveAccount.hidden = true;
+      if (saveAuthForm) saveAuthForm.hidden = true;
+      if (saveSignInBtn) saveSignInBtn.hidden = true;
+      if (saveSyncBtn) saveSyncBtn.hidden = true;
+      if (saveSignOutBtn) saveSignOutBtn.hidden = true;
+      return;
+    }
+
+    if (st === 'saved') {
+      const timeStr = snap?.lastSyncedAt ? new Date(snap.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'just now';
+      if (saveStatusText) saveStatusText.textContent = `Synced to cloud · ${timeStr}`;
+    } else if (st === 'syncing') {
+      if (saveStatusText) saveStatusText.textContent = 'Syncing with cloud…';
+    } else if (st === 'offline') {
+      if (saveStatusText) saveStatusText.textContent = 'Offline — saved safely on this device';
+    } else if (st === 'error') {
+      if (saveStatusText) saveStatusText.textContent = snap?.lastError || 'Sync error — still saved locally';
+    } else {
+      if (saveStatusText) saveStatusText.textContent = 'Saving automatically on this device';
+    }
+
+    if (user) {
+      const label = user.username || user.displayName || user.email || 'player';
+      if (saveAccount) { saveAccount.textContent = `Signed in as ${label}`; saveAccount.hidden = false; }
+      if (saveAuthForm) saveAuthForm.hidden = true;
+      if (saveSignInBtn) saveSignInBtn.hidden = true;
+      if (saveSyncBtn) saveSyncBtn.hidden = false;
+      if (saveSignOutBtn) saveSignOutBtn.hidden = false;
+    } else {
+      if (saveAccount) saveAccount.hidden = true;
+      if (saveAuthForm) saveAuthForm.hidden = false;
+      if (saveSignInBtn) saveSignInBtn.hidden = false;
+      if (saveSyncBtn) saveSyncBtn.hidden = true;
+      if (saveSignOutBtn) saveSignOutBtn.hidden = true;
+    }
+  }
+
+  function openSaveModal() {
+    if (!saveModal) return;
+    showSaveMessage('');
+    renderSaveStatus(window.STHCloudSave ? window.STHCloudSave.getStatus() : null);
+    saveModal.hidden = false;
+  }
+
+  function applyMergedCloudSave(cloudData) {
+    if (DEV_MODE || !SaveLib) return save;
+    save = SaveLib.mergeSaves(save, cloudData, Levels.TOTAL_LEVELS);
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+    updateMetaCounters();
+    updateBoostersUI();
+    updatePreLevelBoosterUI();
+    if (mode === 'map') renderMap();
+    renderSaveStatus(window.STHCloudSave ? window.STHCloudSave.getStatus() : null);
+    return save;
+  }
+
+  function bindCloudSaveBridge() {
+    const cloud = window.STHCloudSave;
+    if (!cloud) return;
+    cloud.bind({
+      getSave: () => save,
+      onCloudMerge: applyMergedCloudSave,
+      isDevMode: DEV_MODE
+    });
+    cloud.onChange(renderSaveStatus);
+  }
+  bindCloudSaveBridge();
+  window.addEventListener('load', bindCloudSaveBridge);
+
+  if (DEV_MODE) {
+    if (devExitBtn) devExitBtn.hidden = false;
+    if (hudDevBtn) hudDevBtn.hidden = false;
+    const exitDev = () => {
+      try { sessionStorage.removeItem(DEV_MODE_KEY); } catch (_) {}
+      window.location.href = 'match.html';
+    };
+    if (devExitBtn) devExitBtn.addEventListener('click', exitDev);
+    if (hudDevBtn) hudDevBtn.addEventListener('click', exitDev);
+  }
+
+  if (cloudBtn) cloudBtn.addEventListener('click', openSaveModal);
+  if (saveNavBtn) saveNavBtn.addEventListener('click', openSaveModal);
+  if (saveCloseBtn) saveCloseBtn.addEventListener('click', () => { saveModal.hidden = true; });
+  if (saveModal) saveModal.addEventListener('click', (e) => { if (e.target === saveModal) saveModal.hidden = true; });
+
+  if (authTabLogin) authTabLogin.addEventListener('click', () => setSaveAuthMode('login'));
+  if (authTabSignup) authTabSignup.addEventListener('click', () => setSaveAuthMode('signup'));
+
+  if (saveAuthForm) saveAuthForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!window.STHCloudSave) {
+      showSaveMessage('Cloud sync is still loading. Try again in a moment.', true);
+      return;
+    }
+    const uname = saveUsernameInput ? saveUsernameInput.value : '';
+    const pwd = savePasswordInput ? savePasswordInput.value : '';
+    showSaveMessage(saveAuthMode === 'signup' ? 'Creating account…' : 'Signing in…');
+    try {
+      if (saveAuthMode === 'signup') {
+        await window.STHCloudSave.createAccountWithUsername(uname, pwd);
+        showSaveMessage('Account created! Syncing your progress now.');
+      } else {
+        await window.STHCloudSave.signInWithUsername(uname, pwd);
+        showSaveMessage('Welcome back! Merging your cloud save.');
+      }
+      if (savePasswordInput) savePasswordInput.value = '';
+    } catch (err) {
+      showSaveMessage(err?.message || 'Could not sign in right now.', true);
+    }
+  });
+
+  if (saveSignInBtn) saveSignInBtn.addEventListener('click', async () => {
+    if (!window.STHCloudSave) {
+      showSaveMessage('Cloud sync is still loading. Try again in a moment.', true);
+      return;
+    }
+    showSaveMessage('');
+    try {
+      const user = await window.STHCloudSave.signIn();
+      if (user) showSaveMessage('Signed in and syncing your progress.');
+    } catch (_) {
+      showSaveMessage('Could not sign in right now. Local save is safe.', true);
+    }
+  });
+
+  if (saveSyncBtn) saveSyncBtn.addEventListener('click', async () => {
+    if (!window.STHCloudSave) return;
+    showSaveMessage('Syncing...');
+    const ok = await window.STHCloudSave.flushNow(save);
+    showSaveMessage(ok ? 'Progress synced safely!' : 'Sync failed — local save kept.', !ok);
+  });
+
+  if (saveSignOutBtn) saveSignOutBtn.addEventListener('click', async () => {
+    if (!window.STHCloudSave) return;
+    await window.STHCloudSave.signOut();
+    showSaveMessage('Signed out. Progress stays saved on this device.');
+  });
+
+  if (saveExportBtn) saveExportBtn.addEventListener('click', () => {
+    if (!SaveLib) return;
+    const data = SaveLib.exportBackupPayload(save, Levels.TOTAL_LEVELS);
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `monkey-crush-backup-${todayStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showSaveMessage('Backup file downloaded.');
+  });
+
+  if (saveImportInput) saveImportInput.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file || !SaveLib) return;
+    if (DEV_MODE) {
+      showSaveMessage('Exit dev mode before restoring a backup.', true);
+      return;
+    }
+    try {
+      const text = await file.text();
+      const imported = SaveLib.parseBackupJson(text, Levels.TOTAL_LEVELS);
+      save = SaveLib.mergeSaves(save, imported, Levels.TOTAL_LEVELS);
+      persistSave();
+      updateMetaCounters();
+      updateBoostersUI();
+      updatePreLevelBoosterUI();
+      if (mode === 'map') renderMap();
+      renderSaveStatus(window.STHCloudSave ? window.STHCloudSave.getStatus() : null);
+      showSaveMessage('Backup merged safely — nothing was lost!');
+    } catch (err) {
+      showSaveMessage(err?.message || 'Could not read that backup file.', true);
+    }
+  });
+
+  // ==================== REAL ASSET PRELOADER ====================
+  function setLoadProgress(pct, status) {
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    loadingState = { done: clamped >= 100, pct: clamped, status };
+    if (loadBar) loadBar.style.width = `${clamped}%`;
+    if (loadPct) loadPct.textContent = `${clamped}%`;
+    if (loadMonkey) loadMonkey.style.left = `${clamped}%`;
+    if (loadStatus) loadStatus.textContent = status;
+  }
+
+  async function runPreloader() {
+    if (!loadScreen) { loadingState = { done: true, pct: 100, status: 'Ready' }; return; }
+    if (Pixel && loadMonkey && !loadMonkey.firstChild) {
+      loadMonkey.appendChild(Pixel.createImg('cheer', 44, 'mc-pixel-monkey'));
+    }
+    loadScreen.hidden = false;
+    loadScreen.classList.remove('is-done');
+    setLoadProgress(5, 'Opening the storybook…');
+
+    const bgs = Levels.WORLDS.map(w => w.bg);
+    const spriteKeys = [
+      ...Engine.TILE_META.map(m => `tile_${m.id}`),
+      'power_snip', 'power_swap', 'power_blow', 'power_zap',
+      'power_striped', 'power_wrapped', 'power_color', 'power_duck', 'ingredient'
+    ];
+    const totalTasks = bgs.length + spriteKeys.length + 1;
+    let done = 0;
+    const bump = (label) => {
+      done++;
+      setLoadProgress(5 + (done / totalTasks) * 90, label);
+    };
+
+    // Load all 10 illustrated world backdrops in parallel
+    await Promise.all(bgs.map((src, i) => new Promise(resolve => {
+      const img = new Image();
+      const finish = () => { bump(`Loading world ${i + 1} of ${bgs.length}…`); resolve(); };
+      img.onload = finish;
+      img.onerror = finish;
+      img.src = src;
+    })));
+
+    // Warm illustrated tile & power sprites in short slices so the monkey moves smoothly
+    for (let i = 0; i < spriteKeys.length; i++) {
+      Art.getSprite(spriteKeys[i], 128);
+      if (i % 4 === 0) await new Promise(r => requestAnimationFrame(r));
+      bump('Painting tiles & powers…');
+    }
+
+    // Warm audio context silently
+    Audio.unlock();
+    bump('Tuning the music box…');
+    setLoadProgress(100, 'Ready to play!');
+    try { sessionStorage.setItem('mc_loaded_v1', '1'); } catch (_) {}
+    await new Promise(r => setTimeout(r, 260));
+    loadScreen.classList.add('is-done');
+    setTimeout(() => { loadScreen.hidden = true; }, 520);
+  }
+
+  // Boot — wire auto-advancing playlist callback & run real preloader when requested!
   if (Audio.setOnTrackChange) {
     Audio.setOnTrackChange(() => updateTrackLabel());
   }
@@ -4116,13 +4921,19 @@
 
   const params = new URLSearchParams(window.location.search);
   const startLvl = Number(params.get('level')) || save.unlockedLevel || 1;
+  const wantLoad = params.get('load') === '1' || (() => {
+    try { return !sessionStorage.getItem('mc_loaded_v1'); } catch (_) { return false; }
+  })();
+
   if (params.get('autostart') === '1') {
     startLevel(startLvl, { silent: true });
     Audio.setMusic(`world${currentWorldId}`);
     Audio.unlock();
+    loadingState = { done: true, pct: 100, status: 'Ready' };
   } else {
     setMode('title');
-    Audio.unlock();
+    if (wantLoad) runPreloader();
+    else Audio.unlock();
   }
   updateTrackLabel();
   requestAnimationFrame(updateAndRender);

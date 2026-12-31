@@ -1514,6 +1514,265 @@ window.STHMatchArt = (function () {
     ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(0, 0, 35.5, Math.PI * 1.15, Math.PI * 1.48); ctx.stroke();
     drawStarburst(ctx, 20, -22, 7.6, 2.2, '#FFFFFF');
+    drawStarburst(ctx, -20, 4, 4.8, 1.5, '#FFF8B8');
+    ctx.restore();
+  }
+
+  // ---------- 8: Music Note (Double Beamed Eighth Note — Winter Symphony) ----------
+  function drawNote(ctx, s) {
+    ctx.save();
+    ctx.translate(s / 2, s / 2);
+    ctx.scale(s / 100, s / 100);
+
+    softHalo(ctx, 0, 2, 46, 'rgba(98, 224, 210, 0.34)');
+
+    // Grounded cushion shadow
+    ctx.fillStyle = 'rgba(8, 22, 24, 0.36)';
+    ctx.beginPath(); ctx.ellipse(-18, 30, 14, 7, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(22, 24, 14, 7, -0.2, 0, Math.PI * 2); ctx.fill();
+
+    // Rich teal-emerald gradient
+    const ng = ctx.createLinearGradient(-26, -34, 30, 32);
+    ng.addColorStop(0, '#D4FFF7');
+    ng.addColorStop(0.28, '#4EEAD5');
+    ng.addColorStop(0.68, '#14B8A6');
+    ng.addColorStop(1, '#0A5E56');
+
+    // Note stems + angled top beam
+    ctx.fillStyle = ng;
+    ctx.strokeStyle = '#063230';
+    ctx.lineWidth = 4.2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-12, 20); ctx.lineTo(-12, -26);
+    ctx.lineTo(30, -35); ctx.lineTo(30, 14);
+    ctx.lineTo(20, 14); ctx.lineTo(20, -18);
+    ctx.lineTo(-2, -13); ctx.lineTo(-2, 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Golden inlay stripe along beam
+    ctx.strokeStyle = '#FFE88A';
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-7, -21);
+    ctx.lineTo(25, -28);
+    ctx.stroke();
+
+    // Plump oval note heads
+    [[-20, 21], [20, 15]].forEach(([hx, hy]) => {
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(-0.3);
+      const hg = ctx.createRadialGradient(-4, -5, 1, 0, 0, 16);
+      hg.addColorStop(0, '#E4FFFA');
+      hg.addColorStop(0.45, '#3EE0CC');
+      hg.addColorStop(1, '#0B635A');
+      ctx.beginPath(); ctx.ellipse(0, 0, 14.5, 11.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = hg; ctx.fill();
+      ctx.lineWidth = 4.0; ctx.strokeStyle = '#063230'; ctx.stroke();
+      // Gloss arc
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.beginPath(); ctx.ellipse(-4.5, -3.6, 5.2, 2.7, -0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+
+    drawStarburst(ctx, 29, -32, 7.2, 2.0, '#FFF8BE');
+    drawStarburst(ctx, -22, -12, 4.8, 1.4, '#FFFFFF');
+    ctx.restore();
+  }
+
+  // ---------- 9: Snowflake (Faceted Crystal Star — Winter Symphony) ----------
+  function drawSnowflake(ctx, s) {
+    ctx.save();
+    ctx.translate(s / 2, s / 2);
+    ctx.scale(s / 100, s / 100);
+
+    softHalo(ctx, 0, 0, 47, 'rgba(180, 232, 255, 0.44)');
+
+    // Faceted glacier medallion behind arms so contrast is ultra-crisp
+    const bg = ctx.createRadialGradient(-8, -10, 4, 0, 0, 38);
+    bg.addColorStop(0, '#5FAEE8');
+    bg.addColorStop(0.6, '#215E9E');
+    bg.addColorStop(1, '#102F58');
+    ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.lineWidth = 3.8; ctx.strokeStyle = '#0B1E38'; ctx.stroke();
+
+    // Inner ice ring shimmer
+    ctx.strokeStyle = 'rgba(205, 240, 255, 0.42)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.stroke();
+
+    // 6 crisp crystal snowflake arms
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 3);
+      // Dark under-stroke for separation
+      ctx.strokeStyle = '#0F2E52';
+      ctx.lineWidth = 8.4;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -30); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-9, -18); ctx.lineTo(0, -12); ctx.lineTo(9, -18); ctx.stroke();
+
+      // White-cyan crystal foreground
+      ctx.strokeStyle = '#F2FAFF';
+      ctx.lineWidth = 4.6;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -29); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-8.5, -18); ctx.lineTo(0, -12); ctx.lineTo(8.5, -18); ctx.stroke();
+
+      // Diamond tip
+      ctx.fillStyle = '#B8F0FF';
+      ctx.beginPath();
+      ctx.moveTo(0, -33.5); ctx.lineTo(4.2, -28); ctx.lineTo(0, -23.5); ctx.lineTo(-4.2, -28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Glowing ice gem center
+    const cg = ctx.createRadialGradient(-2, -2, 1, 0, 0, 9);
+    cg.addColorStop(0, '#FFFFFF');
+    cg.addColorStop(1, '#7CD8FF');
+    ctx.beginPath(); ctx.arc(0, 0, 7.6, 0, Math.PI * 2);
+    ctx.fillStyle = cg; ctx.fill();
+    ctx.lineWidth = 2.0; ctx.strokeStyle = '#113A66'; ctx.stroke();
+    drawStarburst(ctx, 18, -22, 6.2, 1.8, '#FFFFFF');
+    ctx.restore();
+  }
+
+  // ---------- 10: Jungle CEO (Crix Stylized Portrait Badge) ----------
+  function drawCeoIcon(ctx, s) {
+    ctx.save();
+    ctx.translate(s / 2, s / 2);
+    ctx.scale(s / 100, s / 100);
+
+    softHalo(ctx, 0, 2, 46, 'rgba(155, 88, 255, 0.44)');
+
+    // Sleek dark-indigo medallion matching his neon rooftop photo
+    const mg = ctx.createRadialGradient(-8, -14, 4, 0, 4, 40);
+    mg.addColorStop(0, '#4F3280');
+    mg.addColorStop(0.55, '#261844');
+    mg.addColorStop(1, '#120A24');
+    ctx.beginPath(); ctx.arc(0, 0, 39, 0, Math.PI * 2);
+    ctx.fillStyle = mg; ctx.fill();
+    ctx.lineWidth = 3.8; ctx.strokeStyle = '#C898FF'; ctx.stroke();
+
+    // Clip character inside medallion
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, 36.2, 0, Math.PI * 2); ctx.clip();
+
+    // Purple-lined hoodie jacket shoulders + white tee
+    ctx.fillStyle = '#1C1D30';
+    ctx.beginPath(); ctx.ellipse(0, 38, 30, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6D35B8';
+    ctx.beginPath(); ctx.moveTo(-19, 40); ctx.lineTo(-10, 18); ctx.lineTo(10, 18); ctx.lineTo(19, 40); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#EAE6F2';
+    ctx.beginPath(); ctx.moveTo(-11, 40); ctx.lineTo(-7, 21); ctx.lineTo(7, 21); ctx.lineTo(11, 40); ctx.closePath(); ctx.fill();
+    // Little crimson "C" hint on shirt
+    ctx.fillStyle = '#9E1B3A';
+    ctx.font = '800 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('CRIX', 0, 34);
+
+    // Warm neck & face
+    ctx.fillStyle = '#D99E80';
+    ctx.fillRect(-6.5, 13, 13, 11);
+    const fg = ctx.createRadialGradient(-6, -6, 3, 0, 0, 24);
+    fg.addColorStop(0, '#FAD0B6');
+    fg.addColorStop(1, '#CE9070');
+    ctx.beginPath(); ctx.ellipse(0, -1, 20, 19.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = fg; ctx.fill();
+    ctx.lineWidth = 2.8; ctx.strokeStyle = '#1B1126'; ctx.stroke();
+
+    // Spiky dark hair silhouette matching photo
+    ctx.fillStyle = '#171326';
+    ctx.beginPath();
+    ctx.moveTo(-22, -4);
+    ctx.lineTo(-24, -15); ctx.lineTo(-17, -14);
+    ctx.lineTo(-19, -27); ctx.lineTo(-10, -21);
+    ctx.lineTo(-6, -34); ctx.lineTo(1, -24);
+    ctx.lineTo(8, -33); ctx.lineTo(11, -22);
+    ctx.lineTo(20, -27); ctx.lineTo(17, -14);
+    ctx.lineTo(25, -13); ctx.lineTo(21, -2);
+    ctx.quadraticCurveTo(10, -14, 0, -12);
+    ctx.quadraticCurveTo(-12, -14, -22, -4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Iconic thick-frame dark glasses w/ soft violet-rose lens glint
+    const drawLens = (lx) => {
+      rr(ctx, lx - 9.5, -8.5, 19, 13.5, 4);
+      const lg = ctx.createLinearGradient(lx - 8, -8, lx + 8, 5);
+      lg.addColorStop(0, '#F5DBFF');
+      lg.addColorStop(0.5, '#C4B3DF');
+      lg.addColorStop(1, '#7F68AD');
+      ctx.fillStyle = lg; ctx.fill();
+      ctx.lineWidth = 3.2; ctx.strokeStyle = '#120E1E'; ctx.stroke();
+      // Pupil
+      ctx.fillStyle = '#1D1438';
+      ctx.beginPath(); ctx.ellipse(lx + 0.5, -1.6, 3.3, 4.1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(lx - 1.0, -3.5, 1.4, 0, Math.PI * 2); ctx.fill();
+    };
+    drawLens(-10.5);
+    drawLens(10.5);
+    ctx.strokeStyle = '#120E1E'; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(-2, -3); ctx.lineTo(2, -3); ctx.stroke();
+
+    // Cheeky confident CEO grin
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#2B151D';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(-8, 8.5);
+    ctx.quadraticCurveTo(0, 16, 9, 7.5);
+    ctx.quadraticCurveTo(0, 9.5, -8, 8.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.restore();
+    drawStarburst(ctx, 25, -24, 6.8, 1.8, '#FFE88A');
+    ctx.restore();
+  }
+
+  // ---------- Dedicated Power Icon: CEO Cross Zap (Row + Col Laser) ----------
+  function drawPowerZap(ctx, s) {
+    ctx.save();
+    ctx.translate(s / 2, s / 2);
+    ctx.scale(s / 100, s / 100);
+
+    softHalo(ctx, 0, 0, 47, 'rgba(182, 118, 255, 0.52)');
+
+    const bg = ctx.createRadialGradient(-8, -10, 4, 0, 0, 42);
+    bg.addColorStop(0, '#4E2A8A');
+    bg.addColorStop(0.65, '#241247');
+    bg.addColorStop(1, '#120726');
+    ctx.beginPath(); ctx.arc(0, 0, 41, 0, Math.PI * 2);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.lineWidth = 3.2; ctx.strokeStyle = '#F4C97A'; ctx.stroke();
+
+    // Glowing cross beam bars
+    ctx.fillStyle = 'rgba(255, 224, 102, 0.9)';
+    rr(ctx, -31, -6, 62, 12, 6); ctx.fill();
+    rr(ctx, -6, -31, 12, 62, 6); ctx.fill();
+
+    // Crisp violet-white inner energy lightning cross
+    ctx.fillStyle = '#FFFFFF';
+    rr(ctx, -26, -2.5, 52, 5, 2.5); ctx.fill();
+    rr(ctx, -2.5, -26, 5, 52, 2.5); ctx.fill();
+
+    // Central star gem
+    drawStarburst(ctx, 0, 0, 19, 7, '#FFE87A');
+    drawStarburst(ctx, 0, 0, 12, 4.2, '#FFFFFF');
+    // Outer spark dots
+    ctx.fillStyle = '#C898FF';
+    [[-22, -22], [22, -22], [-22, 22], [22, 22]].forEach(([x, y]) => {
+      ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+    });
     ctx.restore();
   }
 
@@ -1531,11 +1790,15 @@ window.STHMatchArt = (function () {
       case 'tile_5': drawSlip(ctx, size); break;
       case 'tile_6': drawTree(ctx, size); break;
       case 'tile_7': drawSnack(ctx, size); break;
+      case 'tile_8': drawNote(ctx, size); break;
+      case 'tile_9': drawSnowflake(ctx, size); break;
+      case 'tile_10': drawCeoIcon(ctx, size); break;
       case 'ingredient': drawIngredient(ctx, size); break;
       case 'color': drawColorBomb(ctx, size); break;
       case 'power_snip': drawPowerSnip(ctx, size); break;
       case 'power_swap': drawPowerSwap(ctx, size); break;
       case 'power_blow': drawPowerBlow(ctx, size); break;
+      case 'power_zap': drawPowerZap(ctx, size); break;
       case 'power_striped': drawPowerStriped(ctx, size); break;
       case 'power_wrapped': drawPowerWrapped(ctx, size); break;
       case 'power_color': drawPowerColor(ctx, size); break;
@@ -1549,6 +1812,9 @@ window.STHMatchArt = (function () {
       case 'duck_5': drawDuckOverlay(ctx, size, '#37DB8E'); break;
       case 'duck_6': drawDuckOverlay(ctx, size, '#2A9D5C'); break;
       case 'duck_7': drawDuckOverlay(ctx, size, '#FF7EB3'); break;
+      case 'duck_8': drawDuckOverlay(ctx, size, '#14B8A6'); break;
+      case 'duck_9': drawDuckOverlay(ctx, size, '#5FAEE8'); break;
+      case 'duck_10': drawDuckOverlay(ctx, size, '#9D5CFF'); break;
       default: drawBanana(ctx, size);
     }
     spriteCache.set(ck, c);
@@ -1724,12 +1990,108 @@ window.STHMatchArt = (function () {
     ctx.restore();
   }
 
+  // ---------- Conveyor Belt Track (under tiles) ----------
+  function drawConveyorCell(ctx, x, y, sz, dir, t) {
+    ctx.save();
+    const pad = sz * 0.04;
+    const h = sz * 0.34;
+    const cy = y + sz * 0.5;
+    rr(ctx, x + pad * 0.5, cy - h * 0.5, sz - pad, h, h * 0.35);
+    ctx.fillStyle = 'rgba(28, 36, 48, 0.85)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(244, 201, 122, 0.65)';
+    ctx.lineWidth = Math.max(1.2, sz * 0.025);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.rect(x + 2, y + 2, sz - 4, sz - 4);
+    ctx.clip();
+    const phase = ((t * 28 * dir) % (sz * 0.5) + sz * 0.5) % (sz * 0.5);
+    ctx.strokeStyle = 'rgba(255, 224, 128, 0.78)';
+    ctx.lineWidth = Math.max(2, sz * 0.048);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let ox = -sz * 0.5; ox < sz * 1.5; ox += sz * 0.5) {
+      const cx = x + ox + phase;
+      ctx.beginPath();
+      ctx.moveTo(cx - dir * sz * 0.08, cy - sz * 0.09);
+      ctx.lineTo(cx + dir * sz * 0.08, cy);
+      ctx.lineTo(cx - dir * sz * 0.08, cy + sz * 0.09);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ---------- Teleporter Portal Ring (in/out) ----------
+  function drawPortalEdge(ctx, x, y, sz, kind, t) {
+    ctx.save();
+    const isIn = kind === 'in';
+    const px = x + sz * 0.5;
+    const py = isIn ? y + sz - 4 : y + 4;
+    const col = isIn ? '#3AC9FF' : '#FFB940';
+    const glow = 0.65 + 0.35 * Math.sin(t * 5.2 + (isIn ? 0 : 1.7));
+    ctx.globalAlpha = glow;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.ellipse(px, py, sz * 0.38, Math.max(3.5, sz * 0.09), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(px, py, sz * 0.25, Math.max(2, sz * 0.055), 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---------- Ticking Bomb Countdown Overlay ----------
+  function drawBombOverlay(ctx, x, y, sz, turns, t) {
+    ctx.save();
+    const urgent = turns <= 3;
+    const pulse = urgent ? 1 + 0.14 * Math.abs(Math.sin(t * 10)) : 1 + 0.05 * Math.sin(t * 4);
+    const bx = x + sz * 0.78;
+    const by = y + sz * 0.22;
+    const r = sz * 0.21;
+    ctx.translate(bx, by);
+    ctx.scale(pulse, pulse);
+
+    // Fuse spark
+    ctx.strokeStyle = '#F2D091';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.7);
+    ctx.quadraticCurveTo(r * 0.5, -r * 1.25, r * 0.9, -r * 1.0);
+    ctx.stroke();
+    ctx.fillStyle = urgent ? '#FF4757' : '#FFE87A';
+    ctx.beginPath();
+    ctx.arc(r * 0.9, -r * 1.0, 2.8 + (Math.sin(t * 18) > 0 ? 1.2 : 0), 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bomb badge
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = urgent ? '#B8142C' : '#26192E';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = urgent ? '#FFE066' : '#F4C97A';
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `800 ${Math.max(10, Math.round(sz * 0.24))}px "STH Sans", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(Math.max(0, turns)), 0, 1);
+    ctx.restore();
+  }
+
   return {
     getSprite,
     getDataUrl,
     drawSpecialBadge,
     drawFrostingCell,
     drawBlanketCell,
-    drawLockOverlay
+    drawLockOverlay,
+    drawConveyorCell,
+    drawPortalEdge,
+    drawBombOverlay
   };
 })();
