@@ -298,9 +298,9 @@
       name: 'First Bananas',
       tip: 'Swap two neighboring tiles to match 3 or more.',
       colors: 4,
-      moves: 20,
-      stars: [1200, 2600, 4400],
-      objectives: [{ type: 'score', target: 1200 }],
+      moves: 15,
+      stars: [3600, 5600, 8200],
+      objectives: [{ type: 'score', target: 3600 }],
       layout: [
         '........',
         '........',
@@ -317,11 +317,11 @@
       name: 'Fairy Light Pop',
       tip: 'Match 4 in a line to forge a Striped Ribbon blaster!',
       colors: 4,
-      moves: 22,
-      stars: [1800, 3600, 6000],
+      moves: 16,
+      stars: [3000, 5400, 8400],
       objectives: [
-        { type: 'color', color: 0, target: 16 },
-        { type: 'color', color: 1, target: 16 }
+        { type: 'color', color: 0, target: 28 },
+        { type: 'color', color: 1, target: 28 }
       ],
       layout: [
         '#......#',
@@ -339,14 +339,14 @@
       name: 'Suds on Snow',
       tip: 'Match tiles sitting on glowing suds to scrub them away.',
       colors: 5,
-      moves: 22,
-      stars: [2200, 4200, 6800],
+      moves: 18,
+      stars: [2800, 5000, 7800],
       objectives: [{ type: 'jelly' }],
       layout: [
         '........',
         '........',
         '..jjjj..',
-        '..jjjj..',
+        '.jjJJjj.',
         '..jjjj..',
         '........',
         '........',
@@ -358,16 +358,16 @@
       name: 'Duck & Cover',
       tip: 'Match a 2x2 square to summon a flying Rubber Duck!',
       colors: 5,
-      moves: 24,
-      stars: [2800, 5200, 8200],
-      objectives: [{ type: 'jelly' }, { type: 'color', color: 2, target: 18 }],
+      moves: 20,
+      stars: [3400, 6000, 9200],
+      objectives: [{ type: 'jelly' }, { type: 'color', color: 2, target: 24 }],
       layout: [
         '##....##',
         '#..jj..#',
-        '..jjjj..',
+        '..jJJj..',
         '..j..j..',
         '..j..j..',
-        '..jjjj..',
+        '..jJJj..',
         '#..jj..#',
         '##....##'
       ]
@@ -377,16 +377,16 @@
       name: 'Rainbow Banana',
       tip: 'Match 5 in a straight line to create a Disco Color Bomb!',
       colors: 5,
-      moves: 24,
-      stars: [3800, 6800, 10500],
+      moves: 18,
+      stars: [9200, 13400, 18500],
       objectives: [
-        { type: 'score', target: 3800 },
-        { type: 'special', target: 3 }
+        { type: 'score', target: 9200 },
+        { type: 'special', target: 5 }
       ],
       layout: [
         '........',
         '........',
-        '...C....',
+        '...S....',
         '........',
         '..j..j..',
         '..j..j..',
@@ -401,11 +401,11 @@
       name: 'Pine Tree Parade',
       tip: 'Pine Trees have arrived! Match 3+ evergreens & band-aids.',
       tileTypes: [0, 1, 2, 3, 5, 6],
-      moves: 24,
-      stars: [3000, 5600, 8800],
+      moves: 25,
+      stars: [3600, 6400, 9800],
       objectives: [
-        { type: 'color', color: 6, target: 18 },
-        { type: 'color', color: 0, target: 18 }
+        { type: 'color', color: 6, target: 20 },
+        { type: 'color', color: 0, target: 20 }
       ],
       layout: [
         '........',
@@ -423,16 +423,16 @@
       name: 'Foam Fence',
       tip: 'Match right beside Hair Foam to pop it open.',
       tileTypes: [0, 1, 2, 3, 6],
-      moves: 25,
-      stars: [3400, 6200, 9600],
+      moves: 19,
+      stars: [4000, 7000, 10600],
       objectives: [{ type: 'frosting' }],
       layout: [
         '........',
         '........',
-        '.ff..ff.',
-        '.f....f.',
+        '.Ff..fF.',
+        '.f.ff.f.',
         '.f.jj.f.',
-        '.ff..ff.',
+        '.Ff..fF.',
         '........',
         '........'
       ]
@@ -442,37 +442,37 @@
       name: 'Slippery Crossing',
       tip: 'Double suds take two matches (or one mega blast) to clear.',
       colors: 5,
-      moves: 26,
-      stars: [4200, 7400, 11200],
+      moves: 20,
+      stars: [4800, 8200, 12400],
       objectives: [{ type: 'jelly' }],
       layout: [
         '........',
-        '...jj...',
+        '...JJ...',
         '..jJJj..',
         '.jJ..Jj.',
         '.jJ..Jj.',
         '..jJJj..',
-        '...jj...',
+        '...JJ...',
         '........'
       ]
     }),
     makeLevel({
       id: 9,
       name: 'Gift Delivery',
-      tip: 'Drop the Gift Box all the way down to the golden arrow!',
+      tip: 'Drop the Gift Box all the way down to the golden arrows!',
       colors: 5,
-      moves: 26,
-      stars: [3600, 6500, 10200],
+      moves: 20,
+      stars: [4400, 7600, 11400],
       objectives: [{ type: 'ingredients', target: 2 }],
       layout: [
         '..G..G..',
         '........',
         '.f....f.',
         '..f..f..',
+        '...ff...',
         '........',
         '........',
-        '........',
-        '..E..E..'
+        'EEEEEEEE'
       ]
     }),
     makeLevel({
@@ -480,18 +480,18 @@
       name: 'Bonk Boulevard',
       tip: 'Combine Striped + Wrapped for a giant 3x3 cross blast!',
       tileTypes: [0, 1, 3, 5, 6],
-      moves: 25,
-      stars: [5000, 8600, 13000],
+      moves: 17,
+      stars: [6200, 10200, 15000],
       objectives: [{ type: 'jelly' }, { type: 'frosting' }],
       layout: [
-        '#..ff..#',
+        '#..FF..#',
         '..fJJf..',
         '.f.jj.f.',
-        '..SW....',
+        '..S..W..',
         '..jjjj..',
         '.f.jj.f.',
         '..fJJf..',
-        '#..ff..#'
+        '#..FF..#'
       ]
     }),
 
@@ -501,11 +501,11 @@
       name: 'Fresh Trim & Treats',
       tip: 'New Snack tile unlocked! Match it while clearing bubble locks.',
       tileTypes: [0, 1, 2, 4, 7],
-      moves: 24,
-      stars: [3600, 6800, 10500],
+      moves: 19,
+      stars: [4400, 7800, 11800],
       objectives: [
         { type: 'locks' },
-        { type: 'color', color: 7, target: 20 }
+        { type: 'color', color: 7, target: 26 }
       ],
       layout: [
         '........',
@@ -523,17 +523,17 @@
       name: 'Salon Mirror',
       tip: 'Use Ducks or Striped ribbons to snip locked center tiles.',
       colors: 5,
-      moves: 26,
-      stars: [4200, 7600, 11800],
+      moves: 21,
+      stars: [5000, 8800, 13400],
       objectives: [{ type: 'jelly' }, { type: 'locks' }],
       layout: [
         '##....##',
-        '#.jjjj.#',
+        '#.jJJj.#',
         '..jLLj..',
+        '..JLLJ..',
+        '..JLLJ..',
         '..jLLj..',
-        '..jLLj..',
-        '..jLLj..',
-        '#.jjjj.#',
+        '#.jJJj.#',
         '##....##'
       ]
     }),
@@ -542,14 +542,14 @@
       name: 'Blowout Blitz',
       tip: 'Thick 2-layer foam takes two hits from adjacent matches.',
       tileTypes: [0, 1, 4, 6, 7],
-      moves: 26,
-      stars: [4600, 8200, 12600],
-      objectives: [{ type: 'frosting' }, { type: 'color', color: 4, target: 20 }],
+      moves: 18,
+      stars: [5400, 9400, 14200],
+      objectives: [{ type: 'frosting' }, { type: 'color', color: 4, target: 26 }],
       layout: [
         '........',
         '.F.ff.F.',
         '..f..f..',
-        '.F.VV.F.',
+        '.F.V..F.',
         '..f..f..',
         '.F.ff.F.',
         '........',
@@ -561,17 +561,17 @@
       name: 'VIP Styling',
       tip: 'Special + Color Bomb turns every matching tile into blasters!',
       tileTypes: [0, 1, 2, 4, 6, 7],
-      moves: 26,
-      stars: [5400, 9200, 14000],
+      moves: 21,
+      stars: [6400, 10800, 16000],
       objectives: [
-        { type: 'special', target: 4 },
+        { type: 'special', target: 5 },
         { type: 'locks' }
       ],
       layout: [
         '........',
         '..l..l..',
         '.l.C..l.',
-        '........',
+        'l......l',
         '..fFFf..',
         '.l....l.',
         '..l..l..',
@@ -583,8 +583,8 @@
       name: 'Studio Showdown',
       tip: 'Clear the foam, deliver the gifts, claim the salon crown!',
       colors: 5,
-      moves: 28,
-      stars: [5800, 10000, 15200],
+      moves: 22,
+      stars: [6600, 11200, 16800],
       objectives: [
         { type: 'ingredients', target: 3 },
         { type: 'frosting' }
@@ -597,7 +597,7 @@
         '..F..F..',
         'l..ff..l',
         '........',
-        '.E..E..E'
+        'EEEEEEEE'
       ]
     }),
 
@@ -607,8 +607,8 @@
       name: 'Bubble Bath',
       tip: '2x2 squares summon Ducks that dive right onto suds!',
       colors: 5,
-      moves: 26,
-      stars: [4800, 8600, 13400],
+      moves: 22,
+      stars: [5600, 9800, 15000],
       objectives: [{ type: 'jelly' }],
       layout: [
         '.j.jj.j.',
@@ -626,11 +626,11 @@
       name: 'Rubber Duck Bay',
       tip: 'Match Bath Drops and Snacks around the island gaps.',
       tileTypes: [0, 1, 2, 6, 7],
-      moves: 25,
-      stars: [4800, 8800, 13200],
+      moves: 22,
+      stars: [5400, 9600, 14600],
       objectives: [
-        { type: 'color', color: 2, target: 24 },
-        { type: 'color', color: 7, target: 20 }
+        { type: 'color', color: 2, target: 26 },
+        { type: 'color', color: 7, target: 22 }
       ],
       layout: [
         '...##...',
@@ -648,8 +648,8 @@
       name: 'Steam & Foam',
       tip: 'Break the locked corners before your moves run dry.',
       colors: 5,
-      moves: 27,
-      stars: [5200, 9400, 14600],
+      moves: 23,
+      stars: [6000, 10400, 16000],
       objectives: [{ type: 'frosting' }, { type: 'locks' }],
       layout: [
         'l..ff..l',
@@ -667,11 +667,11 @@
       name: 'Floating Gifts',
       tip: 'Vertical Striped blasts drop Gifts cleanly to the bottom!',
       colors: 5,
-      moves: 28,
-      stars: [5400, 9600, 15000],
+      moves: 22,
+      stars: [6200, 10800, 16600],
       objectives: [
         { type: 'ingredients', target: 3 },
-        { type: 'color', color: 2, target: 24 }
+        { type: 'color', color: 2, target: 28 }
       ],
       layout: [
         '.G.G.G..',
@@ -681,7 +681,7 @@
         '.f...f..',
         '..F.F...',
         '........',
-        '.E.E.E..'
+        'EEEEEEEE'
       ]
     }),
     makeLevel({
@@ -689,14 +689,14 @@
       name: 'Tidal Scrub',
       tip: 'Double-suds diamond! Chain Wrapped bombs in the middle.',
       colors: 5,
-      moves: 28,
-      stars: [6400, 11400, 17500],
-      objectives: [{ type: 'jelly' }, { type: 'score', target: 6400 }],
+      moves: 22,
+      stars: [9200, 14500, 21000],
+      objectives: [{ type: 'jelly' }, { type: 'score', target: 9200 }],
       layout: [
         '###..###',
         '##.JJ.##',
         '#.JjjJ.#',
-        '.JjWWjJ.',
+        '.JjW.jJ.',
         '.JjJJjJ.',
         '#.JjjJ.#',
         '##.JJ.##',
@@ -710,19 +710,19 @@
       name: 'Snooze Button',
       tip: 'Blanket Burritos spread each turn you do not clear one!',
       tileTypes: [0, 1, 3, 6, 7],
-      moves: 26,
-      stars: [5000, 9200, 14200],
+      moves: 18,
+      stars: [5800, 10200, 15600],
       objectives: [
-        { type: 'color', color: 3, target: 24 },
-        { type: 'color', color: 7, target: 20 }
+        { type: 'color', color: 3, target: 28 },
+        { type: 'color', color: 7, target: 24 }
       ],
-      blanketCap: 12,
+      blanketCap: 14,
       layout: [
         '........',
         '........',
         '........',
-        '...bb...',
-        '...bb...',
+        '..bb.bb.',
+        '..bb.bb.',
         '........',
         '........',
         '........'
@@ -733,10 +733,10 @@
       name: 'Burrito Siege',
       tip: 'Keep trimming the Blanket Burritos before they hug the board!',
       colors: 5,
-      moves: 28,
-      stars: [5600, 10000, 15600],
-      objectives: [{ type: 'jelly' }, { type: 'color', color: 3, target: 20 }],
-      blanketCap: 14,
+      moves: 19,
+      stars: [6600, 11400, 17200],
+      objectives: [{ type: 'jelly' }, { type: 'color', color: 3, target: 26 }],
+      blanketCap: 16,
       layout: [
         '........',
         '.jj..jj.',
@@ -751,10 +751,10 @@
     makeLevel({
       id: 23,
       name: 'Midnight Alarms',
-      tip: 'Wrapped + Wrapped blasts clear a huge 5x5 area.',
+      tip: 'Wrapped blasts clear a huge 3x3 area around the foam.',
       colors: 6,
-      moves: 28,
-      stars: [6000, 10800, 16500],
+      moves: 22,
+      stars: [7000, 12200, 18400],
       objectives: [
         { type: 'locks' },
         { type: 'frosting' }
@@ -762,7 +762,7 @@
       layout: [
         '........',
         '.l.FF.l.',
-        '.f.WW.f.',
+        '.f.W..f.',
         '.l.FF.l.',
         '.l.ff.l.',
         '.f.jj.f.',
@@ -775,13 +775,13 @@
       name: 'Pillow Drop',
       tip: 'Drop the Gifts while holding the Blanket Burritos back!',
       colors: 5,
-      moves: 28,
-      stars: [5800, 10400, 16200],
+      moves: 23,
+      stars: [6800, 11800, 17800],
       objectives: [
         { type: 'ingredients', target: 3 },
         { type: 'locks' }
       ],
-      blanketCap: 12,
+      blanketCap: 14,
       layout: [
         '.G..G..G',
         '........',
@@ -790,7 +790,7 @@
         '....bb..',
         '.f..f..f',
         '........',
-        '.E..E..E'
+        'EEEEEEEE'
       ]
     }),
     makeLevel({
@@ -798,16 +798,16 @@
       name: 'Dream Queen',
       tip: 'Clear every suds & foam tile to wake STH up for the finale!',
       colors: 5,
-      moves: 30,
-      stars: [7200, 12500, 19000],
+      moves: 24,
+      stars: [8800, 14500, 21500],
       objectives: [{ type: 'jelly' }, { type: 'frosting' }],
       layout: [
         '##JJJJ##',
         '#J.ff.J#',
-        'J.lCC lJ'.replace(/ /g, '.'),
+        'J.lC..lJ',
         'J.fJJf.J',
         'J.fJJf.J',
-        'J.l..l.J',
+        'J.l..SlJ',
         '#J.ff.J#',
         '##JJJJ##'
       ]
@@ -819,12 +819,12 @@
       name: 'Aurora Arc',
       tip: 'Pine Trees, Snacks & Specials — trigger cascades for Color Bombs!',
       tileTypes: [0, 2, 4, 5, 6, 7],
-      moves: 28,
-      stars: [6800, 12000, 18500],
+      moves: 29,
+      stars: [7200, 12600, 19200],
       objectives: [
-        { type: 'color', color: 6, target: 22 },
-        { type: 'color', color: 7, target: 22 },
-        { type: 'color', color: 0, target: 22 }
+        { type: 'color', color: 6, target: 21 },
+        { type: 'color', color: 7, target: 21 },
+        { type: 'color', color: 0, target: 21 }
       ],
       layout: [
         '#..jj..#',
@@ -840,13 +840,13 @@
     makeLevel({
       id: 27,
       name: 'Firework Locks',
-      tip: 'Match two Color Bombs together for a full-board wipe!',
+      tip: 'Pair Color Bombs with Striped or Wrapped tiles for fireworks!',
       colors: 6,
-      moves: 28,
-      stars: [7800, 13600, 21000],
-      objectives: [{ type: 'locks' }, { type: 'special', target: 5 }],
+      moves: 21,
+      stars: [8800, 15000, 22600],
+      objectives: [{ type: 'locks' }, { type: 'special', target: 6 }],
       layout: [
-        'l..CC..l',
+        'l..C...l',
         '.l.ff.l.',
         '..lFFl..',
         '.j.LL.j.',
@@ -861,8 +861,8 @@
       name: 'Slip & Slide Express',
       tip: 'Guide 4 Gifts past thick foam & bubble locks!',
       colors: 5,
-      moves: 30,
-      stars: [7000, 12600, 19600],
+      moves: 26,
+      stars: [7800, 13600, 20800],
       objectives: [
         { type: 'ingredients', target: 4 },
         { type: 'jelly' }
@@ -875,7 +875,7 @@
         '.l.jj.l.',
         '..f..f..',
         '.j.jj.j.',
-        'E.E..E.E'
+        'EEEEEEEE'
       ]
     }),
     makeLevel({
@@ -883,19 +883,19 @@
       name: 'Burrito Apocalypse',
       tip: 'Keep clearing Blanket Burritos while crushing Double Suds!',
       colors: 5,
-      moves: 30,
-      stars: [8000, 14200, 22000],
+      moves: 25,
+      stars: [9000, 15600, 23800],
       objectives: [
         { type: 'jelly' },
-        { type: 'color', color: 1, target: 28 }
+        { type: 'color', color: 1, target: 30 }
       ],
       blanketCap: 16,
       layout: [
         'JJ.bb.JJ',
         'J.f..f.J',
         '..J..J..',
-        'b.jSSj.b',
-        'b.jWWj.b',
+        'b.jS.j.b',
+        'b.j.Wj.b',
         '..J..J..',
         'J.f..f.J',
         'JJ.bb.JJ'
@@ -905,24 +905,24 @@
       id: 30,
       name: 'Crown of Bananas',
       tip: 'The Grand Finale! Combine specials to win the crown ornament!',
-      tileTypes: [0, 1, 2, 3, 6, 7],
-      moves: 32,
-      stars: [10000, 17500, 26000],
+      tileTypes: [0, 1, 2, 6, 7],
+      moves: 28,
+      stars: [11500, 19000, 28000],
       objectives: [
         { type: 'jelly' },
         { type: 'frosting' },
         { type: 'ingredients', target: 2 }
       ],
-      blanketCap: 12,
+      blanketCap: 14,
       layout: [
         '#G.jj.G#',
         'j.lFFl.j',
-        '.J.CC.J.',
+        '.J.C.SJ.',
         'j.fJJf.j',
         'j.fJJf.j',
         '.J.bb.J.',
         'j.lFFl.j',
-        '#E.jj.E#'
+        '#EEEEEE#'
       ]
     })
   ];
